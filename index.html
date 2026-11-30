@@ -667,6 +667,7 @@ function dangersHTML(s){
 }
 let windyFor=null;
 function wpt(s){return[(+s.wp[0]).toFixed(3),(+s.wp[1]).toFixed(3)]}
+function spotairUrl(s){if(s.src==='ffvl'&&s.suid!=null)return 'https://www.spotair.mobi/spotpg/ffvl/'+encodeURIComponent(s.suid);return `https://www.spotair.mobi/?lat=${(+s.wp[0]).toFixed(5)}&lng=${(+s.wp[1]).toFixed(5)}&zoom=14&layers=spotpg,wind`}
 function windyUrl(s){const[a,o]=wpt(s);return `https://www.windy.com/${a}/${o}?${a},${o},12`}
 function windyFrame(s){const[a,o]=wpt(s);return `<iframe class="windyf" title="Prévisions Windy pour ${esc(s.name)}" src="https://embed.windy.com/embed2.html?lat=${a}&lon=${o}&detailLat=${a}&detailLon=${o}&zoom=11&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=true&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1" loading="lazy" allowfullscreen></iframe>`}
 function renderSpot(s){
@@ -690,7 +691,7 @@ function renderSpot(s){
     ${ff&&s.restr?`<div class="desc warnbox"><b>Restrictions</b><br>${linkify(s.restr)}</div>`:''}${ff&&s.warn?`<div class="desc"><b>Avertissements</b><br>${linkify(s.warn)}</div>`:''}${ff&&s.env?`<div class="desc"><b>Environnement</b><br>${linkify(s.env)}</div>`:''}
     ${nearH}
     <h3>Vent prévu</h3><div id="wxBox"><p class="mut">Chargement des prévisions…</p></div>
-    <div class="row"><button class="btn sm" data-a="windy" aria-expanded="${windyFor===s.id}">${windyFor===s.id?'Masquer Windy':'Voir Windy ici'}</button><a class="btn sm" href="${windyUrl(s)}" target="_blank" rel="noopener">Ouvrir dans Windy</a></div><div id="windyBox">${windyFor===s.id?windyFrame(s):''}</div>
+    <div class="row"><button class="btn sm" data-a="windy" aria-expanded="${windyFor===s.id}">${windyFor===s.id?'Masquer Windy':'Voir Windy ici'}</button><a class="btn sm" href="${windyUrl(s)}" target="_blank" rel="noopener">Ouvrir dans Windy</a><a class="btn sm" href="${spotairUrl(s)}" target="_blank" rel="noopener">Ouvrir dans SpotAiR</a></div><div id="windyBox">${windyFor===s.id?windyFrame(s):''}</div>
     <h3>Lignes <small>${s.L.length}</small></h3><div id="lnBox">${linesHTML(s)}</div>
     <button class="btn sm" data-a="addline">+ Tracer une ligne perso</button>
     <form id="lineF" class="f" hidden><input id="lineN" placeholder="Nom de la ligne" required><select id="lineD">${Object.entries(DIFF).map(([k,[t]])=>`<option value="${k}">${t}</option>`).join('')}</select><div class="row"><button class="btn pri">Commencer le tracé</button><button type="button" class="btn ghost" data-a="hide" data-t="lineF">Annuler</button></div></form>
