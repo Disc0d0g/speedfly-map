@@ -60,7 +60,7 @@ button{cursor:pointer}
 .spm.mine .c{stroke-dasharray:3 2}
 .spm.srm .w path{fill:#0e7490}
 #legend .lg{display:inline-flex;align-items:center;gap:3px;margin-right:6px}
-#legend .lg svg{width:20px;height:20px}
+#legend .lg svg{width:20px;height:20px;flex:none}
 .spm.sel svg{transform:scale(1.25)}
 .spm.sel .c{stroke:var(--acc);stroke-width:3.4}
 .spm.fav::after{content:"★";position:absolute;top:-1px;left:3px;color:var(--acc);font-size:13px;text-shadow:0 0 2px #fff,0 0 2px #fff}
@@ -137,6 +137,7 @@ a{color:var(--acc)}
 .srcs ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--mut);line-height:1.5}
 .fr{margin:8px 0 0;color:var(--ink2)}
 .sect{margin:10px 0 0}
+.alt{margin-top:6px}.alt summary{cursor:pointer;color:var(--acc)}
 details.desc summary{cursor:pointer;font-weight:600}
 details.desc[open] summary{margin-bottom:6px}
 .rose path{fill:var(--bg2);stroke:var(--line);stroke-width:1}
@@ -295,7 +296,9 @@ const fmt=(n,d=0)=>n==null||isNaN(n)?'?':Number(n).toLocaleString('fr-FR',{maxim
 const km=m=>m==null?'?':(m<1000?fmt(m)+' m':fmt(m/1000,1)+' km');
 const toText=h=>{try{return new DOMParser().parseFromString(String(h||''),'text/html').body.textContent.replace(/\s+\n/g,'\n').trim()}catch(e){return ''}};
 const safeUrl=u=>{u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:''};
-const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
+const shortUrl=u=>{try{const x=new URL(u);const h=x.hostname.replace(/^www\./,'');return h+(x.pathname.length>1?'/…':'')}catch(e){return u.slice(0,40)}};
+const linkify=t=>{const vids=[];t=String(t||'').replace(/https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})[^\s<]*/g,(m,id)=>{vids.push(id);return ''}).replace(/[ \t]{2,}/g,' ').replace(/^[ \t]+/gm,'').trim();
+  return esc(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${esc(shortUrl(u.replace(/&amp;/g,'&')))}</a>`).replace(/\n/g,'<br>')+(vids.length?(t?' ':'')+[...new Set(vids)].map(id=>`<a class="ext" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Vidéo<span aria-hidden="true">↗</span></a>`).join(' '):'')};
 const uid=()=>'u-'+Math.random().toString(36).slice(2,8)+Date.now().toString(36);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const dateFR=s=>{try{return new Date(s+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}catch(e){return s}};
@@ -315,7 +318,7 @@ const DEG={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315};
 const DFR={N:'N',NE:'NE',E:'E',SE:'SE',S:'S',SW:'SO',W:'O',NW:'NO'};
 const LAUNCH={foot:'À pied',ski:'À ski',soar:'Soaring'};
 const ACCESS={hike:'Rando',car:'Voiture',cable:'Remontée',bus:'Bus'};
-const DIFF={easy:['Facile','#1d63d6'],medium:['Moyenne','#d42a2a'],hard:['Difficile','#0b0b0b'],null:['Non renseignée','#7c3aed']};
+const DIFF={easy:['Facile','#16a34a'],medium:['Moyenne','#1d63d6'],hard:['Difficile','#d42a2a'],expert:['Très difficile','#0b0b0b'],null:['Non renseignée','#8a949c']};
 const DANGER={cable:['Câble ou ligne','#e0242b'],nogo:['Zone interdite','#8b0d2a'],wild:['Zone faune','#d97706'],landing:['Zone d’atterrissage','#15803d'],start:['Zone de décollage','#2563eb'],custom:['Autre','#6b7280']};
 const COL={ok:'#16a34a',mid:'#f59e0b',no:'#dc2626',na:'#ffffff',fait:'#13202a',afaire:'#e5156b'};
 const WIN={am:[8,12,'8 h à 12 h'],mid:[11,15,'11 h à 15 h'],pm:[14,18,'14 h à 18 h'],day:[8,18,'8 h à 18 h']};
@@ -329,21 +332,21 @@ const FSTAT={actif:['Actif','ok'],actif_autorisation_systematique_requise:['Auto
 const CONV={convention_ffvl:'Conventionné FFVL',convention_orale_ffvl:'Accord oral FFVL',convention_usage:'Convention d’usage',convention_non_ffvl:'Convention hors FFVL',propriete_ffvl:'Propriété FFVL',pas_de_convention:'Sans convention',convention_en_cours_de_negociation:'Convention en négociation',etat_conventionnement_inconnu:'Conventionnement inconnu'};
 const FFB='#1f5fa8',SRC='#0e7490';
 const PORD=['pp','sf','sr'],prList=s=>PORD.filter(k=>s.pr&&s.pr.has(k));
-const PRAC={pp:['Parapente','#1f5fd8'],sf:['Speed flying','#1b2530'],sr:['Speed riding','#b8900f']},MIXC='#6b7680',ATC='#15803d';
+const PAL={vif:{pp:'#2459c4',sf:'#b4408f',sr:'#0e9a8c'},cvd:{pp:'#0072b2',sf:'#cc79a7',sr:'#56b4e9'}};
+const PRAC={pp:['Parapente','#2459c4'],sf:['Speed flying','#b4408f'],sr:['Speed riding','#0e9a8c']},MIXC='#5b6670',ATC='#15803d';
+function applyPal(){const P=PAL[S.cvd?'cvd':'vif'];for(const k in P)PRAC[k][1]=P[k]}
 const prColor=s=>s.src==='ffvl'&&s.kind==='atterro'?ATC:!s.pr||!s.pr.size?'#64748b':s.pr.size>1?MIXC:PRAC[[...s.pr][0]][1];
 const SC_URL='https://speed-chamonix.com/speedriding/';
 const SC=[
  {id:'sc-brevent',st:'Chamonix',n:'Brévent → Bois du Bouchet',v:3,a:[45.93334,6.83792,2462],b:[45.92945,6.87609,1042],d:"Départ du Brévent, face au Mont-Blanc. Posé au Bois du Bouchet. Spot partagé avec les parapentes : priorité aux pilotes déjà en l'air, au moins 10 m d'écart en finale et au posé. Câbles du téléphérique du Brévent à repérer avant de voler. Posé du Savoy interdit en hiver."},
- {id:'sc-balme',st:'Le Tour Balme Vallorcine',n:'Col de Balme → Le Tour',v:2,a:[46.02056,6.97058,2182],b:[46.00469,6.95027,1518],d:"Départ du domaine de Balme, pentes larges et régulières, adaptées à l'apprentissage. Posé au Tour. Une piste de ski coupe le run : ne pas la survoler."},
- {id:'sc-posettes',st:'Le Tour Balme Vallorcine',n:'Les Posettes → Vallorcine',v:3,a:[46.01630,6.93770,2060],b:[46.03493,6.93221,1275],d:"Départ des Posettes, côté Vallorcine. Une piste de ski de fond longe la zone de posé : posé interdit sur la piste."},
- {id:'sc-autannes',st:'Le Tour Balme Vallorcine',n:'Les Autannes → La Vormaine',v:2,a:[46.02056,6.97058,2182],b:[46.00203,6.95032,1505],d:"Départ des Autannes. Posé à La Vormaine."},
- {id:'sc-midi-plan',st:'Chamonix',n:"Aiguille du Midi → Plan de l'Aiguille",v:3,a:[45.87890,6.88730,3676],b:[45.90250,6.88430,2268],d:"Départ de l'Aiguille du Midi, face nord. Posé au Plan de l'Aiguille. Terrain glaciaire de haute montagne, très exposé : réservé aux pilotes expérimentés. Matériel glacier obligatoire (baudrier, crampons, piolet)."},
- {id:'sc-midi-bouchet',st:'Chamonix',n:'Aiguille du Midi → Bois du Bouchet',v:3,a:[45.87890,6.88730,3676],b:[45.92945,6.87609,1042],d:"Départ de l'Aiguille du Midi, face nord. Posé au Bois du Bouchet. Terrain glaciaire de haute montagne, très exposé : réservé aux pilotes expérimentés. Matériel glacier obligatoire (baudrier, crampons, piolet)."},
+ {id:'sc-midi-plan',st:'Chamonix',n:"Aiguille du Midi → Plan de l'Aiguille",v:4,a:[45.87890,6.88730,3676],b:[45.90250,6.88430,2268],d:"Départ de l'Aiguille du Midi, face nord. Posé au Plan de l'Aiguille. Terrain glaciaire de haute montagne, très exposé : réservé aux pilotes expérimentés. Matériel glacier obligatoire (baudrier, crampons, piolet)."},
+ {id:'sc-midi-bouchet',st:'Chamonix',n:'Aiguille du Midi → Bois du Bouchet',v:4,a:[45.87890,6.88730,3676],b:[45.92945,6.87609,1042],d:"Départ de l'Aiguille du Midi, face nord. Posé au Bois du Bouchet. Terrain glaciaire de haute montagne, très exposé : réservé aux pilotes expérimentés. Matériel glacier obligatoire (baudrier, crampons, piolet)."},
  {id:'sc-flegere',st:'Chamonix',n:'Flégère → Les Praz',v:3,a:[45.96034,6.88704,1896],b:[45.94147,6.88365,1059],d:"Départ de la Flégère, accès par la télécabine, départ normalement damé, face au Mont-Blanc. Posé au golf des Praz. Câble de la télécabine à repérer avant de voler. Sans neige au golf, pas de posé possible."},
  {id:'sc-vallee-blanche',st:'Chamonix',n:'Vallée Blanche → Mer de Glace',v:3,a:[45.86400,6.90500,3260],b:[45.91900,6.93000,1871],d:"Départ à ski dans la Vallée Blanche. Posé sur la Mer de Glace, en évitant les zones plates et crevassées. Terrain glaciaire : réservé aux pilotes expérimentés, matériel glacier obligatoire."}
 ];
+const SC_NOTES={'le tour balme vallorcine':"Col de Balme (niveau modéré) : une piste de ski coupe le run, ne pas la survoler.\nLes Autannes (niveau modéré) : posé à La Vormaine.\nLes Posettes (niveau engagé), côté Vallorcine : une piste de ski de fond longe la zone de posé, posé interdit sur la piste."};
 const SR_MAP='https://www.google.com/maps/d/viewer?mid=13mg6QKpOEyxULdPhmsp_InEkKH4';
-const SR_COLDIFF={'009D57':'easy','62AF44':'easy','FFDD5E':'easy','4186F0':'medium','0BA9CC':'medium','3F5BA9':'medium','DB4436':'hard','000000':'hard'};
+const SR_COLDIFF={'009D57':'easy','62AF44':'easy','FFDD5E':'easy','4186F0':'medium','0BA9CC':'medium','3F5BA9':'medium','DB4436':'hard'};
 
 /* ---------- état ---------- */
 const DEF={base:'otm',ov:[],allLines:false,windMax:30,gustMax:40,calm:8,day:1,win:'mid',F:{pr:['pp','sf','sr'],at:true,ami:true,closed:'all',dirs:[],launch:[],access:[],diff:[],dhMin:0,glideMax:6,book:'all',wind:'all'}};
@@ -351,6 +354,7 @@ const S=Object.assign({},DEF,store.get(K.set,{}));S.F=Object.assign({},DEF.F,S.F
 S.F.launch=[];
 if(!S.prMig){const o=(S.F.src||['sfm','sr','deco','atterro']).slice();if(!S.srMig&&!o.includes('sr'))o.push('sr');S.F.pr=[...(o.includes('deco')?['pp']:[]),...(o.includes('sfm')?['sf']:[]),...(o.includes('sr')?['sr']:[])];if(S.F.prat==='sr')S.F.pr=['sr'];if(!S.F.pr.length)S.F.pr=['pp','sf','sr'];S.F.at=o.includes('atterro');delete S.F.src;delete S.F.prat;S.prMig=1;S.srMig=1}
 const saveS=()=>store.set(K.set,S);
+applyPal();
 const B=store.get(K.book,{});B.spots=B.spots||{};B.mine=B.mine||[];
 /* chaque entrée du carnet garde l'heure de sa dernière modification, pour fusionner sans perte entre appareils */
 let snap=null;
@@ -376,11 +380,11 @@ function mkLine(l){
 }
 function fromApi(p){
   return {id:p.id,src:'sfm',name:nameFix(p.name||'Sans nom'),desc:clean(p.description),lat:p.latitude,lng:p.longitude,launch:p.launchType||[],dirs:(p.startDirections||[]).filter(d=>DEG[d]!=null),access:p.accessibility||[],sh:p.startHeight,lh:p.landHeight,score:p.rating,soar:!!p.isSoaring,link:p.link||'',author:(p.author&&p.author.displayName)||'',
-    lines:(p.lines||[]).map(l=>{let pts=(l.geoPoints||[]).map(g=>[g.lat,g.lng,g.elevation]),sh=l.startHeight,lh=l.landHeight;const a=pts[0]&&pts[0][2],b=pts.length&&pts[pts.length-1][2];if(a!=null&&b!=null&&b>a+30){pts=pts.reverse();sh=undefined;lh=undefined}else if(sh!=null&&lh!=null&&lh>sh+30){sh=undefined;lh=undefined}return mkLine({id:l.id,name:l.name==null?l.name:nameFix(l.name),desc:clean(l.description),diff:l.difficulty||null,cliff:!!l.cliffLaunch,sh,lh,pts})}),
+    lines:(p.lines||[]).map(l=>{let pts=(l.geoPoints||[]).map(g=>[g.lat,g.lng,g.elevation]),sh=l.startHeight,lh=l.landHeight;const a=pts[0]&&pts[0][2],b=pts.length&&pts[pts.length-1][2];if(a!=null&&b!=null&&b>a+30){pts=pts.reverse();sh=undefined;lh=undefined}else if(sh!=null&&lh!=null&&lh>sh+30){sh=undefined;lh=undefined}return mkLine({id:l.id,name:l.name==null?l.name:nameFix(l.name),desc:clean(l.description),diff:{easy:'easy',medium:'medium',intermediate:'medium',hard:'hard',difficult:'hard',expert:'expert',extreme:'expert',very_hard:'expert'}[String(l.difficulty||'').toLowerCase()]||null,cliff:!!l.cliffLaunch,sh,lh,pts})}),
     dangers:(p.dangers||[]).map(d=>({type:d.type||'custom',comment:d.comment||'',pts:(d.geoPoints||[]).map(g=>[g.lat,g.lng])}))};
 }
 const TRIV=/^(?:\.+|…+|-+|_+|0|o|x+|:|\?+|\/|non|rien|sans(?: objet)?|aucun(?:e|es|s)?(?: danger| restriction| particularit[ée]s?)?\.?|n[ée]ant\.?|r\.?\s?a\.?\s?s\.?|n\.?\s?c\.?|n\/?a|xxx)$/i;
-const tidy=t=>String(t||'').replace(/\r/g,'').replace(/\\(['"])/g,'$1').replace(/\.{4,}/g,'...').replace(/[ \t]+([,.;!?)])/g,'$1').replace(/\(\s+/g,'(').replace(/([^.])\.\.(?!\.)/g,'$1.').replace(/[ \t]{2,}/g,' ').replace(/ +\n/g,'\n').trim();
+const tidy=t=>String(t||'').replace(/\r/g,'').replace(/\b(?:found|seen|trouv[ée]e?s?)\s+o+n\s+(?:youtube|vimeo|insta(?:gram)?|facebook|fb)\b[^.\n]*\.?/gi,'').replace(/\s*\([^()]*\bsur (?:cette|la) carte\b[^()]*\)/gi,'').replace(/,?\s*(?:encore\s+)?visible sur (?:cette|la) carte/gi,'').replace(/\\(['"])/g,'$1').replace(/\.{4,}/g,'...').replace(/[ \t]+([,.;!?)])/g,'$1').replace(/\(\s+/g,'(').replace(/([^.])\.\.(?!\.)/g,'$1.').replace(/[ \t]{2,}/g,' ').replace(/ +\n/g,'\n').trim();
 const clean=t=>{t=tidy(t);return TRIV.test(t)?'':t};
 const SMALLW=new Set(['de','du','des','la','le','les','et','en','à','au','aux','sur','sous','d','l','dit','dite']);
 const ACR=new Set(['FFVL','IPPI','ZSM','ULM','CDVL','TMA','RAS','PTU','EDF','RTE','ONF','UCPA','CAF','ESF','VTT','SW','NW','NE','SE','SO','NO']);
@@ -388,7 +392,7 @@ const nameFix=t=>{t=String(t??'').replace(/\s+/g,' ').trim();if(!t)return t;if(t
   t=t.replace(/\b\p{Lu}{3,}\b/gu,w=>ACR.has(w)||!/[AEIOUYÀÂÉÈÊËÎÏÔÛÙ]/.test(w)?w:w.charAt(0)+w.slice(1).toLowerCase());return /^\p{Ll}/u.test(t)?t.charAt(0).toUpperCase()+t.slice(1):t};
 function tcase(t){t=String(t||'');if(!t||t!==t.toUpperCase()||!/\p{Lu}/u.test(t))return t;
   return t.toLowerCase().split(/(\s+-\s+)/).map(seg=>{let first=true;return seg.replace(/[\p{L}\d]+/gu,w=>{const keep=!first&&SMALLW.has(w);first=false;return keep?w:w.charAt(0).toUpperCase()+w.slice(1)})}).join('')}
-const cleanDesc=t=>{t=tidy(t).replace(/descriptifs?\s+en\s+cours\s*\.*/gi,'').replace(/^\s*\(?\s*niveau\s*:?\s*[123]\s*\/\s*3\s*\)?\s*[:.\-–]?\s*(?=[A-Za-zÀ-ÿ0-9"«])/i,'').replace(/\n{3,}/g,'\n\n').trim();t=t.charAt(0).toUpperCase()+t.slice(1);const m=t.match(/^\(?\s*niveau\s*:?\s*([123])\s*\/\s*3\s*\)?\s*:?$/i);return m?'':t};
+const cleanDesc=t=>{const lead=[];t=tidy(t).replace(/^\s*((?:https?:\/\/\S+\s*)+)/,m=>{lead.push(m.trim());return ''}).replace(/^\s*[123]\s*\/\s*3\s+(?=\S)/,'');t=t.replace(/descriptifs?\s+en\s+cours\s*\.*/gi,'').replace(/\bdescription\.\s*Durée rotation\s*:\s*\?/gi,'').replace(/Durée rotation\s*:\s*\?/gi,'').replace(/\s*:\s*\?\s*minutes?/gi,'').replace(/^\s*\(?\s*niveau\s*:?\s*[123xX?]\s*\/\s*3\s*\??\s*\)?\s*[:.\-–]?\s*(?=[A-Za-zÀ-ÿ0-9"«]|$)/i,'').replace(/\n{3,}/g,'\n\n').trim();t=t.charAt(0).toUpperCase()+t.slice(1);const m=t.match(/^\(?\s*niveau\s*:?\s*([123xX?])\s*\/\s*3\s*\??\s*\)?\s*:?$/i);if(m||/^[\s.:?]*$/.test(t))t='';return [t,...lead].filter(Boolean).join('\n')};
 /* erreurs de saisie repérées dans les données FFVL (position comparée au relief) */
 const FF_FIX={1112:{lng:6.8829,fix:'Position corrigée : la FFVL indique une longitude de 6.8289, en fond de vallée, au lieu de 6.8829.'},5018:{alt:2370,fix:"Altitude corrigée : la FFVL indique 1030 m, le relief donne environ 2370 m au point du déco."}};
 function fromFF(a){
@@ -431,7 +435,8 @@ async function loadFFVL(force){
 function fromSR(o){
   const lines=(o.l||[]).map((l,i)=>mkLine({id:o.id+'-'+i,name:nameFix(l.n),desc:cleanDesc(l.d),diff:l.v?['easy','medium','hard'][l.v-1]:(SR_COLDIFF[l.c]||null),col:l.c?'#'+l.c:null,cliff:false,pts:l.p}));
   const sh=Math.max(...lines.map(l=>l.sh).filter(v=>v!=null)),lh=Math.min(...lines.map(l=>l.lh).filter(v=>v!=null));
-  return{id:o.id,src:'sr',name:o.st,dep:o.dep||'',desc:o.d||'',lat:o.lat,lng:o.lng,launch:['ski'],dirs:(o.dirs||[]).filter(d=>DEG[d]!=null),access:['cable'],sh:isFinite(sh)?sh:null,lh:isFinite(lh)?lh:null,author:'',lines,dangers:[]};
+  const scn=SC_NOTES[nrm(o.st)];
+  return{id:o.id,src:'sr',name:o.st,dep:o.dep||'',desc:[o.d||'',scn||''].filter(Boolean).join('\n\n'),scNote:!!scn,lat:o.lat,lng:o.lng,launch:['ski'],dirs:(o.dirs||[]).filter(d=>DEG[d]!=null),access:['cable'],sh:isFinite(sh)?sh:null,lh:isFinite(lh)?lh:null,author:'',lines,dangers:[]};
 }
 const isSR=s=>!!(s.pr&&s.pr.has('sr'));
 /* ---------- un point par descente, fusion des doublons ---------- */
@@ -451,11 +456,11 @@ function mkChild(p,l,i,keep){
   const hd0=headDir(l),ln=genericName(l.name)?'Ligne '+((String(l.name||'').match(/\d+/)||[i+1])[0])+(hd0?' (face '+DFR[hd0]+')':''):String(l.name).trim();
   const ext=p.src==='sfm'?extractFor(p.desc,l.name):'',p0=l.pts[0];
   return{id:keep?p.id:p.id+'~'+(p.src==='sr'?i:(l.id||i)),parent:p.id,src:p.src,org:p.src==='sfm'?'sfm':'gmap',station:p.name,lineName:ln,name:p.name+' · '+ln,dep:p.dep||'',
-    desc:ext,pdesc:ext?'':(p.desc||''),lat:p0?p0[0]:p.lat,lng:p0?p0[1]:p.lng,launch:p.launch,adirs:p.src==='sfm'?p.dirs:[],single:false,dirs:[],access:p.access,
+    desc:ext,pdesc:ext?'':(p.desc||''),scNote:!!p.scNote,lat:p0?p0[0]:p.lat,lng:p0?p0[1]:p.lng,launch:p.launch,adirs:p.src==='sfm'?p.dirs:[],single:false,dirs:[],access:p.access,
     sh:l.sh,lh:l.lh,score:p.score,soar:p.soar,link:p.link,author:p.author,lines:[l],dangers:[],srcs:new Set([p.src]),also:[],merged:[]};
 }
 function fromSC(o){
-  const l=mkLine({id:o.id,name:o.n,desc:'',diff:o.v?['easy','medium','hard'][o.v-1]:null,approx:true,cliff:false,pts:[o.a,o.b]});
+  const l=mkLine({id:o.id,name:o.n,desc:'',diff:o.v?['easy','medium','hard','expert'][o.v-1]:null,approx:true,cliff:false,pts:[o.a,o.b]});
   return{id:o.id,parent:null,src:'sr',org:o.user?'user':'sc',station:o.st,lineName:o.n,name:o.st+' · '+o.n,dep:'74',desc:o.d,pdesc:'',lat:o.a[0],lng:o.a[1],
     launch:['ski'],adirs:[],single:true,dirs:[],access:['cable'],sh:l.sh,lh:l.lh,author:o.user?'':'speed-chamonix.com',link:'',lines:[l],dangers:[],srcs:new Set(['sr']),also:[],merged:[]};
 }
@@ -484,13 +489,13 @@ function mergeRuns(a,b){
   const lk=k.lines[0],lo=o.lines[0],geo=lo.pts.length>lk.pts.length?lo:lk;
   const odesc=[o.desc,lo.desc].filter(Boolean).join('\n\n').trim(),kdesc=nrm([k.desc,lk.desc].join(' '));
   k.lines=[mkLine({...lk,approx:geo.approx&&lk.approx,pts:geo.pts,sh:undefined,lh:undefined,diff:lk.diff||lo.diff,col:lk.col||lo.col,links:(lk.links||[]).concat(lo.links||[])})];
-  if(odesc&&!kdesc.includes(nrm(odesc).slice(0,60)))k.desc=[k.desc,`Autre description (« ${o.lineName} ») :\n${odesc}`].filter(Boolean).join('\n\n');
+  k.alts=(k.alts||[]).concat(odesc&&!kdesc.includes(nrm(odesc).slice(0,60))?[{name:o.lineName,desc:odesc}]:[],o.alts||[]);
   k.also=k.also.concat([{org:o.org,name:o.name,parent:o.parent||o.id}],o.also);
   k.dirs=DIRS.filter(d=>k.dirs.includes(d)||o.dirs.includes(d));k.dsrc=[...new Set((k.dsrc||[]).concat(o.dsrc||[]))];
   o.srcs.forEach(x=>k.srcs.add(x));k.dangers=k.dangers.concat(o.dangers);
   k.absorbed=new Set([...(k.absorbed||[]),...(o.absorbed||[]),sfmKey(k),sfmKey(o)].filter(Boolean));
   k.launch=[...new Set(k.launch.concat(o.launch))];k.access=[...new Set(k.access.concat(o.access))];
-  k.merged=k.merged.concat(o.id,o.merged);if(!k.pdesc&&o.pdesc)k.pdesc=o.pdesc;
+  k.merged=k.merged.concat(o.id,o.merged);if(!k.pdesc&&o.pdesc)k.pdesc=o.pdesc;k.scNote=k.scNote||o.scNote;
   const p0=k.lines[0].pts[0];k.lat=p0[0];k.lng=p0[1];k.sh=k.lines[0].sh;k.lh=k.lines[0].lh;k._d=null;
   return[k,o];
 }
@@ -548,13 +553,13 @@ function makePoint(g){
   const w=uq.map(n=>n.split(/\s+/));let k=0;while(w.every(x=>x[k]!==undefined&&nrm(x[k])===nrm(w[0][k])))k++;
   const pre=w[0].slice(0,k).join(' ').replace(/[\s\-–:·,/(→]+$/,'');
   const nm=uq.every(n=>/^Ligne \d/.test(n))?g.length+' lignes':uq.length===1?uq[0]:pre.length>=4&&!genericName(pre)&&!/^Ligne$/i.test(pre)?pre:uq.join(' / ').length<=40?uq.join(' / '):uq[0]+' +'+(uq.length-1);
-  const lines=g.map(x=>({...x.lines[0],name:x.lineName,desc:runDesc(x),also:x.also,org:x.org,parent:x.org==='sfm'?(x.parent||x.id):null,runId:x.id}));
+  const lines=g.map(x=>({...x.lines[0],name:x.lineName,desc:runDesc(x),alts:x.alts||[],also:x.also,org:x.org,parent:x.org==='sfm'?(x.parent||x.id):null,runId:x.id}));
   const vals=k=>lines.map(l=>l[k]).filter(v=>v!=null),sp=stOf(prim),srcs=new Set();g.forEach(x=>x.srcs.forEach(v=>srcs.add(v)));
   return{id:g.map(x=>x.id).sort()[0],parent:prim.parent,parents:[...new Set(g.map(x=>x.parent).filter(Boolean))],src:prim.src,org:prim.org,station:prim.station,lineName:nm,name:prim.station+' · '+nm,dep:prim.dep||'',
     desc:'',pdesc:[...new Set(g.map(x=>x.pdesc).filter(Boolean))].join('\n\n'),lat:sp[0],lng:sp[1],launch:[...new Set(g.flatMap(x=>x.launch||[]))],
     dirs:DIRS.filter(d=>g.some(x=>x.dirs.includes(d))),dsrc:[...new Set(g.flatMap(x=>x.dsrc||[]))],access:[...new Set(g.flatMap(x=>x.access||[]))],
     sh:vals('sh').length?Math.max(...vals('sh')):null,lh:vals('lh').length?Math.min(...vals('lh')):null,score:Math.max(0,...g.map(x=>x.score||0))||null,soar:g.some(x=>x.soar),
-    link:prim.link,author:prim.author,lines,dangers:g.flatMap(x=>x.dangers),srcs,also:[],merged:g.flatMap(x=>[x.id,...(x.merged||[])]),multi:true};
+    link:prim.link,author:prim.author,lines,dangers:g.flatMap(x=>x.dangers),srcs,also:[],scNote:g.some(x=>x.scNote),merged:g.flatMap(x=>[x.id,...(x.merged||[])]),multi:true};
 }
 function migrateBook(){
   const kidsOf=new Map(),add=(k,s)=>{if(!kidsOf.has(k))kidsOf.set(k,[]);kidsOf.get(k).push(s)};
@@ -739,15 +744,19 @@ const Rose=L.CircleMarker.extend({
     const r=wxOn&&!at?winStatus(s):null,fade=r&&(r.k==='no'||r.k==='na')&&s.id!==selId;this._pin=null;
     const R=ff?(z>=12?15:12):(z>=10?15.5:z>=8?13:10);
     if(fade)c.globalAlpha=.35;
-    if(!at&&(!ff||z>=9)&&s.dirs.length){const r0=this._radius+1.5;c.save();c.translate(p.x,p.y);c.fillStyle=prColor(s);c.strokeStyle='#fff';c.lineWidth=1.2;
-      for(const d of s.dirs){const a=(DEG[d]-90)*Math.PI/180,h=.37;c.beginPath();c.arc(0,0,R,a-h,a+h);c.arc(0,0,r0,a+h,a-h,true);c.closePath();c.fill();c.stroke()}c.restore()}
+    if(!at&&(!ff||z>=9)&&s.dirs.length){const r0=this._radius+1.5;c.save();c.translate(p.x,p.y);c.strokeStyle='#fff';c.lineWidth=1.2;
+      const ks=s.pr&&s.pr.size>1?prList(s):null;
+      for(const d of s.dirs){const a=(DEG[d]-90)*Math.PI/180,h=.37;
+        if(ks){const st=(R-r0)/ks.length;ks.forEach((k,i)=>{const a0=r0+i*st,a1=r0+(i+1)*st;c.beginPath();c.arc(0,0,a1,a-h,a+h);c.arc(0,0,a0,a+h,a-h,true);c.closePath();c.fillStyle=PRAC[k][1];c.fill()});
+          c.beginPath();c.arc(0,0,R,a-h,a+h);c.arc(0,0,r0,a+h,a-h,true);c.closePath();c.stroke()}
+        else{c.fillStyle=prColor(s);c.beginPath();c.arc(0,0,R,a-h,a+h);c.arc(0,0,r0,a+h,a-h,true);c.closePath();c.fill();c.stroke()}}c.restore()}
     rd._updateCircle(this);
     if(s.pr&&s.pr.size>1&&!(ff&&at)&&s.id!==selId&&!s.site){const ks=['pp','sf','sr'].filter(k=>s.pr.has(k)),n=ks.length,rr=this._radius;c.save();c.lineWidth=ff?2.8:3.4;
       ks.forEach((k,i)=>{c.beginPath();c.arc(p.x,p.y,rr,-Math.PI/2+i*2*Math.PI/n,-Math.PI/2+(i+1)*2*Math.PI/n);c.strokeStyle=PRAC[k][1];c.stroke()});c.restore()}
     c.globalAlpha=1;
     const bb=bkr(s.id),bs=bb.st;
-    if(bb.fav){const fx=p.x-R*.74,fy=p.y-R*.74;c.save();c.font='700 15px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3.5;c.strokeStyle='#fff';c.fillStyle='#e5156b';c.strokeText('★',fx,fy);c.fillText('★',fx,fy);c.restore()}
-    if(bs==='afaire'){const R2=ff&&z<9?12.5:R+4.5;c.save();
+    if(S.marks&&bb.fav){const fx=p.x-R*.74,fy=p.y-R*.74;c.save();c.font='700 15px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3.5;c.strokeStyle='#fff';c.fillStyle='#e5156b';c.strokeText('★',fx,fy);c.fillText('★',fx,fy);c.restore()}
+    if(S.marks&&(bs==='afaire'||bs==='fait')){const R2=ff&&z<9?12.5:R+4.5;c.save();
       c.beginPath();c.arc(p.x,p.y,R2,0,7);c.lineWidth=6.5;c.strokeStyle='rgba(255,255,255,.92)';c.stroke();
       c.beginPath();c.arc(p.x,p.y,R2,0,7);c.lineWidth=3.4;c.strokeStyle=bs==='fait'?'#13202a':'#e5156b';if(bs==='afaire')c.setLineDash([6,3.6]);c.stroke();c.setLineDash([]);
       const bx=p.x+R2*.72,by=p.y-R2*.72;c.beginPath();c.arc(bx,by,7.2,0,7);c.fillStyle=bs==='fait'?'#13202a':'#e5156b';c.fill();c.lineWidth=1.6;c.strokeStyle='#fff';c.stroke();
@@ -769,7 +778,7 @@ function mStyle(s){
   const b=bkr(s.id),sel=s.id===selId,ff=s.src==='ffvl',at=ff&&s.kind==='atterro',fs=FSTAT[(ff?s:s.ff||{}).status];let fill=at?ATC:'#ffffff';
   const wr=wxOn&&!at?winStatus(s):null,fade=wr&&(wr.k==='no'||wr.k==='na');
   if(wr)fill=COL[wr.k];
-  else if(b.st==='afaire')fill=COL.afaire;
+  else if(S.marks&&b.st==='afaire')fill=COL.afaire;
   else if(fs&&fs[1]!=='ok')fill='#f59e0b';
   return{color:sel?'#e5156b':at?'#ffffff':prColor(s),weight:sel?3.5:at?1.5:ff?2.4:2.8,fillColor:fill,fillOpacity:fade&&!sel?.35:1,opacity:fade&&!sel?.35:1,dashArray:(s.src==='perso'||s.src==='ami')&&!sel?'3 2':null};
 }
@@ -834,7 +843,7 @@ function onSpotClick(s){if(draw){addDrawPt([s.lat,s.lng]);return}if(glide){const
 
 function lineLayers(l,layer,opt){
   const ll=l.pts.map(p=>[p[0],p[1]]);if(ll.length<2)return null;
-  const col=l.col||dif(l.diff)[1],o=opt.dim?.35:1;
+  const col=dif(l.diff)[1],o=opt.dim?.35:1;
   L.polyline(ll,{color:'#fff',weight:opt.thin?4.5:8,opacity:o*.9,interactive:false}).addTo(layer);
   const pl=L.polyline(ll,{color:col,weight:opt.thin?2.5:4.5,opacity:o,dashArray:l.perso?'9 6':null}).addTo(layer);
   if(!opt.thin){
@@ -1057,11 +1066,11 @@ function linesHTML(s){
   const hideD=s.lines.length===1;
   return s.L.map((l,i)=>{const[dt,dc]=dif(l.diff);
     return `<div class="ln${selLine===i?' on':''}" data-a="line" data-i="${i}" tabindex="0" role="button" aria-pressed="${selLine===i}">
-    <div class="lnh"><i style="background:${l.col||dc}"></i><b>${esc(l.name||'Ligne '+(i+1))}</b><small>${dt}${l.perso?' · perso':''}${l.cliff?' · déco falaise':''}</small></div>
+    <div class="lnh"><i style="background:${dc}"></i><b>${esc(l.name||'Ligne '+(i+1))}</b><small>${dt}${l.perso?' · perso':''}${l.cliff?' · déco falaise':''}</small></div>
     <div class="lnf"><span>${fmt(l.sh)} → ${fmt(l.lh)} m</span><span>${l.dh==null?'dénivelé ?':l.dh>=30?fmt(l.dh)+' m de dénivelé':'dénivelé ≈ 0'}</span><span>${km(l.dist)}</span>${l.glide?`<span>finesse ${fmt(l.glide,1)}</span>`:''}
 ${l._dp&&l._dp.mx>0?`<span class="slp">pente max ≈ ${fmt(l._dp.mx)}°</span>`:''}</div>
     ${l.approx?'<p class="hint">Tracé indicatif : ligne droite du déco au posé.</p>':''}
-    ${profileSVG(l)}${l.desc&&!(hideD&&i===0)?`<p class="small">${linkify(l.desc)}${trLink(l.desc)}</p>`:''}${(l.links||[]).map(u=>safeUrl(typeof u==='string'?u:u&&u.url)).filter(Boolean).map(u=>`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(' ')}
+    ${profileSVG(l)}${l.desc&&!(hideD&&i===0)?`<p class="small">${linkify(l.desc)}${trLink(l.desc)}</p>`:''}${(l.alts||[]).map(a=>`<details class="small alt"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join('')}${(l.links||[]).map(u=>safeUrl(typeof u==='string'?u:u&&u.url)).filter(Boolean).map(u=>`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(' ')}
     ${l.perso?`<button class="lnk" data-a="delline" data-id="${esc(l.id)}">Supprimer cette ligne</button>`:''}</div>`}).join('')+(s.L.some(l=>l._dp)?'<p class="hint">Profil et pente lus sur le relief, par tronçons d’environ 30 m : orange au-delà de 30°, rouge au-delà de 35°, bordeaux au-delà de 40°.</p>':'');
 }
 const isZone=d=>d.type==='landing'||d.type==='start';
@@ -1086,7 +1095,7 @@ function avaUrl(s){
   const z=lo>8.4&&la<43.2?'corse':la<43.4&&lo<3.3?'pyrenees':lo>5&&la>43.6&&la<46.5?(la<44.95?'alpes-du-sud':'alpes-du-nord'):null;
   return z?[MF+z+'/risques-avalanche','Bulletin avalanche (Météo-France)']:null;
 }
-function orgsOf(s){const o=new Set([s.org,...s.lines.map(l=>l.org)].filter(Boolean));(s.also||[]).concat(...s.lines.map(l=>l.also||[])).forEach(a=>a.org&&o.add(a.org));return o}
+function orgsOf(s){const o=new Set([s.org,...s.lines.map(l=>l.org)].filter(Boolean));if(s.scNote)o.add('sc');(s.also||[]).concat(...s.lines.map(l=>l.also||[])).forEach(a=>a.org&&o.add(a.org));return o}
 function srcHTML(s,f){
   const it=[],A=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`,og=orgsOf(s);
   if(s.src==='perso')it.push('Spot perso de ton carnet.');
@@ -1153,7 +1162,7 @@ function renderSpot(s){
     ${(s.forbid||[]).length?`<div class="desc warnbox">Terrain FFVL voisin classé « pratique interdite » : ${s.forbid.map(n=>'« '+esc(n)+' »').join(', ')}. Renseigne-toi avant de voler ici.</div>`:''}
     <div class="bookb" role="group" aria-label="Carnet"><button data-a="st" data-v="fait" aria-pressed="${b.st==='fait'}">Volé</button><button data-a="st" data-v="afaire" aria-pressed="${b.st==='afaire'}">À faire</button><button data-a="st" data-v="fav" aria-pressed="${!!b.fav}">★ Favori</button></div>
     ${friendsHTML(s)}
-    ${mdesc?`<div class="desc">${linkify(mdesc)}${trLink(mdesc)}</div>`:''}${s.link?`<p class="small">${linkify(s.link)}</p>`:''}
+    ${mdesc?`<div class="desc">${linkify(mdesc)}${trLink(mdesc)}</div>`:''}${!s.multi?(s.alts||[]).map(a=>`<details class="desc"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join(''):''}${s.link?`<p class="small">${linkify(s.link)}</p>`:''}
     ${s.pdesc?`<details class="desc"><summary>Infos générales du secteur « ${esc(s.station)} »</summary>${linkify(s.pdesc)}</details>`:''}
     ${f?ffvlHTML(f,!!s.ff):''}
     ${f&&f.kind==='secteur'?secteurHTML(f):s.src!=='ffvl'?nearSecteur(s):''}
@@ -1345,6 +1354,8 @@ function drawerHTML(){
   <p class="hint">Spots speedflying : tous ceux qui passent tes filtres. Décos FFVL : ceux de la zone affichée (250 max), relance après t'être déplacé. Prévisions Open-Meteo du vent à 10 m au point de déco, indicatives : en montagne le vent local peut être très différent. Vérifie toujours sur place.</p>${windyAreaLink()}</div>`}
   if(tab==='lay')return `<div class="dh"><div><h2>Couches</h2></div><button class="x" data-a="closeDrawer" aria-label="Fermer">×</button></div><div class="db">
   <h3>Fond de carte</h3>${Object.entries(BASES).map(([k,[t,z]])=>`<label class="opt"><input type="radio" name="base" data-base="${k}" ${S.base===k?'checked':''}><span>${t}<small>${z}</small></span></label>`).join('')}
+  <h3>Affichage</h3><label class="opt"><input type="checkbox" data-a="marks" ${S.marks?'checked':''}><span>Mes marques sur la carte<small>Favoris, à faire et volés du carnet</small></span></label>
+  <label class="opt"><input type="checkbox" data-a="cvd" ${S.cvd?'checked':''}><span>Couleurs adaptées au daltonisme<small>Bleu, rose et bleu ciel, qui restent distincts pour les trois formes de daltonisme</small></span></label>
   <h3>Lignes</h3><label class="opt"><input type="checkbox" data-a="allLines" ${S.allLines?'checked':''}><span>Toutes les lignes de vol<small>À partir du zoom 11, aux couleurs des pistes</small></span></label>
   <h3>Relief et neige</h3>${Object.entries(OV).filter(([,o])=>o[3]==='relief').map(([k,[t,z]])=>`<label class="opt"><input type="checkbox" data-ov="${k}" ${S.ov.includes(k)?'checked':''}><span>${esc(t)}<small>${esc(z)}</small></span></label>`).join('')}
   <p class="hint">Les pentes de plus de 30° sont celles où le risque d'avalanche est le plus fort. Combine avec le bulletin avalanche du jour (lien dans chaque fiche).</p>
@@ -1382,7 +1393,7 @@ function drawerHTML(){
 }
 function bestHTML(){
   if(!wxOn)return '';
-  const arr=ALL.filter(s=>s.kind!=='atterro'&&wx.get(s.id)&&pass(s,true)).map(s=>({s,r:winStatus(s)})).filter(x=>x.r.k==='ok'||x.r.k==='mid')
+  const arr=ALL.filter(s=>s.kind!=='atterro'&&s.kind!=='secteur'&&wx.get(s.id)&&pass(s,true)).map(s=>({s,r:winStatus(s)})).filter(x=>x.r.k==='ok'||x.r.k==='mid')
     .sort((a,b)=>(b.r.ok-a.r.ok)||(b.r.mid-a.r.mid)||((a.r.ws??99)-(b.r.ws??99))).slice(0,15);
   if(!arr.length)return '<h3>Meilleurs spots du créneau</h3><p class="hint">Aucun spot volable sur ce créneau avec tes seuils.</p>';
   return `<h3>Meilleurs spots du créneau</h3><ul class="list best">${arr.map(({s,r})=>`<li><button data-open="${esc(s.id)}"><span class="pill ${r.k}">${r.ok?r.ok+' h':'limite'}</span>${esc(s.name)}<small>${s.src==='ffvl'?'FFVL · ':''}${compass(r.wd)} ${fmt(r.ws)} km/h, rafales ${fmt(r.wg)}</small></button></li>`).join('')}</ul>`;
@@ -1391,14 +1402,14 @@ function windyAreaLink(){const c=map.getCenter();return `<p class="small"><a hre
 function renderDrawer(){const d=$('#drawer'),db=d.querySelector('.db'),top=db?db.scrollTop:0;d.innerHTML=drawerHTML();const n=d.querySelector('.db');if(n)n.scrollTop=top;const fc=$('#fCount');if(fc)fc.textContent=`${ALL.filter(s=>pass(s)).length} points affichés sur ${ALL.length}`}
 function openDrawer(t){pushSheet();tab=t;$('#drawer').hidden=false;renderDrawer();document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));if(innerWidth<=720&&selId)$('#spot').hidden=true}
 function closeDrawer(){tab=null;$('#drawer').hidden=true;$('#drawer').classList.remove('full');document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed','false'));if(innerWidth<=720&&(selId||editing))$('#spot').hidden=false}
-const legSw=(c,t)=>`<span class="lg"><svg viewBox="-11 -11 22 22"><path d="${sector(0,6.2,10.5,24)}" fill="${c}" stroke="#fff" stroke-width="1"/><circle r="4.6" fill="#fff" stroke="${c}" stroke-width="2.4"/></svg>${t}</span>`;
-const legMix=()=>`<span class="lg"><svg viewBox="-11 -11 22 22"><path d="${sector(0,6.2,10.5,24)}" fill="${MIXC}" stroke="#fff" stroke-width="1"/><circle r="4.6" fill="#fff"/><path d="M0 -4.6A4.6 4.6 0 0 1 0 4.6" fill="none" stroke="${PRAC.pp[1]}" stroke-width="2.6"/><path d="M0 4.6A4.6 4.6 0 0 1 0 -4.6" fill="none" stroke="${PRAC.sr[1]}" stroke-width="2.6"/></svg>Mixte (cercle aux couleurs des pratiques)</span>`;
+const legSw=(c,t)=>`<span class="lg"><svg viewBox="-11 -11 22 22"><circle r="11" fill="#fff"/><path d="${sector(0,6.2,10.5,24)}" fill="${c}" stroke="#fff" stroke-width="1"/><circle r="4.6" fill="#fff" stroke="${c}" stroke-width="2.4"/></svg>${t}</span>`;
+const legMix=()=>{const k=['pp','sf','sr'],b=(r0,r1)=>sector(0,r0,r1,24);return `<span class="lg"><svg viewBox="-11 -11 22 22"><circle r="11" fill="#fff"/><path d="${b(6.2,7.6)}" fill="${PRAC.pp[1]}"/><path d="${b(7.6,9)}" fill="${PRAC.sf[1]}"/><path d="${b(9,10.5)}" fill="${PRAC.sr[1]}"/><circle r="4.6" fill="#fff"/>${k.map((x,i)=>`<path d="${['M0 -4.6A4.6 4.6 0 0 1 4 2.3','M4 2.3A4.6 4.6 0 0 1 -4 2.3','M-4 2.3A4.6 4.6 0 0 1 0 -4.6'][i]}" fill="none" stroke="${PRAC[x][1]}" stroke-width="2.6"/>`).join('')}</svg>Mixte</span>`};
 function legend(){
   const w=wxOn,dl=dayLabels();
   $('#legendBody').innerHTML=(w?`<span><i style="background:${COL.ok}"></i>Bon</span> <span><i style="background:${COL.mid}"></i>Limite</span> <span><i style="background:${COL.no}"></i>Non</span><br><span class="mut">${esc(dl[S.day])}, ${WIN[S.win][2]}. Étiquette : vent moyen en km/h, flèche dans le sens du vent. Spots estompés : non volables.</span>`
     :'')
-    +`${w?'<br>':''}<span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8.6" fill="none" stroke="#fff" stroke-width="4.5"/><circle r="8.6" fill="none" stroke="#e5156b" stroke-width="2.4" stroke-dasharray="4.5 2.6"/><circle r="3.4" fill="${COL.afaire}"/></svg>À faire</span><span class="lg">★ Favori</span>`
-    +`<br>${Object.values(PRAC).map(([t,c])=>legSw(c,t)).join('')}${legMix()}<br><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${MIXC}" stroke-width="2.4"/><text y="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="#13202a">5</text></svg>Station (zoome pour voir ses décos)</span><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${PRAC.sr[1]}" stroke-width="2.2" stroke-dasharray="3 2"/><circle r="2.4" fill="${PRAC.sr[1]}"/></svg>Secteur speed riding FFVL</span><br><span><i style="background:${ATC};border-color:#fff"></i>Atterro FFVL</span> <span><i style="background:#f59e0b;border-color:#13202a"></i>Fermé ou sur autorisation</span><br><span class="mut">Pétales = orientations du déco</span><br>${Object.values(DIFF).map(([t,c])=>`<span><i class="l" style="background:${c}"></i>${t}</span>`).join(' ')}`;
+    +(S.marks?`${w?'<br>':''}<span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8.6" fill="none" stroke="#fff" stroke-width="4.5"/><circle r="8.6" fill="none" stroke="#e5156b" stroke-width="2.4" stroke-dasharray="4.5 2.6"/><circle r="3.4" fill="${COL.afaire}"/></svg>À faire</span><span class="lg">★ Favori</span>`:'')
+    +`${w||S.marks?'<br>':''}${Object.values(PRAC).map(([t,c])=>legSw(c,t)).join('')}${legMix()}<br><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${MIXC}" stroke-width="2.4"/><text y="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="#13202a">5</text></svg>Station (zoome pour voir ses décos)</span><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${PRAC.sr[1]}" stroke-width="2.2" stroke-dasharray="3 2"/><circle r="2.4" fill="${PRAC.sr[1]}"/></svg>Secteur speed riding FFVL</span><br><span><i style="background:${ATC};border-color:#fff"></i>Atterro FFVL</span> <span><i style="background:#f59e0b;border-color:#13202a"></i>Fermé ou sur autorisation</span><br><span class="mut">Pétales = orientations du déco</span><br>${Object.values(DIFF).map(([t,c])=>`<span><i class="l" style="background:${c}"></i>${t}</span>`).join(' ')}`;
 }
 
 /* ---------- export / import ---------- */
@@ -1557,6 +1568,8 @@ $('#drawer').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.base)setBase(t.dataset.base);
   else if(t.dataset.ov)setOv(t.dataset.ov,t.checked);
+  else if(t.dataset.a==='marks'){S.marks=t.checked;saveS();refreshIcons();renderMarkers();legend()}
+  else if(t.dataset.a==='cvd'){S.cvd=t.checked;saveS();applyPal();refreshIcons();renderMarkers();legend();if(selId){const c=byId.get(selId);if(c){renderSpot(c);drawSel(c)}}}
   else if(t.dataset.a==='allLines'){S.allLines=t.checked;saveS();drawAllLines();if(t.checked&&map.getZoom()<11)toast('Zoome (niveau 11+) pour voir les lignes')}
   else if(t.dataset.t){const v=+t.value;if(v>=0){S[t.dataset.t]=v;saveS();if(wxOn)afterWx()}}
 });
