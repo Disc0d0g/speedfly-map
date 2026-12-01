@@ -1,5 +1,5 @@
 /* Speedfly carte : cache de l'appli et des fonds de carte déjà vus */
-const APP = 'sfx-app-v7';
+const APP = 'sfx-app-v8';
 const TILES = 'sfx-tiles-v1';
 const MAX_TILES = 3000;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
