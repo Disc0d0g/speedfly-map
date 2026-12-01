@@ -377,12 +377,15 @@ function fromApi(p){
     dangers:(p.dangers||[]).map(d=>({type:d.type||'custom',comment:d.comment||'',pts:(d.geoPoints||[]).map(g=>[g.lat,g.lng])}))};
 }
 const TRIV=/^(?:\.+|…+|-+|_+|0|o|x+|:|\?+|\/|non|rien|sans(?: objet)?|aucun(?:e|es|s)?(?: danger| restriction| particularit[ée]s?)?\.?|n[ée]ant\.?|r\.?\s?a\.?\s?s\.?|n\.?\s?c\.?|n\/?a|xxx)$/i;
-const clean=t=>{t=String(t||'').replace(/\r/g,'').trim();return TRIV.test(t)?'':t};
+const tidy=t=>String(t||'').replace(/\r/g,'').replace(/[ \t]+([,.;!?)])/g,'$1').replace(/\(\s+/g,'(').replace(/([^.])\.\.(?!\.)/g,'$1.').replace(/[ \t]{2,}/g,' ').replace(/ +\n/g,'\n').trim();
+const clean=t=>{t=tidy(t);return TRIV.test(t)?'':t};
 const SMALLW=new Set(['de','du','des','la','le','les','et','en','à','au','aux','sur','sous','d','l','dit','dite']);
-const nameFix=t=>{t=String(t??'').replace(/\s+/g,' ').trim();if(!t)return t;if(t.length>3&&t===t.toUpperCase()&&/\p{Lu}{3}/u.test(t))return tcase(t);return /^\p{Ll}/u.test(t)?t.charAt(0).toUpperCase()+t.slice(1):t};
+const ACR=new Set(['FFVL','IPPI','ZSM','ULM','CDVL','TMA','RAS','PTU','EDF','RTE','ONF','UCPA','CAF','ESF','VTT','SW','NW','NE','SE','SO','NO']);
+const nameFix=t=>{t=String(t??'').replace(/\s+/g,' ').trim();if(!t)return t;if(t.length>3&&t===t.toUpperCase()&&/\p{Lu}{3}/u.test(t))return tcase(t);
+  t=t.replace(/\b\p{Lu}{3,}\b/gu,w=>ACR.has(w)||!/[AEIOUYÀÂÉÈÊËÎÏÔÛÙ]/.test(w)?w:w.charAt(0)+w.slice(1).toLowerCase());return /^\p{Ll}/u.test(t)?t.charAt(0).toUpperCase()+t.slice(1):t};
 function tcase(t){t=String(t||'');if(!t||t!==t.toUpperCase()||!/\p{Lu}/u.test(t))return t;
   return t.toLowerCase().split(/(\s+-\s+)/).map(seg=>{let first=true;return seg.replace(/[\p{L}\d]+/gu,w=>{const keep=!first&&SMALLW.has(w);first=false;return keep?w:w.charAt(0).toUpperCase()+w.slice(1)})}).join('')}
-const cleanDesc=t=>{t=String(t||'').replace(/descriptifs?\s+en\s+cours\s*\.*/gi,'').replace(/^\s*\(?\s*niveau\s*:?\s*[123]\s*\/\s*3\s*\)?\s*[:.\-–]?\s*(?=[A-Za-zÀ-ÿ0-9"«])/i,'').replace(/\n{3,}/g,'\n\n').trim();t=t.charAt(0).toUpperCase()+t.slice(1);const m=t.match(/^\(?\s*niveau\s*:?\s*([123])\s*\/\s*3\s*\)?\s*:?$/i);return m?'':t};
+const cleanDesc=t=>{t=tidy(t).replace(/descriptifs?\s+en\s+cours\s*\.*/gi,'').replace(/^\s*\(?\s*niveau\s*:?\s*[123]\s*\/\s*3\s*\)?\s*[:.\-–]?\s*(?=[A-Za-zÀ-ÿ0-9"«])/i,'').replace(/\n{3,}/g,'\n\n').trim();t=t.charAt(0).toUpperCase()+t.slice(1);const m=t.match(/^\(?\s*niveau\s*:?\s*([123])\s*\/\s*3\s*\)?\s*:?$/i);return m?'':t};
 /* erreurs de saisie repérées dans les données FFVL (position comparée au relief) */
 const FF_FIX={1112:{lng:6.8829,fix:'Position corrigée : la FFVL indique une longitude de 6.8289, en fond de vallée, au lieu de 6.8829.'},5018:{alt:2370,fix:"Altitude corrigée : la FFVL indique 1030 m, le relief donne environ 2370 m au point du déco."}};
 function fromFF(a){
@@ -396,7 +399,7 @@ function fromFF(a){
   const ddir=t=>[...new Set(String(t||'').split(/[;, ]+/).map(x=>FRD[x.split('-')[0]]).filter(Boolean))];
   const dirs=[...new Set(String(wd||'').split(/[;, ]+/).map(t=>FRD[t.split('-')[0]]).filter(Boolean))];
   const ul=String(us||'').split(';').filter(Boolean),pr0=[...(!ul.length||ul.some(u=>/parapente|delta/.test(u))?['pp']:[]),...(ul.includes('speed-riding')?['sr']:[])];
-  return{id:'ffvl-'+suid,suid,src:'ffvl',kind,pr0,name:tcase(name)||'Terrain FFVL',desc:'',lat,lng,alt,launch:[],dirs,access:[],sh:kind==='atterro'?null:alt,lh:kind==='atterro'?alt:null,
+  return{id:'ffvl-'+suid,suid,src:'ffvl',kind,pr0,name:nameFix(tcase(String(name||'').trim()))||'Terrain FFVL',desc:'',lat,lng,alt,launch:[],dirs,access:[],sh:kind==='atterro'?null:alt,lh:kind==='atterro'?alt:null,
     usages:String(us||'').split(';').filter(Boolean),status:st||'',restr:clean(restr),warn:clean(warn),env:clean(env),walk,city:tcase(city||''),conv:conv||'',fix:fx?fx.fix:'',fdesc:clean(dsc),access2:clean(acc),ideal:clean(ideal),rules:clean(rules),hike:clean(hike),level:/^ippi\d$/i.test(lvl||'')?'IPPI '+String(lvl).slice(4):'',nok:ddir(nok),alert:clean(alert),poly:pg.length>=3?pg:null,author:'FFVL',lines:[],dangers:[]};
 }
 function setFF(items){const all=items.map(fromFF);FFX=all.filter(o=>o.status==='interdit');FF=all.filter(o=>o.status!=='interdit'&&o.pr0.length);FFS=FF.slice().sort((a,b)=>a.lat-b.lat)}
@@ -442,7 +445,7 @@ function extractFor(desc,name){
   return hit.length&&hit.length<blocks.length?hit.join('\n\n'):'';
 }
 function mkChild(p,l,i,keep){
-  const ln=genericName(l.name)?(l.name&&String(l.name).trim().toLowerCase()!=='null'?String(l.name).trim():'Ligne '+(i+1)):String(l.name).trim();
+  const hd0=headDir(l),ln=genericName(l.name)?'Ligne '+((String(l.name||'').match(/\d+/)||[i+1])[0])+(hd0?' (face '+DFR[hd0]+')':''):String(l.name).trim();
   const ext=p.src==='sfm'?extractFor(p.desc,l.name):'',p0=l.pts[0];
   return{id:keep?p.id:p.id+'~'+(p.src==='sr'?i:(l.id||i)),parent:p.id,src:p.src,org:p.src==='sfm'?'sfm':'gmap',station:p.name,lineName:ln,name:p.name+' · '+ln,dep:p.dep||'',
     desc:ext,pdesc:ext?'':(p.desc||''),lat:p0?p0[0]:p.lat,lng:p0?p0[1]:p.lng,launch:p.launch,adirs:p.src==='sfm'?p.dirs:[],single:false,dirs:[],access:p.access,
@@ -510,7 +513,7 @@ function expand(){
   const out=[];
   for(const p of SFM){
     if(p.lines.length<=1){const q0=p.lines[0]&&p.lines[0].pts[0],sz=!q0&&p.dangers.find(d=>d.type==='start'&&d.pts.length),pos=q0?[q0[0],q0[1]]:sz?[sz.pts.reduce((a,x)=>a+x[0],0)/sz.pts.length,sz.pts.reduce((a,x)=>a+x[1],0)/sz.pts.length]:[p.lat,p.lng];
-      out.push({...p,lat:pos[0],lng:pos[1],lines:p.lines.map(l=>!l.name||/^\s*null\s*$/i.test(l.name)?{...l,name:p.name}:l),dangers:[...p.dangers],station:p.name,lineName:p.lines[0]?String(p.lines[0].name||''):'',parent:null,org:'sfm',adirs:p.dirs,single:true,srcs:new Set(['sfm']),also:[],merged:[]});continue}
+      out.push({...p,lat:pos[0],lng:pos[1],lines:p.lines.map(l=>!l.name||/^\s*null\s*$/i.test(l.name)?{...l,name:p.name}:genericName(l.name)?{...l,name:'Ligne'+(headDir(l)?' (face '+DFR[headDir(l)]+')':'')}:l),dangers:[...p.dangers],station:p.name,lineName:p.lines[0]?String(p.lines[0].name||''):'',parent:null,org:'sfm',adirs:p.dirs,single:true,srcs:new Set(['sfm']),also:[],merged:[]});continue}
     const kids=p.lines.map((l,i)=>mkChild(p,l,i,false));
     p.dangers.forEach(d=>{if(!d.pts.length)return;let best=kids[0],bd=1e12;kids.forEach(k=>k.lines[0].pts.forEach(q=>{const x=hav(d.pts[0],q);if(x<bd){bd=x;best=k}}));best.dangers.push(d)});
     out.push(...kids);
@@ -537,11 +540,11 @@ function cluster(list){
 function makePoint(g){
   g.sort((a,b)=>String(a.lineName).localeCompare(String(b.lineName),'fr',{numeric:true}));
   const prim=g.find(x=>x.org==='gmap')||g.find(x=>x.org==='sc')||g[0],names=g.map(x=>String(x.lineName));
-  const base=[...new Map(names.map(n=>{const b=n.split(/\s*→\s*/)[0].trim();return[nrm(b),b]})).values()];
+  const nm0=names.filter(n=>!/avoid|interdit|do not|don'?t/i.test(n)),base=[...new Map((nm0.length?nm0:names).map(n=>{const b=n.split(/\s*→\s*/)[0].trim();return[nrm(b),b]})).values()];
   const uq=base.filter(b=>!base.some(o=>o!==b&&nrm(o).length<nrm(b).length&&nrm(b).includes(nrm(o))));
   const w=uq.map(n=>n.split(/\s+/));let k=0;while(w.every(x=>x[k]!==undefined&&nrm(x[k])===nrm(w[0][k])))k++;
   const pre=w[0].slice(0,k).join(' ').replace(/[\s\-–:·,/(→]+$/,'');
-  const nm=uq.length===1?uq[0]:pre.length>=4&&!genericName(pre)?pre:uq.join(' / ').length<=42||uq.length===2?uq.join(' / '):uq[0]+' / '+uq[1]+' +'+(uq.length-2);
+  const nm=uq.every(n=>/^Ligne \d/.test(n))?g.length+' lignes':uq.length===1?uq[0]:pre.length>=4&&!genericName(pre)&&!/^Ligne$/i.test(pre)?pre:uq.join(' / ').length<=40?uq.join(' / '):uq[0]+' +'+(uq.length-1);
   const lines=g.map(x=>({...x.lines[0],name:x.lineName,desc:runDesc(x),also:x.also,org:x.org,parent:x.org==='sfm'?(x.parent||x.id):null,runId:x.id}));
   const vals=k=>lines.map(l=>l[k]).filter(v=>v!=null),sp=stOf(prim),srcs=new Set();g.forEach(x=>x.srcs.forEach(v=>srcs.add(v)));
   return{id:g.map(x=>x.id).sort()[0],parent:prim.parent,parents:[...new Set(g.map(x=>x.parent).filter(Boolean))],src:prim.src,org:prim.org,station:prim.station,lineName:nm,name:prim.station+' · '+nm,dep:prim.dep||'',
@@ -1043,6 +1046,9 @@ function profileSVG(l){
   return `<svg class="prof" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${d}L${W} ${H}L0 ${H}Z"/><path class="l" d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
 }
 function sfmIds(s){if(s.src==='ffvl'||s.src==='perso'||s.src==='ami')return[];return[...new Set([s.org==='sfm'&&!s.multi?(s.parent||s.id):null,...s.lines.map(l=>l.parent),...(s.also||[]).concat(...s.lines.map(l=>l.also||[])).filter(a=>a.org==='sfm').map(a=>a.parent)].filter(Boolean))]}
+function notFr(t){const w=nrm(t).match(/[a-z']+/g)||[];if(w.length<8)return false;const fr=w.filter(x=>/^(le|la|les|et|de|du|des|un|une|pour|avec|sur|est|pas|au|aux|par|depuis|attention|piste|deco|atterro|vent)$/.test(x)).length,
+  en=w.filter(x=>/^(the|and|you|from|take|landing|start|with|this|is|to|of|on|it|der|die|das|und|mit|il|di|della|per|con|el|los|las|y)$/.test(x)).length;return en>fr+1}
+const trLink=t=>notFr(t)?` <a class="small" href="https://translate.google.com/?sl=auto&tl=fr&op=translate&text=${encodeURIComponent(String(t).slice(0,1800))}" target="_blank" rel="noopener">Traduire<span aria-hidden="true"> ↗</span></a>`:'';
 function linesHTML(s){
   if(!s.L.length)return '<p class="hint">Aucune ligne tracée pour ce spot.</p>';
   const hideD=s.lines.length===1;
@@ -1052,7 +1058,7 @@ function linesHTML(s){
     <div class="lnf"><span>${fmt(l.sh)} → ${fmt(l.lh)} m</span><span>${l.dh==null?'dénivelé ?':l.dh>=30?fmt(l.dh)+' m de dénivelé':'dénivelé ≈ 0'}</span><span>${km(l.dist)}</span>${l.glide?`<span>finesse ${fmt(l.glide,1)}</span>`:''}
 ${l._dp&&l._dp.mx>0?`<span class="slp">pente max ≈ ${fmt(l._dp.mx)}°</span>`:''}</div>
     ${l.approx?'<p class="hint">Tracé indicatif : ligne droite du déco au posé.</p>':''}
-    ${profileSVG(l)}${l.desc&&!(hideD&&i===0)?`<p class="small">${linkify(l.desc)}</p>`:''}${(l.links||[]).map(u=>safeUrl(typeof u==='string'?u:u&&u.url)).filter(Boolean).map(u=>`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(' ')}
+    ${profileSVG(l)}${l.desc&&!(hideD&&i===0)?`<p class="small">${linkify(l.desc)}${trLink(l.desc)}</p>`:''}${(l.links||[]).map(u=>safeUrl(typeof u==='string'?u:u&&u.url)).filter(Boolean).map(u=>`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(' ')}
     ${l.perso?`<button class="lnk" data-a="delline" data-id="${esc(l.id)}">Supprimer cette ligne</button>`:''}</div>`}).join('')+(s.L.some(l=>l._dp)?'<p class="hint">Profil et pente lus sur le relief, par tronçons d’environ 30 m : orange au-delà de 30°, rouge au-delà de 35°, bordeaux au-delà de 40°.</p>':'');
 }
 const isZone=d=>d.type==='landing'||d.type==='start';
@@ -1144,7 +1150,7 @@ function renderSpot(s){
     ${(s.forbid||[]).length?`<div class="desc warnbox">Terrain FFVL voisin classé « pratique interdite » : ${s.forbid.map(n=>'« '+esc(n)+' »').join(', ')}. Renseigne-toi avant de voler ici.</div>`:''}
     <div class="bookb" role="group" aria-label="Carnet"><button data-a="st" data-v="fait" aria-pressed="${b.st==='fait'}">Volé</button><button data-a="st" data-v="afaire" aria-pressed="${b.st==='afaire'}">À faire</button><button data-a="st" data-v="fav" aria-pressed="${!!b.fav}">★ Favori</button></div>
     ${friendsHTML(s)}
-    ${mdesc?`<div class="desc">${linkify(mdesc)}</div>`:''}${s.link?`<p class="small">${linkify(s.link)}</p>`:''}
+    ${mdesc?`<div class="desc">${linkify(mdesc)}${trLink(mdesc)}</div>`:''}${s.link?`<p class="small">${linkify(s.link)}</p>`:''}
     ${s.pdesc?`<details class="desc"><summary>Infos générales du secteur « ${esc(s.station)} »</summary>${linkify(s.pdesc)}</details>`:''}
     ${f?ffvlHTML(f,!!s.ff):''}
     ${f&&f.kind==='secteur'?secteurHTML(f):s.src!=='ffvl'?nearSecteur(s):''}
