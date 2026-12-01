@@ -10,6 +10,7 @@ Ouvre l'adresse dans Chrome, puis menu ⋮ et « Installer l'application ».
 ## Contenu
 - Spots, lignes et dangers : communauté speedflyingmap.ch, chargés en direct.
 - Terrains parapente : FFVL, Licence Ouverte Etalab (data.gouv.fr).
+- Speed riding : 150 descentes de la carte Google My Maps « Spots de Speedriding » (instantané du 1er décembre 2026).
 - Zones sensibles : Biodiv'Sports ; aires protégées : PatriNat / IGN, OFEV / swisstopo.
 - Météo : Open-Meteo ; lien et module Windy.
 
