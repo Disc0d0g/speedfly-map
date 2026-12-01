@@ -580,7 +580,7 @@ function derive(s){
 function mergeFF(pts){
   FF.forEach(o=>{o.host=null;o._near=null});const cand=[];
   for(const x of pts){if(x.src==='perso')continue;const p=stOf(x),alt=p[2]!=null?p[2]:x.sh;x.ff=null;
-    ffAround(p[0],p[1],300,o=>o.kind!=='atterro').forEach(({s:o,d})=>{if(alt==null||o.alt==null||Math.abs(o.alt-alt)<200)cand.push([d,x,o])});
+    ffAround(p[0],p[1],400,o=>o.kind!=='atterro').forEach(({s:o,d})=>{const dz=alt==null||o.alt==null?0:Math.abs(o.alt-alt);if(d<60||(d<=250&&dz<200)||dz<150)cand.push([d,x,o])});
     x.forbid=FFX.filter(o=>hav([p[0],p[1]],[o.lat,o.lng])<400).map(o=>o.name)}
   cand.sort((a,b)=>a[0]-b[0]);const ux=new Set(),uf=new Set();
   for(const[,x,o]of cand){if(ux.has(x)||uf.has(o))continue;ux.add(x);uf.add(o);
@@ -987,7 +987,7 @@ function dangersHTML(s){
 }
 let windyFor=null;
 function wpt(s){return[(+s.wp[0]).toFixed(3),(+s.wp[1]).toFixed(3)]}
-function spotairUrl(s){if(s.src==='ffvl'&&s.suid!=null&&!s.host)return 'https://www.spotair.mobi/spotpg/ffvl/'+encodeURIComponent(s.suid);return `https://www.spotair.mobi/?lat=${(+s.wp[0]).toFixed(5)}&lng=${(+s.wp[1]).toFixed(5)}&zoom=14&layers=spotpg,wind`}
+function spotairUrl(s){const f=s.src==='ffvl'?s:s.ff;if(f&&f.suid!=null)return 'https://www.spotair.mobi/spotpg/ffvl/'+encodeURIComponent(f.suid);return `https://www.spotair.mobi/?lat=${(+s.wp[0]).toFixed(5)}&lng=${(+s.wp[1]).toFixed(5)}&zoom=14&layers=spotpg,wind`}
 function windyUrl(s){const[a,o]=wpt(s);return `https://www.windy.com/${a}/${o}?${a},${o},12`}
 function windyFrame(s){const[a,o]=wpt(s);return `<iframe class="windyf" title="Prévisions Windy pour ${esc(s.name)}" src="https://embed.windy.com/embed2.html?lat=${a}&lon=${o}&detailLat=${a}&detailLon=${o}&zoom=11&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=true&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1" loading="lazy" allowfullscreen></iframe>`}
 const MF='https://meteofrance.com/meteo-montagne/';
@@ -1061,7 +1061,7 @@ function renderSpot(s){
     ${f&&f.restr?`<div class="desc warnbox"><b>Restrictions</b><br>${linkify(f.restr)}</div>`:''}${f&&f.warn?`<div class="desc"><b>Avertissements</b><br>${linkify(f.warn)}</div>`:''}${f&&f.env?`<div class="desc"><b>Environnement</b><br>${linkify(f.env)}</div>`:''}
     ${f?nearList(f):''}
     <h3>Météo</h3>
-    <div class="row wxl"><a class="btn sm pri" href="${windyUrl(s)}" target="_blank" rel="noopener">Windy</a><a class="btn sm pri" href="${spotairUrl(f||s)}" target="_blank" rel="noopener">SpotAiR</a><button class="btn sm" data-a="windy" aria-expanded="${windyFor===s.id}">${windyFor===s.id?'Masquer Windy':'Windy ici'}</button>${ava?`<a class="btn sm" href="${ava[0]}" target="_blank" rel="noopener">${ava[1]}</a>`:''}</div><div id="windyBox">${windyFor===s.id?windyFrame(s):''}</div>
+    <div class="row wxl"><a class="btn sm pri" href="${windyUrl(s)}" target="_blank" rel="noopener">Windy</a><a class="btn sm pri" href="${spotairUrl(s)}" target="_blank" rel="noopener">SpotAiR</a><button class="btn sm" data-a="windy" aria-expanded="${windyFor===s.id}">${windyFor===s.id?'Masquer Windy':'Windy ici'}</button>${ava?`<a class="btn sm" href="${ava[0]}" target="_blank" rel="noopener">${ava[1]}</a>`:''}</div><div id="windyBox">${windyFor===s.id?windyFrame(s):''}</div>
     <details class="wxd"${S.wxOpen?' open':''}><summary>Prévision du vent au déco <small>indicative</small></summary><div id="wxBox"><p class="mut">Chargement des prévisions…</p></div></details>
     <h3>Lignes <small>${s.L.length}</small></h3><div id="lnBox">${linesHTML(s)}</div>
     <div class="row"><button class="btn sm" data-a="addline">+ Tracer une ligne perso</button><button class="btn sm" data-a="glide">Zone atteignable (marche et vol)</button></div>
@@ -1522,7 +1522,7 @@ addEventListener('online',()=>{if(G.token)syncNow(false)});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='book')renderDrawer()});
 addEventListener('offline',()=>toast('Hors ligne : spots, terrains et carnet restent dispo, ainsi que le fond de carte des zones déjà vues',5000));
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__dbg=()=>({ALL,byId,SFM,SR,FF,FFX,map,markers,B,buildAll,renderMarkers});
+window.__dbg=()=>({ALL,byId,SFM,SR,FF,FFX,map,markers,B,buildAll,renderMarkers,openSpot});
 }
 </script>
 </body>
