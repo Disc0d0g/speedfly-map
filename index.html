@@ -318,7 +318,7 @@ const KIND={deco:'Décollage',atterro:'Atterrissage',treuil:'Treuil',ecole:'Pent
 const FSTAT={actif:['Actif','ok'],actif_autorisation_systematique_requise:['Autorisation requise','mid'],interdit:['Interdit','no'],interdit_sauf_autorisation:['Interdit sauf autorisation','mid'],non_praticable_temporaire:['Fermé temporairement','mid']};
 const CONV={convention_ffvl:'Conventionné FFVL',convention_orale_ffvl:'Accord oral FFVL',convention_usage:'Convention d’usage',convention_non_ffvl:'Convention hors FFVL',propriete_ffvl:'Propriété FFVL',pas_de_convention:'Sans convention',convention_en_cours_de_negociation:'Convention en négociation',etat_conventionnement_inconnu:'Conventionnement inconnu'};
 const FFB='#1f5fa8',SRC='#0e7490';
-const PRAC={pp:['Parapente','#1f5fa8'],sf:['Speed flying','#b4408f'],sr:['Speed riding','#2a9fd6']},MIXC='#13202a',ATC='#15803d';
+const PRAC={pp:['Parapente','#2459c4'],sf:['Speed flying','#b4408f'],sr:['Speed riding','#0e9a8c']},MIXC='#13202a',ATC='#15803d';
 const prColor=s=>s.src==='ffvl'&&s.kind==='atterro'?ATC:!s.pr||!s.pr.size?'#64748b':s.pr.size>1?MIXC:PRAC[[...s.pr][0]][1];
 const SC_URL='https://speed-chamonix.com/speedriding/';
 const SC=[
@@ -1005,7 +1005,7 @@ function srcHTML(s,f){
   if(s.src==='perso')it.push('Spot perso de ton carnet.');
   if(s.src==='ami')it.push(`Spot perso du carnet de ${esc(s.owner||'ton ami')}.`);
   if(f)it.push(`FFVL : ${A('https://federation.ffvl.fr/sites_pratique/voir/'+encodeURIComponent(f.suid),'fiche du terrain « '+f.name+' »')}, Licence Ouverte.${f.fix?' '+esc(f.fix):''}`);
-  sfmIds(s).forEach(id=>{const p=SFM.find(x=>x.id===id);it.push(`speedflyingmap.ch : ${A('https://speedflyingmap.ch/map/'+encodeURIComponent(id),'« '+(p?p.name:'spot')+' »')}${p&&p.author?' par '+esc(p.author):''}.`)});
+  sfmIds(s).forEach(id=>{const p=SFM.find(x=>x.id===id);it.push(`speedflyingmap.ch : ${A('https://speedflyingmap.ch/map/'+encodeURIComponent(id),'« '+(p?p.name:'spot')+' »')}${p&&p.author?' par '+esc(String(p.author).replace(/\.+$/,'')):''}.`)});
   if(og.has('gmap'))it.push(`Carte Google My Maps ${A(SR_MAP,'« Spots de Speedriding »')}.`);
   if(og.has('sc'))it.push(`${A(SC_URL,'speed-chamonix.com')}, secteurs de speed riding.`);
   const dup=(s.also||[]).concat(...s.lines.map(l=>l.also||[]));if(dup.length)it.push('Doublons regroupés : '+dup.map(a=>'« '+esc(a.name)+' »').join(', ')+'.');
@@ -1195,8 +1195,11 @@ async function glideAt(ll,h){
   try{
     let h0=h;if(h0==null){h0=await demGetter(13)(ll[0],ll[1]);if(h0==null)throw new Error('relief');$('#gH').value=Math.round(h0)}
     const Rm=Math.min(40000,Math.max(2000,h0*f)),z=Rm<=6000?12:Rm<=25000?11:10,get=demGetter(z),step=Math.max(20,40075016*Math.cos(ll[0]*Math.PI/180)/2**z/256*.8),N=144,ends=[];
-    for(let k=0;k<N;k++){const b=k*360/N;let d=0,last=0;
-      while(d<Rm){d+=step;const q=dest(ll,b,d),t=await get(q[0],q[1]);if(t==null)break;if(t+mg*Math.min(1,d/500)>=h0-d/f)break;last=d}
+    /* les 300 premiers mètres peuvent se faire au sol (course ou ski) tant que le terrain descend sous le point de départ */
+    for(let k=0;k<N;k++){const b=k*360/N;let d=0,last=0,a=h0,lg=0;
+      while(d<Rm){d+=step;const q=dest(ll,b,d),t=await get(q[0],q[1]);if(t==null)break;a-=step/f;
+        if(d<=300&&t>=a){if(t>h0+5)break;a=t;lg=d;last=d;continue}
+        if(t+mg*Math.min(1,(d-lg)/500)>=a)break;last=d}
       ends.push(last);if(seq!==glide.seq)return}
     if(!glide||seq!==glide.seq)return;
     const poly=ends.map((d,k)=>dest(ll,k*360/N,Math.max(d,15)));
@@ -1208,7 +1211,7 @@ async function glideAt(ll,h){
       const lim=Math.min(ends[k],ends[(k+1)%N],ends[(k+N-1)%N]);const arr=o.alt!=null?h0-d/f-o.alt:null;return d<=lim+60&&(arr==null||arr>=mg)?{o,d,arr}:null}).filter(Boolean).sort((a,b)=>(b.arr??0)-(a.arr??0));
     reach.forEach(r=>L.circleMarker([r.o.lat,r.o.lng],{radius:8,color:ATC,weight:3,fill:false,interactive:false}).addTo(glideLayer));
     glide.res={h0,f,mg,max:ends[mk]};
-    $('#gMsg').innerHTML=ends[mk]<50?`Départ ${fmt(h0)} m · finesse ${fmt(f,1)} : pas de plané possible d'ici, le terrain est trop plat ou remonte. Essaie un point plus haut ou plus raide.`:`Départ ${fmt(h0)} m · finesse ${fmt(f,1)} · portée max <b>${km(ends[mk])}</b> vers le ${compass(mk*360/N)}. Sans vent, sans ascendance : à prendre comme un ordre de grandeur.`;
+    $('#gMsg').innerHTML=ends[mk]<50?`Départ ${fmt(h0)} m · finesse ${fmt(f,1)} : pas de plané possible d'ici, le terrain est trop plat ou remonte. Essaie un point plus haut ou plus raide.`:`Départ ${fmt(h0)} m · finesse ${fmt(f,1)} · portée max <b>${km(ends[mk])}</b> vers le ${compass(mk*360/N)}. Sans vent ni ascendance, course ou ski possibles sur les 300 premiers mètres : un ordre de grandeur.`;
     $('#gRes').innerHTML=reach.length?`<li class="mut">Atterros FFVL atteignables :</li>${reach.slice(0,6).map(r=>`<li><button data-g="go" data-id="${esc(r.o.host||r.o.id)}">${esc(r.o.name)}</button><small>${km(r.d)}${r.arr!=null?' · arrivée à +'+fmt(r.arr)+' m':''}</small></li>`).join('')}`:'<li class="mut">Aucun atterro FFVL dans la zone.</li>';
     if(!glide.fromSpot||innerWidth>720)map.fitBounds(L.latLngBounds(poly).extend(ll),{padding:[40,40],maxZoom:14});
   }catch(e){if(glide&&seq===glide.seq)$('#gMsg').textContent='Relief indisponible pour le moment (réseau ?).'}
