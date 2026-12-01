@@ -11,6 +11,8 @@ Ouvre l'adresse dans Chrome, puis menu ⋮ et « Installer l'application ».
 - Spots, lignes et dangers : communauté speedflyingmap.ch, chargés en direct.
 - Terrains parapente : FFVL, Licence Ouverte Etalab (data.gouv.fr).
 - Speed riding : 150 descentes de la carte Google My Maps « Spots de Speedriding » (instantané du 1er décembre 2026).
+- Speed riding Chamonix : secteurs décrits par speed-chamonix.com (tracés indicatifs du déco au posé), plus le run Index → golf des Praz.
+- Orientations des runs : uniquement celles données par l'auteur sur speedflyingmap ou par un déco FFVL à moins de 300 m. Sinon, rien.
 - Zones sensibles : Biodiv'Sports ; aires protégées : PatriNat / IGN, OFEV / swisstopo.
 - Météo : Open-Meteo ; lien et module Windy.
 
