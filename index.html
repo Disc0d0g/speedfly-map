@@ -115,7 +115,22 @@ a{color:var(--acc)}
 /* fiche spot */
 .sum{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center;margin-top:12px}
 .rose{width:128px;height:128px}
-.dsrc{margin:2px 0 0;font-size:11.5px;line-height:1.3;color:var(--mut);text-align:center;max-width:128px}
+.cats{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:14px 0 0;font-size:14.5px}
+.cats div{display:contents}
+.cats dt{color:var(--mut);font-size:13px;padding-top:1px}
+.cats dd{margin:0;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.cats .cv{white-space:nowrap}
+.cats .dot{width:9px;height:9px;margin-right:4px}
+.wxd{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.wxd summary{cursor:pointer;font-weight:600;font-size:14.5px}
+.wxd summary small{font-weight:400;color:var(--mut)}
+.wxd[open] summary{margin-bottom:8px}
+.wxl{margin-top:4px}
+.slp{color:var(--ink);font-weight:600}
+.srcs{margin-top:22px;padding-top:6px;border-top:1px solid var(--line)}
+.srcs h3{margin-top:8px;font-size:15px}
+.srcs ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--mut);line-height:1.5}
+.fr{margin:8px 0 0;color:var(--ink2)}
 .rose path{fill:var(--bg2);stroke:var(--line);stroke-width:1}
 .rose path.on{fill:var(--ink);stroke:var(--bg)}
 .rose circle{fill:var(--bg);stroke:var(--line)}
@@ -155,6 +170,7 @@ a{color:var(--acc)}
 .prof{display:block;width:100%;height:46px;margin-top:6px}
 .prof .a{fill:color-mix(in srgb,var(--acc) 16%,transparent)}
 .prof .l{fill:none;stroke:var(--acc);stroke-width:2}
+.prof .h{fill:none;stroke-width:3.5;stroke-linecap:round}
 .near,.dang,.vols{list-style:none;margin:0;padding:0}
 .near li,.dang li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .near li b,.dang li b{display:block}
@@ -181,6 +197,7 @@ textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radiu
 .opt input{margin-top:3px;width:18px;height:18px;accent-color:var(--acc);flex:none}
 .opt small{display:block;color:var(--mut)}
 .foot{margin-top:18px;font-size:12.5px;color:var(--mut)}
+.warnt{color:#b45309}.frl{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.frl span{flex:1}.frl small{display:block;color:var(--mut)}
 #legend{position:fixed;left:10px;bottom:34px;z-index:900;background:var(--bg);border-radius:8px;box-shadow:var(--sh);font-size:12.5px;max-width:250px}
 #legend summary{padding:6px 10px;font-weight:600;cursor:pointer}
 #legend div{padding:0 10px 8px;line-height:1.8}
@@ -190,6 +207,13 @@ textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radiu
 #drawbar span{padding:0 6px;font-weight:500}
 #drawbar button{min-height:36px;border-radius:8px;border:0;padding:4px 12px;background:#33444f;color:#fff;font-weight:600}
 #drawbar button.pri{background:var(--acc)}
+#glidebar{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:1200;width:min(440px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 12px 10px;box-shadow:var(--sh);font-size:14px}
+#glidebar .gbh{display:flex;align-items:center}#glidebar .gbh button{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:#33444f;color:#fff;font-size:20px}
+#glidebar .gbf{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
+#glidebar input{width:64px;height:32px;margin-left:4px;padding:0 6px;border-radius:6px;border:0;font-size:15px;text-align:right;color:#13202a;background:#fff}
+#glidebar p{margin:8px 0 0;line-height:1.35}#glidebar ul{list-style:none;margin:4px 0 0;padding:0;max-height:22vh;overflow:auto}
+#glidebar li{padding:2px 0}#glidebar li button{border:0;background:none;color:#ff8fbb;text-decoration:underline;padding:0;font-weight:600}#glidebar li small{margin-left:6px;color:#b7c3ca}
+.glbl span{display:inline-block;transform:translate(-50%,-130%);background:#e5156b;color:#fff;font:700 13px/1 Barlow,sans-serif;padding:3px 6px;border-radius:6px;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1300;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;box-shadow:var(--sh);max-width:calc(100vw - 24px);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 #load{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:1000;background:var(--bg);padding:8px 14px;border-radius:20px;box-shadow:var(--sh);font-weight:600}
@@ -199,6 +223,8 @@ textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radiu
 [hidden]{display:none!important}
 .locb{display:grid!important;place-items:center;color:#13202a}
 .db,.sb{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media (min-width:721px){body.so .leaflet-bottom.leaflet-right{right:400px}body.do .leaflet-bottom.leaflet-left,body.do #legend{left:350px}}
+@media (max-width:720px){body.so .leaflet-bottom.leaflet-right,body.do .leaflet-bottom.leaflet-right{bottom:58vh}}
 @media (max-width:720px){
   .brand{display:none}
   .tool{padding:0 9px;font-size:15px}
@@ -239,6 +265,11 @@ textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radiu
   <button data-d="ok" class="pri">Terminer</button>
   <button data-d="cancel">Abandonner</button>
 </div>
+<div id="glidebar" hidden>
+  <div class="gbh"><b>Marche et vol</b><button data-g="close" aria-label="Fermer">×</button></div>
+  <div class="gbf"><label>Finesse <input id="gF" type="number" min="1" max="15" step="0.5" inputmode="decimal"></label><label>Marge au sol <input id="gM" type="number" min="0" max="500" step="10" inputmode="numeric"> m</label><label>Départ <input id="gH" type="number" step="10" placeholder="auto" inputmode="numeric"> m</label></div>
+  <p id="gMsg"></p><ul id="gRes"></ul>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input id="fileIn" type="file" accept=".json,application/json" hidden>
 <script id="srData" type="application/json">[{"id":"sr-04-sainte-anne-la-condamine","st":"Sainte-Anne (La Condamine)","dep":"04","lat":44.46125,"lng":6.70209,"d":"","dirs":["NE"],"l":[{"n":"la Condamine","d":"(Niveau 2/3) Départ depuis l'aire de décollage parapente indiquée sur le plan des pistes, arrivée entre les arbres au dessus du front de neige et de la piste de luge. Rotation par le TK cote 2000 + TS des Mastrêtes. Possibilité de s'arrêter avant pour ne tourner que sur le TS. Se présenter à Christophe Pichet de l'école Snow Fly avant de pouvoir évoluer sur le domaine","c":"4186F0","v":2,"p":[[44.46125,6.70209,2348],[44.46341,6.70591,2207],[44.46564,6.70773,2148],[44.46728,6.71614,1903],[44.46717,6.71692,1885]]}]},{"id":"sr-05-la-grave","st":"La Grave","dep":"05","lat":45.01036,"lng":6.26468,"d":"","dirs":["N","NE"],"l":[{"n":"Vallon 1","d":"Départ en sortant à gauche.Descendre puis rester sur le versant Est,  SOUS les câbles à flan de montagne. Retour par P2","c":"4186F0","v":null,"p":[[45.01008,6.26513,3132],[45.01136,6.2671,3051],[45.01324,6.26813,2969],[45.01515,6.27006,2835],[45.01834,6.27573,2764],[45.02161,6.28564,2494],[45.02377,6.28787,2462]]},{"n":"Vallon 2","d":"Départ en sortant à gauche.Descendre  et contourner le bloc de rocher en allant sur la droite sans trop aller sous le glacier du Rateau (Parc). Attention replat à mi-parcours. Finir en restant sur la droite et stop au-dessus des arbres.","c":"DB4436","v":null,"p":[[45.01008,6.26513,3132],[45.01175,6.268,2991],[45.01388,6.2695,2893],[45.01482,6.27216,2790],[45.0143,6.28096,2560],[45.01673,6.2871,2383],[45.02298,6.2986,2070],[45.02631,6.30486,1950],[45.02986,6.30684,1887],[45.03171,6.30705,1852]]},{"n":"Chancel","d":"Départ en sortant des oeufs à droite un peu plus bas. Rester sur la gauche puis revenir vers le lac. Attention, attéro juste après le lac au-dessus des arbres.","c":"DB4436","v":null,"p":[[45.01093,6.26379,3151],[45.01291,6.26392,3090],[45.01406,6.26461,3031],[45.01542,6.26349,2973],[45.01667,6.26422,2883],[45.02067,6.26427,2793],[45.02319,6.26564,2737],[45.02631,6.27564,2400],[45.02932,6.27813,2206]]}]},{"id":"sr-05-montgenevre","st":"Montgenèvre","dep":"05","lat":44.93013,"lng":6.72657,"d":"","dirs":["N","NE","SE","SW","NW"],"l":[{"n":"Les crètes","d":"en haut de la piste passer sous le TK. Déco à flanc de montagne en longeant sur la gauche. Posé sur le plat à côté du départ du TK. Attention survol de la piste nécessaire pour poser sur le plat en bas. Ride en deux parties avec un replat au milieu qui se passe sans problème. Rotation 15 min.","c":"000000","v":null,"p":[[44.9061,6.73565,2440],[44.90379,6.73342,2324],[44.90343,6.72844,2202]]},{"n":"La Crète 2","d":"droite du TK la Crète. Run très engagé surtout du vol. Posé sur la plat à côté du réservoir.","c":"000000","v":null,"p":[[44.90708,6.73479,2438],[44.90817,6.73307,2410],[44.90696,6.72724,2155]]},{"n":"Rocher de l'aigle","d":"Arrivé en haut du TS, redescendre de quelques dizaines de mètres sur la piste rouge du rocher de l'aigle puis prendre à droite le hors piste du rocher. Deux lignes possibles, en longeant sur la droite ou prenant la ligne du vallon à gauche. Posé sur le plat près de la rivière. Retour par le TS du Brousset. Rotation 30/35 min","c":"000000","v":null,"p":[[44.90793,6.74887,2503],[44.91741,6.74681,2315],[44.92118,6.74097,2183],[44.92507,6.73359,1895]]},{"n":"Ligne 120","d":"","c":"000000","v":null,"p":[[44.94992,6.70818,2575],[44.95141,6.71059,2520],[44.9518,6.71398,2392],[44.95068,6.71672,2310]]},{"n":"Rocher rouge","d":"","c":"000000","v":null,"p":[[44.96067,6.72228,2320],[44.96179,6.72453,2315],[44.96161,6.72698,2269],[44.96097,6.73018,2183]]},{"n":"Barre rocheuse du Chalvet","d":"","c":"000000","v":null,"p":[[44.94907,6.70964,2562],[44.94567,6.71604,2370],[44.94263,6.72187,2162]]}]},{"id":"sr-05-orcieres","st":"Orcières","dep":"05","lat":44.71513,"lng":6.31914,"d":"","dirs":["S","SW"],"l":[{"n":"La croix des Gardettes","d":"Décollage à la croix des gardettes direction la croix en dessus du village et atterrissage au niveau des garages à ratrack.","c":"4186F0","v":null,"p":[[44.7114,6.33177,2331],[44.70566,6.33224,2088],[44.70414,6.33465,2022],[44.69904,6.33147,1813]]},{"n":"Le Drouvet","d":"Départ des parapentes. Run non officiel, attéro dans un vallon entre les filets du stade de slalom et des pistes!!!!!!!!!","c":"DB4436","v":null,"p":[[44.71975,6.31701,2589],[44.7189,6.31684,2559],[44.71676,6.31731,2504],[44.71454,6.31495,2404],[44.7121,6.31577,2276],[44.71054,6.31727,2172],[44.70914,6.31752,2118]]},{"n":"Les Vallons","d":"Atterro des parrapentes","c":"4186F0","v":null,"p":[[44.70676,6.30748,2365],[44.70484,6.30778,2274],[44.6984,6.31958,1882]]},{"n":"Les Lauzières","d":"(NIVEAU 2/3) : Plusieurs déco possible. Idéal pour progresser, rotation assez rapide 15mn.","c":"4186F0","v":2,"p":[[44.70908,6.30242,2437],[44.69953,6.30083,2030]]},{"n":"Les Lacs","d":"Débutants","c":"009D57","v":null,"p":[[44.72866,6.33701,2528],[44.72527,6.33066,2441],[44.71945,6.33233,2298]]}]},{"id":"sr-05-pra-loup","st":"Pra-Loup","dep":"05","lat":44.30729,"lng":6.56304,"d":"","dirs":["NE","E","SW"],"l":[{"n":"Crous","d":"","c":"000000","v":null,"p":[[44.31353,6.58047,2309],[44.31522,6.58399,2301],[44.31854,6.58193,2112]]},{"n":"Pourret","d":"","c":"000000","v":null,"p":[[44.31728,6.56133,2471],[44.31832,6.56596,2253],[44.32047,6.57008,2137],[44.3225,6.57257,2074]]},{"n":"Aiguille","d":"","c":"000000","v":null,"p":[[44.28805,6.53785,2525],[44.28979,6.54313,2391],[44.29126,6.5477,2272],[44.29048,6.55242,2074],[44.29002,6.55882,1943]]},{"n":"Vescal","d":"","c":"000000","v":null,"p":[[44.31031,6.57253,2424],[44.30367,6.56313,1944]]}]},{"id":"sr-05-risoul","st":"Risoul","dep":"05","lat":44.60637,"lng":6.62913,"d":"","dirs":["N","E","SE","S"],"l":[{"n":"Homme de pierre 1","d":"2/3 Spot sympa au milieu des sapins,attention la pratique du SpeedRiding est toléré sur le domaine skiable de Risoul donc pas de bêtise ! Rotation 15 minutes avec Homme de Pierre ou retour station","c":"4186F0","v":null,"p":[[44.61925,6.61765,2216],[44.61778,6.621,2113],[44.61798,6.6228,2085],[44.61791,6.62403,2072]]},{"n":"Homme de pierre 2","d":"1/3 Déco derrière le fils et attero avant les sapins dans le goulet rotation 15 minutes","c":"62AF44","v":null,"p":[[44.61099,6.61822,2264],[44.61113,6.62122,2239]]},{"n":"Peyrefolle","d":"3/3 Départ du télésiége de Peyrefolle  attéro entre une ligne téléphonique et un fil de bord de piste rotation 30 minutes","c":"DB4436","v":null,"p":[[44.59803,6.63218,2439],[44.59115,6.63209,2190],[44.59597,6.63216,2364]]},{"n":"Crete de Razis","d":"3/3  De tés belles lignes à tracer mais attention ce renseigner auprès des pisteurs","c":"DB4436","v":null,"p":[[44.59721,6.64846,2523],[44.59872,6.64887,2434],[44.59961,6.64765,2393],[44.59994,6.64679,2394]]}]},{"id":"sr-05-vars","st":"Vars","dep":"05","lat":44.59065,"lng":6.65967,"d":"","dirs":["NW"],"l":[{"n":"Peyrol","d":"2/3 Déco sous la piste de la crête rotation 30 minutes","c":"4186F0","v":null,"p":[[44.59065,6.65967,2438],[44.59122,6.65829,2376]]}]},{"id":"sr-09-guzet","st":"Guzet","dep":"09","lat":42.75876,"lng":1.30891,"d":"","dirs":["N","NW"],"l":[{"n":"freychet","d":"Départ alternatif en hors piste à coté d'une noire avec un bon 300m de dénivelé (plus facilement accessible que la combe (en dessous du télésiège). Suivre la piste noire à droite sortie du télésiège et sortie de la piste dès que celle ci s'élargie. Déco dégagé et large, attero au meme endroit près de la cabane sur la zone de hors piste.","c":"000000","v":null,"p":[[42.75727,1.30853,1893],[42.75825,1.30664,1769],[42.75929,1.30965,1745],[42.76029,1.30885,1704],[42.7599,1.3066,1711],[42.7611,1.30499,1619],[42.76272,1.30542,1587]]},{"n":"freychet","d":"run niveau 2/3 :petit vol, déco engagé","c":"DB4436","v":2,"p":[[42.75889,1.30787,1769],[42.76428,1.30619,1568]]},{"n":"freychet","d":"run de niveau 1/3 (pente école)","c":"009D57","v":1,"p":[[42.76096,1.30647,1632],[42.76431,1.30574,1547]]},{"n":"freychet","d":"run niveau 3/3 : Déco de la combe en contre bas de la piste (accès pour très bon skieur), donc perte de dénivelé ou déco depuis le haut du freychet à la fermeture des pistes. Superbe vue. 450m de dénivelé max, télésiège rapide, bonne rotation, pas d'attente (info sur le spot contacter parapente family)","c":"000000","v":3,"p":[[42.75792,1.31278,1964],[42.75993,1.3087,1730],[42.76365,1.30673,1603]]}]},{"id":"sr-38-alpe-d-huez","st":"Alpe d'Huez","dep":"38","lat":45.11502,"lng":6.10976,"d":"","dirs":["N","SE","S"],"l":[{"n":"Combe Charbonnière Light","d":"La même mais en s'arrêtant avant le refuge/chalet","c":"DB4436","v":null,"p":[[45.10567,6.11024,2727],[45.10121,6.10784,2506],[45.09346,6.10561,2207]]},{"n":"Combe Charboniére","d":"Niveau 3/3 -  rotation 40min - Beau Run engagé et enclavé, sortie de la combe possible mais tendue si il y a du monde ou des installations des pisteurs avant la petite barre rocheuse très bonne. Attention au télésiège de Chauvet ca passe bien en dessous mais est ce autorisé??? Attero sur la petite route à droite de l'Altiport, et 200m de marche pour retrouver la piste et recommencer. Faites un premier run en vous arretant au niveau du Chalet/refuge pour vérifier le passage trés étroit avant de vous y engager, ca peut être chaud.","c":"000000","v":3,"p":[[45.11066,6.11222,2759],[45.10929,6.11343,2797],[45.10804,6.11293,2738],[45.10667,6.11084,2688],[45.1053,6.10956,2705],[45.10106,6.10739,2510],[45.09358,6.10529,2207],[45.09267,6.10504,2180],[45.09131,6.105,2090],[45.09037,6.10376,2041],[45.08992,6.09591,1949],[45.08944,6.0902,1914],[45.08932,6.08652,1880],[45.09013,6.08501,1875]]},{"n":"Perrins Sud","d":"https://www.youtube.com/embed/IE1fNYuy0JA\n\ndescriptif en cours ....\n(NIVEAU : 2/3 ) :","c":"DB4436","v":null,"p":[[45.12874,6.10681,2803],[45.13413,6.1084,2653],[45.13737,6.10913,2467],[45.13963,6.10883,2397],[45.14103,6.10685,2291],[45.14237,6.10475,2143],[45.14297,6.1005,2055]]}]},{"id":"sr-38-les-2-alpes","st":"Les 2 Alpes","dep":"38","lat":44.99744,"lng":6.16825,"d":"","dirs":["SW","W","NW"],"l":[{"n":"Le Dome","d":"(Niveau 1/3) Départ sous la piste bleu Lauze, arrêt juste avant d'arriver sur la piste du Signal. Possibilité de bien kiter par vent de Nord. Attention quand même par manque de neige en début de saison, dessous c'est de la glace vive avec quelques petites crevasses. Rotation par Signal + pioches ou funiculaire, un peu longue par rapport au run","c":"009D57","v":1,"p":[[44.99896,6.21809,3326],[45.00376,6.21019,3030],[45.00703,6.20861,2894]]},{"n":"Chalance","d":"(NIVEAU 3/3 ?) : Run dans la combe de Chalance très sympa pour le speed. barre de 20 mètre puis replat derrière pour se poser 4 ou 5 fois de suite. mais rotation assez longue 35 - 40 minutes ! Télésiège de la fée puis quelques mètres à pieds et télésièges des glaciers      ATTENTION AU CATEX SUR LE BAS DE LA COMBE !!","c":"000000","v":3,"p":[[45.00277,6.19762,3068],[45.00784,6.1938,2958],[45.00253,6.18987,2828],[45.00826,6.18586,2574],[45.00635,6.18114,2402],[45.01063,6.17951,2262]]},{"n":"Le diable","d":"(NIVEAU X/3 ?) : Rotation ultra rapide décollage et atterrissage a 100 mètres des gares du télésiège du Diable 800 m de dénivelé ( Run toutes les 15- 20 minutes sans forcer .. )","c":"000000","v":null,"p":[[44.99667,6.14754,2392],[44.99676,6.13487,1892],[45.00307,6.12766,1673]]},{"n":"Venosc (Diable 2 )","d":"(NIVEAU 3/3 ?) : Prolongement du run du Diable avec la descente sur le village de Venosc . Arrivée a coté du télécabine qui remonte aux 2 alpes en 8 minutes et 3 minutes de marche pour rejoindre le télésiège du diable ! pas loin de 1500 mètre de dénivelé  !!","c":"000000","v":3,"p":[[44.99678,6.14747,2367],[44.99714,6.13511,1923],[45.00084,6.13099,1755],[44.99969,6.12104,1446],[44.99423,6.12301,1363],[44.99065,6.12301,1192],[44.98766,6.11724,978]]},{"n":"Venosc - combe fort","d":"","c":"000000","v":null,"p":[[44.99667,6.14754,2392],[44.99373,6.13505,1888],[44.98918,6.13286,1570],[44.98711,6.12544,1091],[44.9876,6.11788,977]]},{"n":"Venosc - combe fort variante","d":"","c":"000000","v":null,"p":[[44.9928,6.15127,2505],[44.99151,6.14784,2340],[44.98957,6.14921,2308],[44.98741,6.14848,2015],[44.98918,6.13286,1570]]}]},{"id":"sr-38-le-collet-d-allevard","st":"Le Collet d'Allevard","dep":"38","lat":45.3901,"lng":6.14301,"d":"","dirs":["S","W"],"l":[{"n":"Soleil - Pente école","d":"(NIVEAU 1/3) : Idéal pour débuter. Tout petit run le long du TK soleil. Le run se trouve entre les pistes \"la Dahu\" et \"le Bens\". Il y a un chemin à traverser mais ce n'est pas une piste. Donc pas de soucis niveau réglementation. Attention par contre, car il est emprunter par des promeneurs. Mais la vue est dégagée et ça se trouve juste en contrebas de l'aire de décollage.","c":"009D57","v":1,"p":[[45.38702,6.14776,2076],[45.38698,6.14473,2004]]},{"n":"Pente école","d":"Depuis le super collet, prendre le 4 places. Prendre la piste qui part sur la droite. Le déco se trouve un peu plus loin sur la gauche.Il existe plusieurs décollages intermédiaires pour les débutants.ATTENTION: depuis peu il y a un chemin/piste qui traverse  la pente école en contrebas du décollage. Il faut donc bien s'assurer de pouvoir décoller suffisament afin de passer par dessus la piste tout en respectant les règles de survol (50m sol). Si vous ne le sentez pas, décallez votre décollage pour partir de ce chemin.","c":"009D57","v":null,"p":[[45.39531,6.13755,1871],[45.39341,6.13743,1838],[45.39281,6.13581,1752],[45.39318,6.13204,1688],[45.39299,6.13038,1660],[45.39325,6.12956,1648]]},{"n":"Run de fin de journée","d":"(NIVEAU 2/3) : ATTENTION ce run ne se pratique qu'avec l'aval des pisteurs, en fin de journée, après la fermeture du domaine.L'idée est de pouvoir exploiter le domaine des plagnes jusqu'au super par différents passages sans les restrictions quotidiennes liées à l'utilisation du domaines par les skieurs.","c":"4186F0","v":2,"p":[[45.38802,6.14674,2059],[45.38707,6.14327,1979],[45.39262,6.12846,1642]]}]},{"id":"sr-38-les-7-laux","st":"Les 7 Laux","dep":"38","lat":45.25638,"lng":6.03094,"d":"La station des 7 Laux est un superbe spot de speedriding, toutes les pentes se ride ! Garez vous à Pipay, l’accès à la pente école ( et aux autres lignes ) est bien positionner au centre de tout le domaine. il est possible d'enchainer les runs, selon votre goût, envie et niveaux, pour rider toutes les faces. bon speed à vous ;-)    + d'info : http://hophophopclub.blogspot.fr/p/topo.html photo 1 : http://forum.speedrider.fr/download/file.php?id=18 photo 2 : http://3.bp.blogspot.com/_AwLb59ZCaxQ/TR2kDlb-p8I/AAAAAAAAFV4/yuZpO_tZULE/s1600/resum%25C3%25A9+secteur+blog.jpg","dirs":["N","NE","E","SW","NW"],"l":[{"n":"Pente école","d":"(NIVEAU 1/3) : description du spot: idéal pour débuter. très peu de skieur hors piste. Durée de la rotation : rapide 20mn ( 30/35 min si du monde aux remontées) par TSD Aigle + TK Loups. Départ : milieu \"chanterelle rouge\". Possibilité de départ en sortie du TK : run plus engagé !! (NIVEAU 2/3)","c":"009D57","v":1,"p":[[45.27114,6.03613,1954],[45.27088,6.04068,1864],[45.26845,6.04478,1737]]},{"n":"Les plagnes","d":"descriptifs en cours ....(NIVEAU : 2/3 ) :","c":"4186F0","v":null,"p":[[45.26939,6.03606,1991],[45.26752,6.03145,1822],[45.26584,6.02763,1793],[45.26509,6.02383,1709]]},{"n":"l'oursière","d":"descriptif en cours....\n(NIVEAU : 2/3 ) :","c":"DB4436","v":null,"p":[[45.26169,6.03501,2093],[45.26114,6.03735,2034],[45.26066,6.04044,1903],[45.26101,6.04308,1848],[45.26279,6.04548,1767],[45.26315,6.04647,1746]]},{"n":"Mataru","d":"(NIVEAU : 2/3 ) : Accessible du TK Tétras. Sur la crête, partez d'où vous voulez. Pour le posé, soit vous posez avant la piste verte \"chanterelle\" où si vous avez de gaz (50m), vous pouvez passer au dessus et continuer un peu plus loin ( a côté de la vielle bâtisse) Attention cette face est très rocailleuse et l'enneigement n'est pas toujours très bon. Faites attention à ce paramètre.","c":"DB4436","v":null,"p":[[45.26129,6.03454,2066],[45.26404,6.02849,1773],[45.26492,6.02407,1704]]},{"n":"grand Cerf","d":"descriptif en cours..... (NIVEAU : 3/3 ) :","c":"DB4436","v":null,"p":[[45.25726,6.0301,2088],[45.25894,6.02991,1961],[45.25962,6.02901,1915],[45.26046,6.02707,1855],[45.26137,6.02611,1772],[45.26259,6.02643,1737],[45.26338,6.02714,1736]]},{"n":"les Oudis","d":"(NIVEAU : 2/3 ) : Petit run qui peut s'avérer assez sympa. Première phase plutôt volante (les plus chauds viennent faire coucou à la terrasse du chalet le long de l'eterlou) et 2nd phase plutôt skiante au milieu des têtes de sapin. Le décolage  ce fait sur le côté de la piste bleu \"la biche\" (au niveau de l'épingle). L'atterro se fait au dessus de la piste verte \"chanterelle verte\" qui permet de retourner sur prapoutel pour la rotation.","c":"DB4436","v":null,"p":[[45.25735,6.02727,2056],[45.25436,6.0245,1889],[45.25368,6.01729,1596]]},{"n":"les vallons du pra","d":"(NIVEAU : 3/3 ) : Meilleur run des 7 laux. La rotation est longue. Alors que les vallons du pra étaient une combe complètement hors piste, la station a balisé des pistes dans les vallons. Pistes non dammée mais sécurisée. Ce qui veut dire que la pratique du speed est beaucoup plus restreinte. Depuis le haut du TSD Gypaète , basculer sur la face nord. Le départ se fait juste après avoir basculé. Quand la piste est fermée, tout est accessible du vol aux longues phases à ski. Par contre quand la piste est ouverte, le domaine de jeu en speed est très limité (principalement sur la droite de la piste et bien poser avant de ne plus pouvoir rejoindre le chemin de retour facilement). Possibilité de départ en haut du TSD Oursière et par le haut de la piste \"variante vallons du Pra\".","c":"DB4436","v":null,"p":[[45.24441,6.0327,2356],[45.25365,6.04548,1751],[45.25886,6.04561,1749]]},{"n":"Combe de jasse","d":"(NIVEAU : 3/3 ) : Un très bon run sur les 7 laux. accès: TSD Gypaéte. Run assez engagé. Plusieurs déco possibles, le champ est libre. Rotation assez bonne.","c":"DB4436","v":null,"p":[[45.24383,6.03102,2326],[45.24273,6.02939,2238],[45.24193,6.02699,2157],[45.24202,6.02437,2051],[45.24324,6.01785,1870]]},{"n":"Bédina","d":"descriptif en cours .... \n(NIVEAU : 2/3 ) :","c":"DB4436","v":null,"p":[[45.24108,6.01559,1968],[45.24024,6.01471,1928],[45.24003,6.01313,1870],[45.24022,6.01124,1785],[45.2412,6.00937,1718],[45.24259,6.00838,1742],[45.24365,6.00768,1744],[45.24516,6.00686,1718]]}]},{"id":"sr-38-alpe-du-grand-serre","st":"Alpe du Grand Serre","dep":"38","lat":45.00085,"lng":5.84083,"d":"","dirs":["N","E","S","SW","W"],"l":[{"n":"Rifs","d":"(Niveau 2/3) Départ dans la pente sur la gauche de la piste noire. Plus de possibilités lorsque la piste est fermée. Run le plus intéressant de la station, le seul point négatif étant la rotation assez longue par les TK des Cochettes puis le TS du Serriou.","c":"4186F0","v":2,"p":[[45.00915,5.84523,1885],[45.01183,5.83529,1547],[45.01365,5.83509,1494]]},{"n":"Pâtres","d":"(Niveau 1/3) Du haut du TK, traverser la piste Pâtres et départ juste en dessous. Ski sous voile le long du TK sans difficulté particulière, si ce n'est le mur final qui arrive directement sur une piste.","c":"009D57","v":1,"p":[[44.996,5.8478,1908],[44.99771,5.84836,1865],[44.9996,5.84808,1826],[45.00193,5.84772,1749]]},{"n":"Le Grand Serre","d":"(Niveau 2/3) Départ sur le bord de la piste Cytrières, rotations par les TK Parche puis Cloutons","c":"4186F0","v":2,"p":[[45.00065,5.83333,2090],[45.0018,5.83876,1891],[45.00104,5.84164,1864]]},{"n":"Samby","d":"(Niveau 1/3) Run sur la droite de la piste Samby, ski sous voile uniquement, très facile, possibilité de kite par vent de sud","c":"FFDD5E","v":1,"p":[[45.0004,5.82977,2112],[45.0001,5.82831,2099],[44.99877,5.82715,2057],[44.99731,5.82659,2005],[44.99546,5.82659,1935],[44.99421,5.82705,1907]]},{"n":"Portes Sud","d":"(Niveau 2/3) Court run le long du télésiège, rotations rapides","c":"4186F0","v":2,"p":[[45.0077,5.84443,1944],[45.00382,5.84623,1804]]},{"n":"Le Perollier","d":"(Niveau 2/3) Petit run au départ sur la gauche de la piste rouge Lava. Replier la voile pour traverser la piste et continuer le long du TK à ski sous voile (la station n'autorise pas le survol).","c":"4186F0","v":2,"p":[[44.99121,5.8444,2137],[44.99113,5.83958,2016],[44.99188,5.83782,1983],[44.99292,5.83758,1959],[44.99911,5.84234,1824]]}]},{"id":"sr-38-gresse-en-vercors","st":"Gresse-en-Vercors","dep":"38","lat":44.89852,"lng":5.53625,"d":"","dirs":["E"],"l":[{"n":"Descente 1","d":"(Niveau 3/3) à cause de l'approche de 20 min à pied en partant à droite au sommet du téléski le Pré levé. Vol que sur la 1ère partie en pente forte dénivellé 250 m. Attention au départ avec quelques sapins.","c":"000000","v":3,"p":[[44.89852,5.53625,1567],[44.89826,5.53704,1533],[44.89816,5.5399,1418],[44.89688,5.54108,1380],[44.8963,5.54121,1368],[44.896,5.54383,1331],[44.89651,5.54569,1326],[44.89525,5.54704,1286]]}]},{"id":"sr-65-artouste-laruns","st":"Artouste (Laruns)","dep":"65","lat":42.89376,"lng":-0.38358,"d":"","dirs":["W"],"l":[{"n":"Descente 1","d":"Décollage facile sur la crête. Atterrissage urbain. Faire ça vite et bien (Parc naturel)","c":"DB4436","v":null,"p":[[42.89376,-0.38358,2091],[42.89263,-0.39229,1822],[42.89156,-0.39431,1674],[42.88942,-0.39602,1547],[42.8864,-0.39688,1399],[42.88354,-0.39671,1305],[42.88169,-0.39602,1314],[42.88093,-0.39645,1309],[42.88046,-0.3974,1272],[42.88046,-0.39817,1258],[42.88147,-0.39864,1244]]}]},{"id":"sr-65-la-mongie","st":"La Mongie","dep":"65","lat":42.89879,"lng":0.11614,"d":"","dirs":["W"],"l":[{"n":"CAOUBERE","d":"Run de niveau 2/3,  sans difficulté particulière mais cependant avec une pente un peu pentue ,  attention aux skieurs  pratiquant le hors piste  - Rotation rapide le long du télésiège de CAOUBERE","c":"4186F0","v":2,"p":[[42.89879,0.11614,1900],[42.9015,0.10596,1519]]}]},{"id":"sr-65-saint-lary","st":"Saint-Lary","dep":"65","lat":42.82695,"lng":0.24063,"d":"","dirs":["NE","SE"],"l":[{"n":"Bassia","d":"Départ à gauche du TK. Glisse sur 200 m, puis envol de 50 s au dessus zone boisée, atterrissage à droite piste bleu balcon du lita","c":"000000","v":null,"p":[[42.81465,0.26479,2166],[42.81528,0.26627,2111],[42.81569,0.2676,2097],[42.81796,0.26605,1925],[42.81867,0.26884,1877],[42.81922,0.26775,1859],[42.81908,0.26477,1911]]},{"n":"Descente 1","d":"","c":"000000","v":null,"p":[[42.83925,0.21646,2415],[42.83853,0.21634,2383],[42.83812,0.21677,2340],[42.83806,0.21887,2290],[42.83702,0.2196,2264],[42.83658,0.22084,2234],[42.83494,0.22187,2203],[42.83371,0.21964,2197],[42.83305,0.22192,2175],[42.83148,0.21964,2125],[42.8306,0.22149,2098],[42.8294,0.22101,2069]]}]},{"id":"sr-73-bonneval-sur-arc","st":"Bonneval-sur-Arc","dep":"73","lat":45.36111,"lng":7.05389,"d":"","dirs":["W","NW"],"l":[{"n":"Départ 3000 m","d":"(NIVEAU X/3 ?) : Super run. Durée rotation : ?","c":"000000","v":null,"p":[[45.34991,7.05533,2846],[45.35398,7.03923,2304],[45.35438,7.03382,1896],[45.35293,7.03134,1766],[45.34913,7.03026,1752]]},{"n":"Andagne","d":"(NIVEAU X/3 ?) : description. Durée rotation : ?","c":"000000","v":null,"p":[[45.36128,7.06571,2241],[45.37232,7.05245,1797]]}]},{"id":"sr-73-courchevel","st":"Courchevel","dep":"73","lat":45.38809,"lng":6.62086,"d":"","dirs":["E"],"l":[{"n":"pente école Pralong","d":"Niveau 1/3 - Pente école entre l'arrivée du télésiège Pralong et télésiège Suisses. Rotation avec le télésiège Pralong (long). Panneau FFVL au départ.","c":"009D57","v":1,"p":[[45.39067,6.62369,2220],[45.39055,6.62819,2131]]},{"n":"Les Suisses","d":"Niveau 3/3 - Plusieurs départs possibles après l'arrivée du télésièges des Suisses en descendant la piste \"M\". Attention au départ en pente raide et aux nombreux gazex (tuyaux). Atterrissage dans la pente faible en amont du départ du TS Suisses. Ne pas survoler la ligne du télésiège. Altiport proche (passage d'hélicoptères).","c":"DB4436","v":3,"p":[[45.38552,6.61803,2556],[45.38548,6.62022,2446],[45.388,6.62226,2325],[45.39004,6.62736,2142]]}]},{"id":"sr-73-la-plagne","st":"La Plagne","dep":"73","lat":45.49981,"lng":6.73811,"d":"","dirs":["NE","E","S","W","NW"],"l":[{"n":"Les rossets","d":"(NIVEAU X/3) : En haut de roche de mio, passer derrière le restaurant. Attention: déco engagé. Poser au bord de la piste en contre bas au niveau du départ du télésiège de Bellecôte. Durée de la rotation : ?","c":"000000","v":null,"p":[[45.49398,6.73573,2710],[45.49832,6.74123,2307]]},{"n":"Départ 2800 m","d":"(NIVEAU X/3) : Prendre le télésiège \"la traversée\" puis la piste rouge. A l'épingle sortir et décoller plein sud dans la grande combe. faut voler et longer le relief sur la gauche le plus loin possible (en vol au début, en ski ensuite) pour retrouver le vrai déco \"2800\". Quand ça se passe bien, on passe au déco ski sous voile et on enchaîne en un seul run. Sinon on reprend la voile en bouchon et on termine les 200 derniers mètres en faux plat descendant en ski puis on repart de là. Le run retrouver le run du rochu juste après le décollage. Durée de la rotation : ?","c":"000000","v":null,"p":[[45.49695,6.76942,2989],[45.49618,6.76453,2841],[45.49589,6.76251,2826],[45.49633,6.76114,2798],[45.49623,6.76009,2779],[45.49653,6.75966,2759],[45.4965,6.75275,2557],[45.49898,6.7438,2286]]},{"n":"Le rochu","d":"(NIVEAU X/3) : Prendre le télésiège la traversée. Puis la piste rouge. A l'épingle, quitter la piste et continuer tout droit dans le goulet. Le déco se situe à la sortie du goulet. La neige est généralement très bonne à cet endroit de part son orientation. Le posé se fait juste avant la gare de départ du télésiège du chalet de bellecote. Durée de la rotation : ?","c":"000000","v":null,"p":[[45.49916,6.76827,2903],[45.50115,6.76097,2677],[45.52878,6.77668,1467]]},{"n":"Pra Premier","d":"Rotation via  TS Bauches et TS Crozats","c":"000000","v":null,"p":[[45.51659,6.72232,2326],[45.51615,6.72758,2198],[45.51729,6.73428,1941],[45.51898,6.73681,1843],[45.52105,6.73749,1815]]},{"n":"Les bourtes","d":"(NIVEAU X/3) : Départ juste sous la cabine de roche de mio (pas avant), attero au niveau de celui de parapente à belle plagne. (Idéal pour débuter). Durée rotation : ?","c":"000000","v":null,"p":[[45.50104,6.72016,2462],[45.50048,6.7181,2339],[45.50286,6.71157,2110],[45.50575,6.71005,2093]]},{"n":"face nord de bellecôte","d":"(NIVEAU X/3) : Aller jusqu'au décollage du rochu et continuer à flanc de montagne pour contourner la montagne. Une fois sur la face nord, déco travers pente et un grand terrain de jeu s'offre à vous. Atterrissage dans la grande plaine dans la vallée. On peut aller rejoindre l'arrêt de bus en ski (on rejoint le stade de ski de fond).                  ATTENTION, on évolue là sur un domaine hors piste jamais sécurisé donc gaffe à vous !                                                        ATTENTION à la rivière gelée dans la vallée, un vent de dos a tendance à plaquer au sol. Durée rotation : ?","c":"000000","v":null,"p":[[45.50006,6.7723,2800],[45.50196,6.77569,2633],[45.50842,6.78646,1944],[45.52409,6.79067,1536]]},{"n":"La Grande Rochette","d":"(NIVEAU X/3) : description du run. Durée rotation : ?","c":"000000","v":null,"p":[[45.49113,6.68458,2496],[45.48225,6.68973,2018]]},{"n":"Le sablier","d":"","c":"000000","v":null,"p":[[45.49955,6.73209,2592],[45.50064,6.73124,2541],[45.50138,6.73066,2499],[45.5018,6.73066,2487],[45.50209,6.73117,2446],[45.50202,6.7318,2418],[45.50188,6.73209,2418],[45.50168,6.73228,2418],[45.50157,6.73255,2440],[45.50163,6.73277,2440],[45.5024,6.73292,2379],[45.50315,6.73285,2310],[45.50459,6.73404,2180],[45.50802,6.73665,1934],[45.5091,6.73683,1901]]}]},{"id":"sr-73-la-norma","st":"La Norma","dep":"73","lat":45.17845,"lng":6.71494,"d":"","dirs":["W","NW"],"l":[{"n":"Ruisseau St Antoine","d":"Beau run avec du gaz en fin de run pour envoyer un peu...poser sur me chemin à droite du chalet (100m au moins) 2 télésièges à prendre - Carrelet et Norma 2","c":"DB4436","v":null,"p":[[45.17837,6.71487,2651],[45.18108,6.70542,2296],[45.18047,6.70205,2135],[45.1813,6.70127,2127]]},{"n":"Norma 2","d":"Super rotation rapide, attero réduit et en pente, ne pas passer au dessus de la piste !","c":"DB4436","v":null,"p":[[45.17844,6.71492,2651],[45.18171,6.70436,2259]]},{"n":"Carrelet","d":"Joli run avec attéro plus large mais bosselé en bord de piste gauche du carrelet - 2 télésiéges à prendre pour la rotation","c":"4186F0","v":null,"p":[[45.17854,6.71502,2685],[45.18185,6.70431,2259],[45.18185,6.70309,2205],[45.18289,6.7019,2182],[45.18405,6.7004,2126],[45.18454,6.69965,2102]]}]},{"id":"sr-73-la-toussuire","st":"La Toussuire","dep":"73","lat":45.25571,"lng":6.23002,"d":"","dirs":["N"],"l":[{"n":"Tête de Bellard","d":"(NIVEAU X/3 ?) : description. Durée rotation : ?","c":"000000","v":null,"p":[[45.25571,6.23002,2198],[45.26359,6.22633,1777]]}]},{"id":"sr-73-les-arcs","st":"Les Arcs","dep":"73","lat":45.56287,"lng":6.84205,"d":"","dirs":["S","W","NW"],"l":[{"n":"Pente école","d":"https://www.youtube.com/embed/WhAyW4jC5DY\n\nLieu idéal pour débuter, rotation par Lanchette ou Varet","c":"009D57","v":null,"p":[[45.56283,6.84066,2307],[45.56845,6.8324,2146]]},{"n":"Génépi","d":"https://www.youtube.com/embed/y-7m8H7RXYo\n\n3/3 Départ raide mais sans obstacles, le run se fait dans la large pente de génépi ou de nombreuses variantes sont possibles. On rejoint ensuite la fin du run rouge pour se poser dans un grand plat impossible à manquer. Attention quand même aux nombreux skieurs pouvant évoluer dans la pente. Rotation longue par Varet puis Aiguille Rouge","c":"DB4436","v":null,"p":[[45.56385,6.84882,2674],[45.56584,6.84144,2335]]},{"n":"Lanchette","d":"https://www.youtube.com/embed/LHRJnWDwgQY\n\nDépart haut de la pente école, à droite à l'arrivée du TS Lanchette. Pente vallonnée et joueuse, nombreuses variantes. Prendre le vol rapidement pour passer au dessus d'une piste noire. Atterrissage facile sur un grand plat. Rotation par TS Lanchette (15 min)","c":"DB4436","v":null,"p":[[45.56959,6.84403,2475],[45.56746,6.84367,2420],[45.56596,6.84111,2335],[45.56824,6.83496,2158]]},{"n":"Dou de L'Homme","d":"2/3 Pente moyenne, décollage aux sommet du télécabine Varet, Run volant car souvent bosselé par le passage des skieurs. Atterrissage parallèle à une large piste bleue avant sa traversée. Attention aux nombreux skieurs hors pistes, une reco à ski est conseillé et ne fait pas perdre beaucoup de temps car rotation courte par Varet","c":"3F5BA9","v":null,"p":[[45.5552,6.8347,2596],[45.55645,6.83283,2503],[45.55789,6.83144,2429],[45.56085,6.8292,2294],[45.56146,6.82667,2238],[45.56312,6.82633,2208]]}]},{"id":"sr-74-les-contamines-secteur-hauteluce","st":"Les Contamines (secteur Hauteluce)","dep":"74","lat":45.78658,"lng":6.67184,"d":"","dirs":["S","W"],"l":[{"n":"Bûche croisée","d":"(NIVEAU ?/3) : accessible depuis le haut du télésiège de Bûche croisée. Rotation : ? minutes.","c":"000000","v":null,"p":[[45.77367,6.68434,2103],[45.77647,6.65327,1593]]},{"n":"Aiguilles Croches","d":"(NIVEAU ?/3 : Grande face lisse exposée sud.                                   Risque d'avalanches.                                                       à la fin du run monter le long de la route jusqu'à la piste des choucas.                                                             3 télésièges: TSD du Col, puis récupérer le télésiège des tierces en effectuant une trarversée non balisée le long d'une piste de motoneige.            Puis TS des Croches.                                                       Décollage au sommet de ce télésiège. Rotation : ? minutes.","c":"000000","v":null,"p":[[45.79949,6.65935,2444],[45.78482,6.6596,1694]]}]},{"id":"sr-74-les-contamines","st":"Les Contamines","dep":"74","lat":45.8107,"lng":6.67492,"d":"","dirs":["SE"],"l":[{"n":"Veleray","d":"https://www.youtube.com/embed/BCyP3hNCV3Q\n\n(NIVEAU 3/3) : spot à droite du téléski du Veleray en montant. Possibilité de finir le run au niv eau du départ de ce téléski. Sinon, la rotation passe par le téléski de Grevettaz, le télésiège débrayable de Tierces et enfin par le téléski de Veleray et prend 26 minutes hors run.","c":"DB4436","v":3,"p":[[45.8107,6.67492,2437],[45.80149,6.6963,1578]]}]},{"id":"sr-73-les-karellis","st":"Les Karellis","dep":"73","lat":45.22044,"lng":6.37928,"d":"","dirs":["N"],"l":[{"n":"Descente 1","d":"Les Karrelis","c":"000000","v":null,"p":[[45.22044,6.37928,2386],[45.22987,6.38383,1831],[45.23362,6.38761,1517],[45.23555,6.39267,1287],[45.24619,6.40005,703]]}]},{"id":"sr-73-meribel-mottaret","st":"Méribel-Mottaret","dep":"73","lat":45.35225,"lng":6.60636,"d":"","dirs":["W","NW"],"l":[{"n":"Le Mont Vallon","d":"Niveau 2/3 - Prendre la télécabine Mont Vallon. Départ piste campagnol au niveau du premier grand virage à gauche. Si pas assez de neige, possibilité de partir du virage plus bas. Attention au cable de la télécabine. Atterrissage dans la plaine près du départ de la télécabine. Attention aux ruisseaux si peu de neige. Ne pas voler dans la réserve naturelle de Tuéda (c'est bien derrière le Mont Vallon, normalement vous n'y allez pas).","c":"4186F0","v":2,"p":[[45.33025,6.60627,2795],[45.33504,6.58988,2163]]},{"n":"Rosière","d":"j'y suis passé à ski cela parfait faisable","c":"000000","v":null,"p":[[45.37426,6.60645,2490],[45.37086,6.59113,1967]]}]},{"id":"sr-73-orelle","st":"Orelle","dep":"73","lat":45.25435,"lng":6.59785,"d":"","dirs":["N","SW"],"l":[{"n":"Vallon Pierre Lory","d":"(Niveau 2/3) Départ derrière l'arrivée du TS, ensuite beaucoup de possibilités pour descendre dans le vallon en jouant autour des rochers. Attention gros rouleau en fond de vallon par nord fort. Le défaut, la rotation est très longue entre le retour jusqu'à la piste et l'enchainement des 2 TS, encore que le remplacement de Peyron en débrayable a du l'améliorer un peu.","c":"0BA9CC","v":2,"p":[[45.25568,6.60027,3206],[45.26071,6.59939,2886],[45.26228,6.59761,2831],[45.26217,6.59296,2777],[45.26037,6.58612,2666]]},{"n":"Bouchet","d":"(Niveau 3/3) Run le long du TS Bouchet, déco après avoir traversé la piste de ski. L'atterro est un peu délicat car près de la piste, ne pas arriver de trop haut.","c":"DB4436","v":3,"p":[[45.25302,6.59543,3033],[45.25222,6.59329,2941],[45.25159,6.5927,2905],[45.25162,6.59078,2821],[45.25102,6.58983,2803],[45.25085,6.58984,2803],[45.25078,6.58998,2789]]}]},{"id":"sr-73-saint-francois-longchamp","st":"Saint-François-Longchamp","dep":"73","lat":45.44413,"lng":6.35837,"d":"","dirs":["E","SE","S"],"l":[{"n":"Le Reverdy","d":"Au sommet du Télésiège de la Lauzière. Décollage à gauche du télésiège. Run très court mais sympa si l'on aime jouer près des bar rocheuse. Atterrissage dans un large chant de neige proche du télésiège. rotation courte","c":"4186F0","v":null,"p":[[45.44389,6.3589,2522],[45.44274,6.36012,2479],[45.44109,6.36321,2408],[45.43936,6.36364,2374],[45.43883,6.36512,2315],[45.43668,6.36336,2161],[45.4327,6.36415,1965]]},{"n":"L'Alouette","d":"A la sortie du télésiège de la Lauzière. Decollage à proximité du télésiège puis on s'envole le long de la crête de l'Alouette. Atterrissage au pied du telesiège. Attention de prévoir son altitude pour repasser au dessu de la crête, sinon deux solution : soit on continue plus loin et on reprend après la crête ou alors on part sur la droite (hors piste praticable pour revenir sur St François.","c":"009D57","v":null,"p":[[45.44396,6.35812,2538],[45.44238,6.35806,2463],[45.44064,6.35782,2340],[45.43985,6.35651,2273],[45.43898,6.35619,2250],[45.43755,6.35643,2221],[45.43647,6.35709,2190],[45.43632,6.35868,2152],[45.43479,6.35887,2112],[45.43318,6.35935,2020],[45.43126,6.36012,1943]]},{"n":"Combe de la Rave","d":"(NIVEAU 2/3) :  Départ du sommet télésiège Lauzière. Orienté NE. Après l'atterro, suivre la route du col de la Madeleine jusqu'à un petit pont piétons pour traverser la rivière et rejoindre le télésiège Madeleine de Valmorel. Attention zone hors piste soumise aux avalanches. Arva-pelle-sonde conseillés. Durée rotation : 35 min","c":"DB4436","v":2,"p":[[45.44454,6.35808,2543],[45.44472,6.38546,1759]]}]},{"id":"sr-73-saint-sorlin-d-arves","st":"Saint-Sorlin-d'Arves","dep":"73","lat":45.22058,"lng":6.1971,"d":"","dirs":["NE","E","SE","S","SW"],"l":[{"n":"l'eau d'olle","d":"Depuis le haut du télésiège \"du rouet\", la piste bleu \"vallons\". Tirez tout droit en direction de la croix lorsque la piste tourne sur la droite (attention il faut passer sous une corde qui délimite le secteur hors piste).\nLonger la crête jusqu'à que le replat se déguage. Continuer un peu pour trouver un peu de pente. Partir de par là :-)\nLe terrain de jeu est vaste. Mais il vaut mieux faire un repérage avant car c'est des fois encaissé. Le secteur peut être aussi avalancheux.\nATTENTION à deux choses:- les skieurs qui se trouvent dans \"le goulet\". Si vous vous retrouvez dedans avec des skieurs ça peut vite devenir compliqué.- au vent ! S'il y a du vent et qu'il n'est pas vraiment face ou stable au déco, je ne peux que vous conseiller de passer votre chemin. En effet, les reliefs dans lesquels vous allez faire joujou créé des effets vraiment bizarre.","c":"000000","v":null,"p":[[45.23595,6.20534,2251],[45.23362,6.20118,2193],[45.23208,6.20032,2136],[45.23084,6.19595,1957]]},{"n":"Le petit perron","d":"En haut du télésiège du petit perron, prendre à gauche et passer la crête pour vous retrouver à droite du télésiège. Le départ se fait d'ici sur pente douce.Le posé se fait au pied du télésiège.Belle phase à ski au début puis vol possible pour terminer (mais tout est faisable en ski).Petit run facile avec une rotation assez rapide.","c":"000000","v":null,"p":[[45.22328,6.19543,2258],[45.22473,6.19646,2184],[45.22694,6.19736,2105],[45.22851,6.19762,2013],[45.2302,6.19547,1953]]},{"n":"le rouet","d":"Le run se fait sur la droite du télésiège le rouet.Run sans difficulté apparente. Attention tout de même, le secteur est souvent emprunté par des skieurs lambda.Le décollage sur fait juste en dessous de la gare d'arrivée du télésiège.L'attero se fait en bord de la piste bleue \"le rouet\"","c":"000000","v":null,"p":[[45.20907,6.18301,2584],[45.21108,6.19558,2217]]},{"n":"L'ouillon","d":"En haut du télésiège \"l'eau d'olle\", monter à pied au sommet de l'ouillon rejoindre la croix (10' de marche dré dans le pentu).De là partir sur la gauche en longeant la crête tranquillement puis bifurquer sur la droite après avoir passé la petite combe assez encaissée. Et là c'est tout droit. Quand les conditions de neige sont bonnes c'est skiable jusqu'en bas. Mais on peut tout à fait terminer le run par un beau vol sur la dernière partie. Attention, le secteur est peut-être avalancheux, surtout par coup de redoux, se renseigner auprès des pisteurs.Run vraiment sympa. Le problème c'est la rotation. Donc privilégié ce run en fin de journée (ou demi journée) lors du retour station.","c":"000000","v":null,"p":[[45.23978,6.21466,2414],[45.23839,6.22178,2323],[45.2228,6.22247,1625]]},{"n":"Les tufs ?","d":"(NIVEAU X/3) : Depuis le haut du télésiège des tufs (ou du rouet), prendre la piste rouge sur la gauche \"la super g\". Après avoir basculer au niveau du col, sortir de la piste sur la droite.Le décollage sur fait en bord de piste, à flanc de versant, en pente douce. Longer alors le versant et tirer sur la droite quand la piste tire sur la gauche. Au niveau du cirque, prendre sur la gauche (attention concours de finesse sans quoi va falloir replier, pousser et repartir) pour rebasculer travers pente (pente à gauche) et finir au niveau du petit chalet en bord de piste. Durée de la rotation : ?","c":"000000","v":null,"p":[[45.20443,6.18196,2530],[45.203,6.18537,2433],[45.20192,6.18786,2390],[45.20278,6.19013,2314],[45.20287,6.19206,2284],[45.2023,6.19595,2181]]},{"n":"les vallons","d":"(NIVEAU X/3) : Depuis le haut du télésiège \"du rouet\", la piste bleu \"vallons\". Tirez tout droit en direction de la croix lorsque la piste tourne sur la droite (attention il faut passer sous une corde qui délimite le secteur hors piste).Longer la crête jusqu'à que le replat se déguage. Continuer un peu pour trouver un peu de pente. Partir de par là :-)Le terrain de jeu est vaste. Mais il vaut mieux faire un repérage avant car c'est des fois encaissé. Le secteur peut être aussi avalancheux.ATTENTION à deux choses:- les skieurs qui se trouvent dans \"le goulet\". Si vous vous retrouvez dedans avec des skieurs ça peut vite devenir compliqué.- au vent ! S'il y a du vent et qu'il n'est pas vraiment face ou stable au déco, je ne peux que vous conseiller de passer votre chemin. En effet, les reliefs dans lesquels vous allez faire joujou créé des effets vraiment bizarre. Durée de la rotation : ?","c":"000000","v":null,"p":[[45.21237,6.17887,2517],[45.21273,6.17917,2518],[45.22751,6.19062,2047]]},{"n":"Les vallons droite ?","d":"(NIVEAU X/3) : Depuis le haut du télésiège \"du rouet\", prendre la crête sur la droite. Partir depuis cette crête puis tomber dans la vallons sur la droite. Continuer dans le vallon jusqu'au bout. Attention, run enguagé et encaisser sans beaucoup de sorties possibles. Donc prudence.Suivant les conditions, on peut aller assez loin, presque jusqu'au télésiège du petit perron. Mais pas évident pour autant. Durée de la rotation : ?","c":"000000","v":null,"p":[[45.21046,6.18389,2566],[45.21672,6.18878,2342],[45.22352,6.19105,2195]]},{"n":"run des gazex","d":"En haut du télésiège \"le rouet\", prendre à droite sur la crête. Il faut alors traverser le vallons qui arrive sur la droite le plus vite possible pour remonter sur le versant opposé tout travers pente (il y a presque toujours des traces). Au bout des traces, on passe le col et on se retrouve nez à nez avec 2 gazex.Le décollage se fait dans le pentu entre les deux gazex. Déco assez enguagé mais la combe est finalement assez déguagée.Le posé se fait au bord de la piste bleu qui revient sur le télésiège.","c":"000000","v":null,"p":[[45.21397,6.18942,2451],[45.2142,6.19378,2283],[45.2138,6.1976,2161]]},{"n":"Depuis Plan de la Guerre","d":"(NIVEAU X/3 ?) : description. Durée rotation : ?","c":"000000","v":null,"p":[[45.23592,6.24135,2209],[45.22138,6.23835,1524]]}]},{"id":"sr-73-val-d-isere","st":"Val d'Isère","dep":"73","lat":45.43027,"lng":6.98323,"d":"","dirs":["N","E","S","W","NW"],"l":[{"n":"Descente 1","d":"","c":"000000","v":null,"p":[[45.43442,6.99512,2483],[45.43695,6.99469,2369],[45.43863,6.9934,2280],[45.44038,6.99203,2148],[45.44128,6.99228,2086],[45.44153,6.99142,2084],[45.44219,6.99211,2027],[45.44273,6.991,1981],[45.44387,6.99203,1932],[45.44387,6.99065,1949],[45.44556,6.99151,1869]]},{"n":"Marmottes","d":"","c":"000000","v":null,"p":[[45.43394,6.98988,2457],[45.43285,6.98456,2252],[45.43219,6.98173,2163],[45.43394,6.97718,1923],[45.43574,6.97718,1911]]},{"n":"Grand vallon","d":"Faire attention car on passe au dessus d'un piste a un moment..","c":"000000","v":null,"p":[[45.43568,7.03606,2882],[45.43677,7.03443,2786],[45.43894,7.03194,2664],[45.44177,7.02799,2457],[45.44381,7.0267,2397],[45.44604,7.02473,2258],[45.44682,7.02301,2180],[45.44803,7.02155,2102],[45.45014,7.02078,2017],[45.45038,7.01932,2008],[45.4502,7.01692,1954]]},{"n":"Grand pré","d":"Petite rando vraiment cool a faire","c":"000000","v":null,"p":[[45.42797,6.95417,2602],[45.42725,6.95692,2647],[45.42647,6.96061,2466],[45.42653,6.96499,2201],[45.42448,6.96636,2166],[45.42364,6.96851,2028],[45.42322,6.96947,1998],[45.42303,6.96997,1998],[45.42364,6.96851,2028]]},{"n":"Marmottes Traversé","d":"","c":"000000","v":null,"p":[[45.43002,6.98894,2489],[45.43014,6.98464,2346],[45.43014,6.98121,2200],[45.43183,6.97855,2024],[45.43261,6.97761,1956],[45.43508,6.97769,1931]]},{"n":"arcelle","d":"","c":"DB4436","v":null,"p":[[45.42279,6.99529,2595],[45.41797,6.99529,2520],[45.41617,6.99147,2369],[45.42177,6.98168,2247]]},{"n":"epaule du charvel","d":"","c":"000000","v":null,"p":[[45.43219,6.964,2255],[45.43168,6.97121,1950],[45.42966,6.9713,1947]]},{"n":"grand pré","d":"","c":"009D57","v":null,"p":[[45.42517,6.94237,2613],[45.42743,6.94096,2575],[45.42882,6.94276,2538]]}]},{"id":"sr-73-val-frejus","st":"Val Fréjus","dep":"73","lat":45.14681,"lng":6.66753,"d":"","dirs":["N","E"],"l":[{"n":"Descente 1","d":"(NIVEAU X/3 ?) : description. Durée rotation : ?","c":"000000","v":null,"p":[[45.14444,6.67144,2687],[45.1542,6.66643,2225]]},{"n":"Descente 2","d":"(NIVEAU X/3 ?) : description. Durée rotation : ?","c":"000000","v":null,"p":[[45.14715,6.6778,2661],[45.15317,6.67514,2531],[45.15323,6.66831,2256],[45.15408,6.66784,2251]]},{"n":"Descente 3","d":"(NIVEAU X/3 ?) : description. Durée rotation : ?","c":"000000","v":null,"p":[[45.14884,6.65334,2254],[45.149,6.65548,2334],[45.148,6.65759,2521],[45.14887,6.6599,2445],[45.15278,6.66334,2244]]}]},{"id":"sr-73-valmorel","st":"Valmorel","dep":"73","lat":45.43722,"lng":6.43242,"d":"","dirs":["NE","E","W"],"l":[{"n":"Le Gollet","d":"Run initiatique très dégagé et parfait pour le début au sommet du téléski du Gollet. Attention tout de même aux skieurs car c'est un champs de Puff très accessible.","c":"009D57","v":null,"p":[[45.4467,6.45558,1933],[45.44839,6.44627,1685]]},{"n":"Les Cascades du Morel par le Mottet","d":"Run agréable lorsque le Riondet est fermé. Décollage en pente raide et atterrissage sur champ de neige dégagé","c":"DB4436","v":null,"p":[[45.43029,6.42601,2342],[45.43362,6.43071,2142],[45.43436,6.43234,2087],[45.44083,6.42872,1773],[45.44484,6.43153,1717]]},{"n":"Les cascades du morel par le Riondet","d":"Passage très engagés avec des passages étroits et un attero sur un boulevard accessible lorsque le téléski du Riondet est ouvert (pas toujours le cas)","c":"000000","v":null,"p":[[45.43467,6.41567,2332],[45.4363,6.42286,2091],[45.44068,6.42893,1783],[45.44523,6.43215,1698]]}]},{"id":"sr-73-val-thorens","st":"Val Thorens","dep":"73","lat":45.26703,"lng":6.56541,"d":"","dirs":["N","NE","NW"],"l":[{"n":"Grand fond","d":"(Niveau 1/3) Petit run tranquilou de ski sous voile coincé entre la piste éterlou et le funitel","c":"009D57","v":1,"p":[[45.27095,6.57771,2726],[45.27511,6.58115,2658],[45.27623,6.57509,2574],[45.27748,6.57359,2540]]},{"n":"Combe de Caron 1","d":"(Niveau 3/3) Accès au déco en continuant travers pente à partir du virage à gauche de la piste Combe de Caron. Garder assez de gaz pour survoler la piste \"Névés\" puis pour passer la crête suivante. Déco facile, rotations en fonction de l'attente au téléphérique","c":"DB4436","v":3,"p":[[45.26616,6.56605,3012],[45.2666,6.56425,2948],[45.26702,6.56397,2864],[45.27351,6.56519,2569],[45.2783,6.56487,2412],[45.27951,6.56341,2343]]},{"n":"Combe de Caron 2","d":"(Niveau 3/3) Déco en dessous de la piste Combe de Caron juste après son virage à droite. Atterro au niveau de la patte d'oie. Le départ est délicat, avec de suite un passage coincé entre les rochers et la ligne du téléphérique. Rotations en fonction du monde au téléphérique","c":"DB4436","v":3,"p":[[45.2654,6.55952,3105],[45.26606,6.5602,3006],[45.26703,6.56037,2943],[45.27104,6.5603,2674],[45.27474,6.5589,2554]]},{"n":"Col de l'Audzin","d":"(Niveau 3/3) Départ plus facile en contrebas de la piste noire \"Combe de Caron\". Passer la crête et rejoindre la combe de Caron, atterro dans la patte d'oie. Attention à ne pas trop se rapprocher du col, présence d'une ligne électrique!","c":"DB4436","v":3,"p":[[45.26561,6.55837,3109],[45.26659,6.55685,3028],[45.26753,6.55665,2927],[45.26981,6.55937,2791],[45.27173,6.5591,2652],[45.27469,6.55871,2554]]}]},{"id":"sr-74-avoriaz","st":"Avoriaz","dep":"74","lat":46.20947,"lng":6.79199,"d":"","dirs":["W"],"l":[{"n":"Chaux Fleurie","d":"https://www.youtube.com/embed/10BrW5PHmdI\n\nniveau 2/3 debut très skiant et peut pentu idéal pour débuter, puis plus loin passer sous les lignes électriques et partie plus pentu avec grand posé en bas mais pas mal de mouvement de terrain. posé pas facile pour débutant. ne pas poser sur la piste.","c":"4186F0","v":2,"p":[[46.20947,6.79199,1908],[46.20677,6.7822,1544]]}]},{"id":"sr-74-chamonix","st":"Chamonix","dep":"74","lat":45.94333,"lng":6.88777,"d":"","dirs":["N","NE","SE","W"],"l":[{"n":"Argentière - Glacier des Rognons","d":"(NIVEAU : 3/3) Infos d'après le plan des pistes. Run sur le glacier, à droite de la piste noire \"Point de vue\". Rotation par le téléphérique des Grands Montets.","c":"DB4436","v":null,"p":[[45.94757,6.96203,3188],[45.94999,6.9655,3060],[45.95219,6.96593,2919],[45.95953,6.96645,2559],[45.9635,6.96512,2329]]},{"n":"Argentière Les Grands Montets - Combe de la Pendant","d":"(NIVEAU : 3/3) Départ : à gauche de la piste noire des Chamois. Atterro : sur le plat dans la clairière légèrement en contrebas du télésiège ou plus haut avant les arbres. Rotation par le télésiège \"Retour Pendant\" et la télécabine du \"Bochard\" : ? minutes.","c":"DB4436","v":null,"p":[[45.94823,6.94308,2687],[45.94835,6.94043,2576],[45.95834,6.92087,1722]]},{"n":"La Flégère - Lachenal","d":"(NIVEAU 2/3) Run à droite de la piste rouge \"Lachenal\". Rotation par les télésièges des Evettes et de l'Index.","c":"4186F0","v":2,"p":[[45.96514,6.87021,2346],[45.9567,6.8754,1855]]},{"n":"Le Brévent - Charlanon","d":"(NIVEAU 2/3) Départ depuis la gauche de la piste rouge \"Charlanon\". Atterro sur un replat juste avant la piste bleue \"accès Flégère\". Rotation par les télésièges du Charlanon et du Cornu.","c":"4186F0","v":2,"p":[[45.95537,6.86208,2210],[45.951,6.86506,1893]]},{"n":"Le Brévent - C. Bozon","d":"(NIVEAU 3/3) Infos d'après le plan des pistes : Départ à droite de la piste noire C. Bozon. Atterro  à côté du départ de la télécabine du Planpraz.","c":"DB4436","v":3,"p":[[45.93345,6.83708,2469],[45.9233,6.86141,1125]]},{"n":"Planpraz","d":"Déco de planpraz, remonter 50m de la télécabine, décor à gauche. Atterro à côté du départ de la télécabine.","c":"DB4436","v":null,"p":[[45.9348,6.85229,1937],[45.92344,6.86153,1141]]},{"n":"Secteur Plan de l'Aiguille","d":"Décollage Est : 50m sous le télécabine. Attention aux câbles avec le soleil. Attérissage possible à côté de l'hôpital.","c":"DB4436","v":null,"p":[[45.90282,6.88452,2268],[45.90724,6.88675,2077],[45.911,6.88538,1816],[45.91509,6.86628,1030],[45.91471,6.8643,1033]]}]},{"id":"sr-74-flaine","st":"Flaine","dep":"74","lat":46.01117,"lng":6.72164,"d":"","dirs":["NW"],"l":[{"n":"Les Grands Vans","d":"(NIVEAU 2/3) Info : Altitude : 2208mObservations/Dangers : Décollage utilisé principalement en hiver, en parapente à ski et en speed-riding: en S, dans la Combe de Vérêt, facile. En N, vers le lac de Vernant (atterrir entre le lac et le télésiège).Accès/cartes : Accès par les remontées mécaniques, obligatoirement à skis. Par la route de Flaine, Vernant, télésièges du Lac puis de Vernant, ou par Flaine Forêt, télésiège des Grands Vans.","c":"3F5BA9","v":2,"p":[[46.01917,6.70917,2155],[46.02403,6.70183,1843]]},{"n":"Combe de Gers","d":"2/3\nDe belles lignes à exploiter sur la gauche mais grand plat sur la partie basse.\nPoser près de la remontée de Gers pour éviter une rotation interminable.","c":"DB4436","v":null,"p":[[46.00316,6.7341,2337],[46.01067,6.72758,1920],[46.01747,6.72466,1632],[46.02343,6.72775,1535]]}]},{"id":"sr-74-la-clusaz","st":"La Clusaz","dep":"74","lat":45.88271,"lng":6.45598,"d":"","dirs":["W","NW"],"l":[{"n":"Pente école des Laquais","d":"(NIVEAU 1/3)\nPente école\nPremière partie très facile et courte puis grand plat à passer le long du lac.\nLa partie basse est chaotique et intéressante pour progresser à ski.\nIl ne faut pas décoller car il n'y a pas d’atterrissage.","c":"62AF44","v":1,"p":[[45.87177,6.4308,1581],[45.87303,6.42832,1527],[45.87773,6.42327,1360]]},{"n":"Les Laquais 1","d":"(NIVEAU 3/3)Infos: déco au sommet de la piste Régine Cavagnoux , au sud de la piste rouge après les petits sapins. Attention de ne pas survoler la piste en contre-bas , et au start très pentu .. poursuite du run en suivant celui de la pente école  ..","c":"4186F0","v":3,"p":[[45.86945,6.44069,1956],[45.87156,6.43052,1588],[45.87291,6.42814,1527],[45.87764,6.42303,1360]]},{"n":"Col de Balme","d":"https://www.youtube.com/embed/qBJSkGx5xz0\n\n(NIVEAU 3/3) Infos: bordure de piste des Crintiaux en haut de \"Tête Blanche\". Atterrissage sur la droite du téléski de l'Etrivaz vu d'en haut.","c":"DB4436","v":3,"p":[[45.89966,6.50135,2515],[45.91032,6.47097,1316]]},{"n":"Torchère","d":"Niveau 3/3\nSpot sympa mais trop proche de la piste pour pouvoir jouer au sol sans interférer avec les skieurs.\nLe départ se fait travers pente en continuant un peu après la piste noir.\nEt on pose entre le lac et la piste.","c":"DB4436","v":3,"p":[[45.88998,6.48756,2386],[45.90515,6.4694,1407]]},{"n":"Borderan","d":"Niveau 2/3\nPrendre le hors piste en face en sortant du siège de l'aiguille (hors domaine skiable).\nDépart travers pente.\nOn peut s’arrêter au niveau du plat à la moitié du run pour rejoindre plus facilement les pistes.\nOu prolonger le run en volant jusque dans la vallée.\nLe retour au télésiège de la combe des juments se fait alors à ski le long de la route si il y a suffisamment de neige, ou en bus ou stop.","c":"4186F0","v":2,"p":[[45.88696,6.47052,2169],[45.88562,6.45756,1796],[45.88388,6.45099,1602],[45.88146,6.44619,1337]]},{"n":"Les Laquais 2","d":"Niveau 2/3\nEn descendant un peu la piste, sortir de la piste à gauche au virage pour passer la grosse crête (passage parfois difficile).\nDépart dans la grande pente douce et skiante pour rejoindre la pente école plus bas.","c":"4186F0","v":2,"p":[[45.86778,6.43533,1868],[45.87131,6.43026,1588],[45.87277,6.42786,1527],[45.87746,6.42275,1384]]}]},{"id":"sr-74-le-grand-bornand","st":"Le Grand-Bornand","dep":"74","lat":45.9724,"lng":6.50385,"d":"","dirs":["W"],"l":[{"n":"pente école","d":"niveau 1/3 \npente école damé idéal pour débuter mais très courte.\n Respecter les skieur qui pensent que c'est une piste et surtout bien s’arrêter avant la piste de ski.","c":"62AF44","v":1,"p":[[45.97159,6.50754,1761],[45.9724,6.50385,1680]]}]},{"id":"sr-74-le-tour-balme-vallorcine","st":"Le Tour Balme Vallorcine","dep":"74","lat":46.02368,"lng":6.95815,"d":"","dirs":["NE","E","SE","SW"],"l":[{"n":"Tête de Balme","d":"(Niveau : 3/3) Départ : à gauche de la piste rouge \"Solonges\" (\"Plan des Reines-Autannes\" sur cette carte). Atterro : avant la piste bleue \"liaison Balme\" (\"Autannes-Vallorcine\" sur cette carte). Rotation par le téléski \"Plan des Reines\".","c":"DB4436","v":null,"p":[[46.03037,6.96374,2267],[46.02977,6.96454,2253],[46.02869,6.96521,2220],[46.02638,6.96437,2119]]},{"n":"Posettes-Esserts","d":"(NIVEAU 2/3) Run possible depuis la crête de l'Aiguillette des Posettes jusqu'au plat avant la piste bleue des Esserts. Attention à l'effet Venturi en arrivant dans le col : vent fort soudain ! Rotation : permet de passer du secteur Charamillon-Autannes-Aiguillette au secteur de la Tête de Balme en faisant un petit run.","c":"4186F0","v":2,"p":[[46.02391,6.94553,2048],[46.02557,6.94783,2026],[46.02692,6.94851,1982],[46.02787,6.94878,1955],[46.02882,6.94887,1925]]},{"n":"Plan des Reines","d":"(NIVEAU 2/3) Départ : depuis la Tête de Balme, entre  les pistes rouges \"Solonge\" (Plan des Reines-Autannes\" sur cette carte) à gauche et la piste rouge \"les alpages\" (\"Plan des Reines\" sur cette carte) à droite. Atterro : avant le croisement entre la piste rouge \"les alpages\" (\"Plan des Reines\" sur cette carte) et la piste bleue \"liaison Balme\" (\"Autannes-Vallorcine\" sur cette carte). Rotation par le téléski \"Plan des Reines\".","c":"4186F0","v":2,"p":[[46.0299,6.96263,2244],[46.02422,6.95593,2063]]},{"n":"Aiguillette","d":"(NIVEAU 2/3) Run en lieu et place de l'ancienne piste rouge \"Aiguillette\" encore visible sur cette carte. Le départ et l'arrivée se font donc avec le téléski à gauche. Rotation par le téléski \"Aiguillette\".","c":"4186F0","v":2,"p":[[46.01857,6.94233,2167],[46.02063,6.95091,1971]]},{"n":"Autannes","d":"(NIVEAU 1/3 si l'on n'utilise que la partie haute) Départ : sous la piste rouge du \"châtelet\" (Autannes 1 sur cette carte). Run entre la piste rouge des \"écuries\" (Autannes sur cette carte) à droite et l'espace nouvelles glisses à gauche quand il est ouvert. Attention sur la partie basse à bien respecter les 50m d'espacement réglementaires avec le télésiège. Rotation par le télésiège \"Les Autannes\". Lorsque la piste rouge du \"châtelet\" (Autannes 1 sur cette carte) n'est pas ouverte, possibilité d'enchaîner directement avec le run de Charamillon (niveau 3/3).","c":"009D57","v":1,"p":[[46.02036,6.97198,2206],[46.01462,6.95883,1902]]},{"n":"Charamillon","d":"(NIVEAU 3/3) Départ : sur la crête à gauche de la piste rouge du \"Châtelet\" (Autannes 1 sur cette carte) ou depuis Charamillon. Vol obligatoire pour passer les sapins avant d'atterrir sur le plat entre l'arrivée de la piste rouge \"les caisets\" à droite et l'espace débutant à gauche. Rotation par la télécabine de Charamillon (et le télésiège des \"Autannes\" si l'on veut partir de plus haut).","c":"DB4436","v":3,"p":[[46.01404,6.95932,1930],[46.00972,6.95447,1785],[46.00468,6.94945,1509]]}]},{"id":"sr-74-les-houches","st":"Les Houches","dep":"74","lat":45.8801,"lng":6.7549,"d":"","dirs":["N","NE","SW","W","NW"],"l":[{"n":"Maison Neuve","d":"(NIVEAU 2/3) : petit champ de poudre accessible par un chemin qui part à droite de la piste rouge \"Schuss des Dames\". Ce run est de niveau moyen car il demande une certaine maîtrise de la mania pour contourner les obstacles (arbres, anciens pylônes) sans risquer d'y accrocher sa voile. On n'y décolle pas vraiment mais c'est intéressant de passer y faire quelques virages en redescendant du spot de Bellevue. Rotation : 16 minutes par le télésiège de Maison Neuve.","c":"4186F0","v":2,"p":[[45.88452,6.77797,1282],[45.88474,6.77844,1272],[45.88484,6.77859,1272],[45.88494,6.77864,1272],[45.88506,6.77862,1251],[45.88521,6.7786,1251],[45.88545,6.77879,1251],[45.88598,6.77916,1230],[45.88635,6.77893,1230],[45.88658,6.77819,1234]]},{"n":"secteur Bellevue - Pente école 1","d":"(NIVEAU 1/3) Départ sous la piste rouge de la variante des Grands Bois. Arrivée sur le plat entre la piste à gauche et la bergerie à droite. Le run est parfois damé exclusivement pour l'école de speedriding. Pour les grands débutants : seul un saut de puce est possible sur ce run. Rotation : 8 minutes, par le téléski des Grands Bois.","c":"009D57","v":1,"p":[[45.8749,6.77232,1744],[45.87603,6.77271,1700],[45.87698,6.77247,1692]]},{"n":"secteur Bellevue - Pente école 2","d":"(NIVEAU 1/3) Départ juste sous l'embranchement entre la piste bleue \"Voza Prarion\" et la piste rouge \"Grands Bois variante\". Atterro sur le plat à droite de la bergerie. Il est possible de voler un peu sur ce run. Rotation : 8 minutes, par le téléski des Grands Bois.","c":"009D57","v":1,"p":[[45.87432,6.77415,1739],[45.87529,6.77381,1712],[45.87662,6.77378,1700],[45.87698,6.77247,1692]]},{"n":"secteur Prarion - Plancerts 1","d":"(NIVEAU 1/3) : un tout petit run bien sympa qui permet de voler et de jouer avec le relief du champ de poudreuse. Départ juste sous le chalet qui se situe à droite du départ de la piste rouge du \"Plan du Crêt\". Deux axes possibles : le plus court en restant le long de la piste, le plus long en partant vers la droite à flan de pente. Rotation : 13 minutes par le téléski des Plancerts.","c":"009D57","v":1,"p":[[45.88819,6.73678,1624],[45.88868,6.73464,1550],[45.88863,6.73379,1530],[45.88819,6.7329,1508]]},{"n":"secteur Prarion - Plancerts 2","d":"(NIVEAU 2/3) : un tout petit run bien sympa qui permet de voler et de jouer avec le relief du champ de poudreuse. Départ juste sous le chalet qui se situe à droite du départ de la piste rouge du \"Plan du Crêt\". Deux axes possibles : le plus court en restant le long de la piste, le plus long en partant vers la droite à flan de pente. Ce second run demande une bonne gestion de l'énergie et de s'arrêter avant la ligne électrique. Rotation : 13 minutes par le téléski des Plancerts.","c":"4186F0","v":2,"p":[[45.88825,6.73673,1624],[45.88846,6.73586,1613],[45.88889,6.73523,1579],[45.88974,6.73404,1537],[45.89009,6.73348,1542],[45.891,6.73268,1510]]},{"n":"secteur Prarion - Tête de Charme","d":"(NIVEAU 1/3) Pente école dans un large champ de poudreuse. Dénivelée totale : 100 à 120 mètres selon le point de départ choisi. Rotation relativement difficile (et donc longue) par un chemin de rando,  puis par le télésiège du Crozat.","c":"009D57","v":1,"p":[[45.87859,6.74378,1839],[45.87826,6.74329,1822],[45.87707,6.74274,1815],[45.87581,6.74258,1798],[45.87391,6.74252,1752]]},{"n":"secteur Prarion - Tête de Charme","d":"(NIVEAU 1/3) Pente école dans un large champ de poudreuse. Dénivelée totale : 100 à 120 mètres selon le point de départ choisi. Rotation relativement difficile (et donc longue) par un chemin de rando,  puis par le télésiège du Crozat.","c":"009D57","v":1,"p":[[45.87662,6.74385,1830],[45.87537,6.74305,1798],[45.87386,6.74259,1752]]}]},{"id":"sr-74-saint-gervais-les-bains","st":"Saint-Gervais-les-Bains","dep":"74","lat":45.83673,"lng":6.68581,"d":"","dirs":["NE","W"],"l":[{"n":"Porcherey","d":"(NIVEAU 1/3) : accessible depuis le haut du télésiège de l'Epaule du Mont Joly. Rotation : 25 minutes.","c":"4186F0","v":1,"p":[[45.83702,6.69411,2108],[45.84193,6.70629,1739]]},{"n":"Mont Joly","d":"(NIVEAU 3/3) : dans la combe à droite en montant du télésiège du Mont Joly. Rotation par le télésiège du Mont Joly : 23 minutes run compris.","c":"DB4436","v":3,"p":[[45.82919,6.69224,2333],[45.82884,6.69024,2248],[45.8352,6.67979,1797],[45.83644,6.67752,1749]]}]}]</script>
@@ -268,7 +299,7 @@ const API='https://speedflyingmap.ch/api/places';
 const BIO='https://biodiv-sports.fr/api/v2/sensitivearea/?format=geojson&practices=3&language=fr&period=ignore&limit=500';
 const GEOPF_WMS='https://data.geopf.fr/wms-v/ows';
 const CH_WMS='https://wms.geo.admin.ch/';
-const K={ffvl:'sfx.ffvl.v1',data:'sfx.data.v1',book:'sfx.book.v1',set:'sfx.settings.v1',view:'sfx.view.v1'};
+const K={gh:'sfx.gh.v1',fr:'sfx.friends.v1',ffvl:'sfx.ffvl.v1',data:'sfx.data.v1',book:'sfx.book.v1',set:'sfx.settings.v1',view:'sfx.view.v1'};
 const DIRS=['N','NE','E','SE','S','SW','W','NW'];
 const DEG={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315};
 const DFR={N:'N',NE:'NE',E:'E',SE:'SE',S:'S',SW:'SO',W:'O',NW:'NO'};
@@ -284,34 +315,43 @@ const MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','o
 const FFVL_URL='https://www.data.gouv.fr/api/1/datasets/r/4375c95d-cf26-4e71-b72d-2e09be5a0e36';
 const FRD={N:'N',NE:'NE',E:'E',SE:'SE',S:'S',SO:'SW',O:'W',NO:'NW'};
 const KIND={deco:'Décollage',atterro:'Atterrissage',treuil:'Treuil',ecole:'Pente-école',autre:'Terrain'};
-const FSTAT={actif:['Actif','ok'],actif_autorisation_systematique_requise:['Autorisation requise','mid'],interdit:['Interdit','no'],interdit_sauf_autorisation:['Interdit sauf autorisation','no'],non_praticable_temporaire:['Fermé temporairement','mid']};
+const FSTAT={actif:['Actif','ok'],actif_autorisation_systematique_requise:['Autorisation requise','mid'],interdit:['Interdit','no'],interdit_sauf_autorisation:['Interdit sauf autorisation','mid'],non_praticable_temporaire:['Fermé temporairement','mid']};
 const CONV={convention_ffvl:'Conventionné FFVL',convention_orale_ffvl:'Accord oral FFVL',convention_usage:'Convention d’usage',convention_non_ffvl:'Convention hors FFVL',propriete_ffvl:'Propriété FFVL',pas_de_convention:'Sans convention',convention_en_cours_de_negociation:'Convention en négociation',etat_conventionnement_inconnu:'Conventionnement inconnu'};
 const FFB='#1f5fa8',SRC='#0e7490';
+const PRAC={pp:['Parapente','#1f5fa8'],sf:['Speed flying','#b4408f'],sr:['Speed riding','#2a9fd6']},MIXC='#13202a',ATC='#15803d';
+const prColor=s=>s.src==='ffvl'&&s.kind==='atterro'?ATC:!s.pr||!s.pr.size?'#64748b':s.pr.size>1?MIXC:PRAC[[...s.pr][0]][1];
 const SC_URL='https://speed-chamonix.com/speedriding/';
 const SC=[
- {id:'sc-brevent',st:'Chamonix',n:'Brévent → Bois du Bouchet',v:3,a:[45.93334,6.83792,2462],b:[45.92945,6.87609,1042],d:"Niveau « engagé » selon speed-chamonix.com. Face au Mont-Blanc, posé au Bois du Bouchet. Spot partagé avec les parapentistes : priorité à ceux déjà engagés et au moins 10 m d'écart en finale et au posé. Repérer les câbles du téléphérique du Brévent avant de voler. Le posé du Savoy n'est pas autorisé en hiver."},
- {id:'sc-balme',st:'Le Tour',n:'Col de Balme → Le Tour',v:2,a:[46.02056,6.97058,2182],b:[46.00469,6.95027,1518],d:"Niveau « modéré » selon speed-chamonix.com. Domaine de Balme, terrain d'apprentissage privilégié du speed riding en hiver : pentes larges et régulières. Une piste de ski coupe le run : ne pas la survoler."},
- {id:'sc-posettes',st:'Le Tour',n:'Les Posettes → Vallorcine',v:3,a:[46.01630,6.93770,2060],b:[46.03493,6.93221,1275],d:"Niveau « engagé » selon speed-chamonix.com. Run des Posettes, côté Vallorcine. Une piste de ski de fond longe la zone de posé : interdit de se poser sur la piste."},
- {id:'sc-autannes',st:'Le Tour',n:'Les Autannes → La Vormaine',v:2,a:[46.02056,6.97058,2182],b:[46.00203,6.95032,1505],d:"Niveau « modéré » selon speed-chamonix.com. Run des Autannes, posé à La Vormaine."},
- {id:'sc-midi-plan',st:'Chamonix',n:"Aiguille du Midi → Plan de l'Aiguille",v:3,a:[45.87890,6.88730,3676],b:[45.90250,6.88430,2268],d:"Niveau « très engagé » selon speed-chamonix.com. Face nord, réservée aux pilotes expérimentés : glacier et haute montagne, très exposé. Matériel glacier obligatoire (baudrier, crampons, piolet) : toute chute peut être mortelle."},
- {id:'sc-midi-bouchet',st:'Chamonix',n:'Aiguille du Midi → Bois du Bouchet',v:3,a:[45.87890,6.88730,3676],b:[45.92945,6.87609,1042],d:"Niveau « très engagé » selon speed-chamonix.com. Face nord, réservée aux pilotes expérimentés : glacier et haute montagne, très exposé. Matériel glacier obligatoire (baudrier, crampons, piolet) : toute chute peut être mortelle. Posé au Bois du Bouchet."},
- {id:'sc-flegere',st:'Chamonix',n:'Flégère → Les Praz',v:3,a:[45.96034,6.88704,1896],b:[45.94147,6.88365,1059],d:"Niveau « engagé » selon speed-chamonix.com. Accès par la télécabine de la Flégère, départ normalement damé, face au Mont-Blanc. Repérer le câble de la télécabine avant de voler. Pas de neige au golf des Praz : on n'y va pas, faute de posé."},
- {id:'sc-vallee-blanche',st:'Chamonix',n:'Vallée Blanche → Mer de Glace',v:3,a:[45.86400,6.90500,3260],b:[45.91900,6.93000,1871],d:"Niveau « engagé » selon speed-chamonix.com. Départ à ski, plus proche du speed flying. Posé sur la Mer de Glace en évitant les zones plus plates, crevassées. Réservé aux pilotes expérimentés en terrain glaciaire, matériel glacier obligatoire."},
- {id:'user-index-golf',st:'Chamonix',n:'Index → golf des Praz',v:null,a:[45.9682,6.8757,2370],b:[45.94147,6.88365,1059],user:true,d:"Nouveau run de speed riding : départ de l'Index (déco parapente existant), posé au golf de Chamonix, aux Praz. Comme pour la Flégère : sans neige au golf, pas de posé, et repérer les câbles des remontées (Index, Flégère) avant de voler."}
+ {id:'sc-brevent',st:'Chamonix',n:'Brévent → Bois du Bouchet',v:3,a:[45.93334,6.83792,2462],b:[45.92945,6.87609,1042],d:"Départ du Brévent, face au Mont-Blanc. Posé au Bois du Bouchet. Spot partagé avec les parapentes : priorité aux pilotes déjà en l'air, au moins 10 m d'écart en finale et au posé. Câbles du téléphérique du Brévent à repérer avant de voler. Posé du Savoy interdit en hiver."},
+ {id:'sc-balme',st:'Le Tour',n:'Col de Balme → Le Tour',v:2,a:[46.02056,6.97058,2182],b:[46.00469,6.95027,1518],d:"Départ du domaine de Balme, pentes larges et régulières, adaptées à l'apprentissage. Posé au Tour. Une piste de ski coupe le run : ne pas la survoler."},
+ {id:'sc-posettes',st:'Le Tour',n:'Les Posettes → Vallorcine',v:3,a:[46.01630,6.93770,2060],b:[46.03493,6.93221,1275],d:"Départ des Posettes, côté Vallorcine. Une piste de ski de fond longe la zone de posé : posé interdit sur la piste."},
+ {id:'sc-autannes',st:'Le Tour',n:'Les Autannes → La Vormaine',v:2,a:[46.02056,6.97058,2182],b:[46.00203,6.95032,1505],d:"Départ des Autannes. Posé à La Vormaine."},
+ {id:'sc-midi-plan',st:'Chamonix',n:"Aiguille du Midi → Plan de l'Aiguille",v:3,a:[45.87890,6.88730,3676],b:[45.90250,6.88430,2268],d:"Départ de l'Aiguille du Midi, face nord. Posé au Plan de l'Aiguille. Terrain glaciaire de haute montagne, très exposé : réservé aux pilotes expérimentés. Matériel glacier obligatoire (baudrier, crampons, piolet)."},
+ {id:'sc-midi-bouchet',st:'Chamonix',n:'Aiguille du Midi → Bois du Bouchet',v:3,a:[45.87890,6.88730,3676],b:[45.92945,6.87609,1042],d:"Départ de l'Aiguille du Midi, face nord. Posé au Bois du Bouchet. Terrain glaciaire de haute montagne, très exposé : réservé aux pilotes expérimentés. Matériel glacier obligatoire (baudrier, crampons, piolet)."},
+ {id:'sc-flegere',st:'Chamonix',n:'Flégère → Les Praz',v:3,a:[45.96034,6.88704,1896],b:[45.94147,6.88365,1059],d:"Départ de la Flégère, accès par la télécabine, départ normalement damé, face au Mont-Blanc. Posé au golf des Praz. Câble de la télécabine à repérer avant de voler. Sans neige au golf, pas de posé possible."},
+ {id:'sc-vallee-blanche',st:'Chamonix',n:'Vallée Blanche → Mer de Glace',v:3,a:[45.86400,6.90500,3260],b:[45.91900,6.93000,1871],d:"Départ à ski dans la Vallée Blanche. Posé sur la Mer de Glace, en évitant les zones plates et crevassées. Terrain glaciaire : réservé aux pilotes expérimentés, matériel glacier obligatoire."}
 ];
 const SR_MAP='https://www.google.com/maps/d/viewer?mid=13mg6QKpOEyxULdPhmsp_InEkKH4';
 const SR_COLDIFF={'009D57':'easy','62AF44':'easy','FFDD5E':'easy','4186F0':'medium','0BA9CC':'medium','3F5BA9':'medium','DB4436':'hard','000000':'hard'};
 
 /* ---------- état ---------- */
-const DEF={base:'otm',ov:[],allLines:false,windMax:30,gustMax:40,calm:8,day:1,win:'mid',F:{src:['sfm','sr','deco','atterro'],prat:'all',closed:'all',dirs:[],launch:[],access:[],diff:[],dhMin:0,glideMax:6,book:'all',wind:'all'}};
+const DEF={base:'otm',ov:[],allLines:false,windMax:30,gustMax:40,calm:8,day:1,win:'mid',F:{pr:['pp','sf','sr'],at:true,ami:true,closed:'all',dirs:[],launch:[],access:[],diff:[],dhMin:0,glideMax:6,book:'all',wind:'all'}};
 const S=Object.assign({},DEF,store.get(K.set,{}));S.F=Object.assign({},DEF.F,S.F||{});
-if(!S.srMig){if(!S.F.src.includes('sr'))S.F.src.push('sr');S.srMig=1}
+if(!S.prMig){const o=(S.F.src||['sfm','sr','deco','atterro']).slice();if(!S.srMig&&!o.includes('sr'))o.push('sr');S.F.pr=[...(o.includes('deco')?['pp']:[]),...(o.includes('sfm')?['sf']:[]),...(o.includes('sr')?['sr']:[])];if(S.F.prat==='sr')S.F.pr=['sr'];if(!S.F.pr.length)S.F.pr=['pp','sf','sr'];S.F.at=o.includes('atterro');delete S.F.src;delete S.F.prat;S.prMig=1;S.srMig=1}
 const saveS=()=>store.set(K.set,S);
 const B=store.get(K.book,{});B.spots=B.spots||{};B.mine=B.mine||[];
-const saveB=()=>{if(!store.set(K.book,B))toast('Carnet non enregistré : le stockage du navigateur est plein ou désactivé')};
+/* chaque entrée du carnet garde l'heure de sa dernière modification, pour fusionner sans perte entre appareils */
+let snap=null;
+function bookKeys(b){const m=new Map();for(const[id,e]of Object.entries(b.spots||{}))if(e&&typeof e==='object')m.set('s:'+id,e);(b.mine||[]).forEach(x=>x&&x.id&&m.set('m:'+x.id,x));return m}
+function stamp(){B.ts=B.ts||{};const cur=bookKeys(B),now=Date.now();
+  if(!snap){snap=new Map([...cur].map(([k,v])=>[k,JSON.stringify(v)]));return}
+  for(const[k,v]of cur){const j=JSON.stringify(v);if(snap.get(k)!==j){B.ts[k]=now;snap.set(k,j)}}
+  for(const k of[...snap.keys()])if(!cur.has(k)){B.ts[k]=now;snap.delete(k)}}
+stamp();
+const saveB=()=>{stamp();if(!store.set(K.book,B))toast('Carnet non enregistré : le stockage du navigateur est plein ou désactivé');scheduleSync()};
 const bkr=id=>B.spots[id]||{};
 const bk=id=>B.spots[id]||(B.spots[id]={});
-let SFM=[],FF=[],SR=[],ffTime=0,ALL=[],byId=new Map(),dataTime=0,selId=null,selLine=null,wxOn=false,draw=null,editing=null,tab=null;
+let SFM=[],FF=[],FFX=[],FFS=[],SR=[],ffTime=0,ALL=[],byId=new Map(),dataTime=0,selId=null,selLine=null,wxOn=false,draw=null,editing=null,tab=null;
 const wx=new Map(),nearCache=new Map(),detail=new Map();
 
 /* ---------- données ---------- */
@@ -327,12 +367,12 @@ function fromApi(p){
     lines:(p.lines||[]).map(l=>{let pts=(l.geoPoints||[]).map(g=>[g.lat,g.lng,g.elevation]),sh=l.startHeight,lh=l.landHeight;const a=pts[0]&&pts[0][2],b=pts.length&&pts[pts.length-1][2];if(a!=null&&b!=null&&b>a+30){pts=pts.reverse();sh=undefined;lh=undefined}else if(sh!=null&&lh!=null&&lh>sh+30){sh=undefined;lh=undefined}return mkLine({id:l.id,name:l.name,desc:clean(l.description),diff:l.difficulty||null,cliff:!!l.cliffLaunch,sh,lh,pts})}),
     dangers:(p.dangers||[]).map(d=>({type:d.type||'custom',comment:d.comment||'',pts:(d.geoPoints||[]).map(g=>[g.lat,g.lng])}))};
 }
-const TRIV=/^(?:\.+|…+|-+|_+|0|o|x+|:|\?+|\/|non|rien|sans(?: objet)?|aucun(?:e|es|s)?\.?|n[ée]ant\.?|r\.?\s?a\.?\s?s\.?|n\.?\s?c\.?|n\/?a|xxx)$/i;
+const TRIV=/^(?:\.+|…+|-+|_+|0|o|x+|:|\?+|\/|non|rien|sans(?: objet)?|aucun(?:e|es|s)?(?: danger| restriction| particularit[ée]s?)?\.?|n[ée]ant\.?|r\.?\s?a\.?\s?s\.?|n\.?\s?c\.?|n\/?a|xxx)$/i;
 const clean=t=>{t=String(t||'').replace(/\r/g,'').trim();return TRIV.test(t)?'':t};
 const SMALLW=new Set(['de','du','des','la','le','les','et','en','à','au','aux','sur','sous','d','l','dit','dite']);
 function tcase(t){t=String(t||'');if(!t||t!==t.toUpperCase()||!/\p{Lu}/u.test(t))return t;
   return t.toLowerCase().split(/(\s+-\s+)/).map(seg=>{let first=true;return seg.replace(/[\p{L}\d]+/gu,w=>{const keep=!first&&SMALLW.has(w);first=false;return keep?w:w.charAt(0).toUpperCase()+w.slice(1)})}).join('')}
-const cleanDesc=t=>{t=String(t||'').replace(/descriptifs?\s+en\s+cours\s*\.*/gi,'').replace(/\n{3,}/g,'\n\n').trim();const m=t.match(/^\(?\s*niveau\s*:?\s*([123])\s*\/\s*3\s*\)?\s*:?$/i);return m?'Niveau '+m[1]+'/3':t};
+const cleanDesc=t=>{t=String(t||'').replace(/descriptifs?\s+en\s+cours\s*\.*/gi,'').replace(/^\s*\(?\s*niveau\s*:?\s*[123]\s*\/\s*3\s*\)?\s*[:.\-–]?\s*(?=\S)/i,'').replace(/\n{3,}/g,'\n\n').trim();const m=t.match(/^\(?\s*niveau\s*:?\s*([123])\s*\/\s*3\s*\)?\s*:?$/i);return m?'Niveau '+m[1]+'/3':t};
 /* erreurs de saisie repérées dans les données FFVL (position comparée au relief) */
 const FF_FIX={1112:{lng:6.8829,fix:'Position corrigée : la FFVL indique une longitude de 6.8289, en fond de vallée, au lieu de 6.8829.'},5018:{alt:2370,fix:"Altitude corrigée : la FFVL indique 1030 m, le relief donne environ 2370 m au point du déco."}};
 function fromFF(a){
@@ -340,19 +380,23 @@ function fromFF(a){
   const[suid,name,lat,lng,alt,fn,us,wd,st,restr,warn,env,walk,city,conv]=a,f=String(fn||'').split(';').filter(Boolean);
   const kind=f.includes('décollage')?'deco':f.includes('atterrissage')?'atterro':f.includes('treuil')?'treuil':f.includes('pente-école')?'ecole':'autre';
   const dirs=[...new Set(String(wd||'').split(/[;, ]+/).map(t=>FRD[t.split('-')[0]]).filter(Boolean))];
-  return{id:'ffvl-'+suid,suid,src:'ffvl',kind,name:tcase(name)||'Terrain FFVL',desc:'',lat,lng,alt,launch:[],dirs,access:[],sh:kind==='atterro'?null:alt,lh:kind==='atterro'?alt:null,
+  const ul=String(us||'').split(';').filter(Boolean),pr0=[...(!ul.length||ul.some(u=>/parapente|delta/.test(u))?['pp']:[]),...(ul.includes('speed-riding')?['sr']:[])];
+  return{id:'ffvl-'+suid,suid,src:'ffvl',kind,pr0,name:tcase(name)||'Terrain FFVL',desc:'',lat,lng,alt,launch:[],dirs,access:[],sh:kind==='atterro'?null:alt,lh:kind==='atterro'?alt:null,
     usages:String(us||'').split(';').filter(Boolean),status:st||'',restr:clean(restr),warn:clean(warn),env:clean(env),walk,city:tcase(city||''),conv:conv||'',fix:fx?fx.fix:'',author:'FFVL',lines:[],dangers:[]};
 }
+function setFF(items){const all=items.map(fromFF);FFX=all.filter(o=>o.status==='interdit');FF=all.filter(o=>o.status!=='interdit'&&o.pr0.length);FFS=FF.slice().sort((a,b)=>a.lat-b.lat)}
+function ffAround(lat,lng,r,f){const out=[];let lo=0,hi=FFS.length;const dl=r/111000;while(lo<hi){const m=(lo+hi)>>1;if(FFS[m].lat<lat-dl)lo=m+1;else hi=m}
+  for(let i=lo;i<FFS.length&&FFS[i].lat<=lat+dl;i++){const o=FFS[i];if(f&&!f(o))continue;const d=hav([lat,lng],[o.lat,o.lng]);if(d<=r)out.push({s:o,d})}return out.sort((a,b)=>a.d-b.d)}
 async function loadFFVL(force){
   const c=store.get(K.ffvl,null);
-  if(c&&c.items&&!force){FF=c.items.map(fromFF);ffTime=c.t;buildAll();renderMarkers();openFromHash()}
+  if(c&&c.items&&!force){setFF(c.items);ffTime=c.t;buildAll();renderMarkers();openFromHash()}
   if(!force&&c&&Date.now()-c.t<3*864e5)return;
   try{
     const r=await fetch(FFVL_URL);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw new Error('format');
     const items=j.filter(x=>/parapente|speed/.test(x.possible_usages_text||'')&&x.latitude!=null&&!isNaN(+x.latitude)&&!isNaN(+x.longitude))
       .map(x=>[x.suid,x.toponym,+(+x.latitude).toFixed(5),+(+x.longitude).toFixed(5),x.altitude,x.flying_functions_text,x.possible_usages_text,x.wind_orientations_ok,x.status,x.restrictions,x.warnings,x.environmental_description,x.walking_time_from_parking_minutes,x.city,x.convention_type]);
     ffTime=Date.now();store.set(K.ffvl,{t:ffTime,items});
-    const keep=selId;FF=items.map(fromFF);buildAll();renderMarkers();
+    const keep=selId;setFF(items);buildAll();renderMarkers();
     if(keep&&byId.get(keep)){renderSpot(byId.get(keep));drawSel(byId.get(keep))}else if(!c)openFromHash();
     if(force)toast(`${FF.length} terrains FFVL à jour`);
   }catch(e){if(!c)toast('Terrains FFVL indisponibles pour le moment',5000)}
@@ -363,7 +407,7 @@ function fromSR(o){
   const sh=Math.max(...lines.map(l=>l.sh).filter(v=>v!=null)),lh=Math.min(...lines.map(l=>l.lh).filter(v=>v!=null));
   return{id:o.id,src:'sr',name:o.st,dep:o.dep||'',desc:o.d||'',lat:o.lat,lng:o.lng,launch:['ski'],dirs:(o.dirs||[]).filter(d=>DEG[d]!=null),access:['cable'],sh:isFinite(sh)?sh:null,lh:isFinite(lh)?lh:null,author:'',lines,dangers:[]};
 }
-const isSR=s=>s.src==='sr'||(s.srcs&&s.srcs.has('sr'))||(s.src==='ffvl'&&(s.usages||[]).includes('speed-riding'))||(s.launch||[]).includes('ski');
+const isSR=s=>!!(s.pr&&s.pr.has('sr'));
 /* ---------- un point par descente, fusion des doublons ---------- */
 function bearing(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
 function headDir(l){const p=l.pts;if(p.length<2)return null;let j=1;while(j<p.length-1&&hav(p[0],p[j])<150)j++;return DIRS[Math.round(bearing(p[0],p[j])/45)%8]}
@@ -390,7 +434,7 @@ function fromSC(o){
     launch:['ski'],adirs:[],single:true,dirs:[],access:['cable'],sh:l.sh,lh:l.lh,author:o.user?'':'speed-chamonix.com',link:'',lines:[l],dangers:[],srcs:new Set(['sr']),also:[],merged:[]};
 }
 let FFD=[];
-function ffIndex(){FFD=FF.filter(o=>o.kind!=='atterro'&&o.dirs.length).sort((a,b)=>a.lat-b.lat)}
+function ffIndex(){FFD=FFS.filter(o=>o.kind!=='atterro'&&o.dirs.length)}
 function ffNear(lat,lng,alt){
   let lo=0,hi=FFD.length;while(lo<hi){const m=(lo+hi)>>1;if(FFD[m].lat<lat-.003)lo=m+1;else hi=m}
   let best=null,bd=301;for(let i=lo;i<FFD.length&&FFD[i].lat<=lat+.003;i++){const o=FFD[i],d=hav([lat,lng],[o.lat,o.lng]);if(d<bd&&(alt==null||o.alt==null||Math.abs(o.alt-alt)<200)){bd=d;best=o}}
@@ -414,7 +458,7 @@ function mergeRuns(a,b){
   const lk=k.lines[0],lo=o.lines[0],geo=lo.pts.length>lk.pts.length?lo:lk;
   const odesc=[o.desc,lo.desc].filter(Boolean).join('\n\n').trim(),kdesc=nrm([k.desc,lk.desc].join(' '));
   k.lines=[mkLine({...lk,approx:geo.approx&&lk.approx,pts:geo.pts,sh:undefined,lh:undefined,diff:lk.diff||lo.diff,col:lk.col||lo.col,links:(lk.links||[]).concat(lo.links||[])})];
-  if(odesc&&!kdesc.includes(nrm(odesc).slice(0,60)))k.desc=[k.desc,`Autre description (${SRC_NAME[o.org]||o.org}, « ${o.lineName} ») :\n${odesc}`].filter(Boolean).join('\n\n');
+  if(odesc&&!kdesc.includes(nrm(odesc).slice(0,60)))k.desc=[k.desc,`Autre description (« ${o.lineName} ») :\n${odesc}`].filter(Boolean).join('\n\n');
   k.also=k.also.concat([{org:o.org,name:o.name,parent:o.parent||o.id}],o.also);
   k.dirs=DIRS.filter(d=>k.dirs.includes(d)||o.dirs.includes(d));k.dsrc=[...new Set((k.dsrc||[]).concat(o.dsrc||[]))];
   o.srcs.forEach(x=>k.srcs.add(x));k.dangers=k.dangers.concat(o.dangers);
@@ -445,7 +489,7 @@ function dedupe(items){
 function expand(){
   const out=[];
   for(const p of SFM){
-    if(p.lines.length<=1){out.push({...p,lines:[...p.lines],dangers:[...p.dangers],station:p.name,lineName:p.lines[0]?String(p.lines[0].name||''):'',parent:null,org:'sfm',adirs:p.dirs,single:true,srcs:new Set(['sfm']),also:[],merged:[]});continue}
+    if(p.lines.length<=1){out.push({...p,lines:p.lines.map(l=>!l.name||/^\s*null\s*$/i.test(l.name)?{...l,name:p.name}:l),dangers:[...p.dangers],station:p.name,lineName:p.lines[0]?String(p.lines[0].name||''):'',parent:null,org:'sfm',adirs:p.dirs,single:true,srcs:new Set(['sfm']),also:[],merged:[]});continue}
     const kids=p.lines.map((l,i)=>mkChild(p,l,i,false));
     p.dangers.forEach(d=>{if(!d.pts.length)return;let best=kids[0],bd=1e12;kids.forEach(k=>k.lines[0].pts.forEach(q=>{const x=hav(d.pts[0],q);if(x<bd){bd=x;best=k}}));best.dangers.push(d)});
     out.push(...kids);
@@ -476,8 +520,8 @@ function makePoint(g){
   const uq=base.filter(b=>!base.some(o=>o!==b&&nrm(o).length<nrm(b).length&&nrm(b).includes(nrm(o))));
   const w=uq.map(n=>n.split(/\s+/));let k=0;while(w.every(x=>x[k]!==undefined&&nrm(x[k])===nrm(w[0][k])))k++;
   const pre=w[0].slice(0,k).join(' ').replace(/[\s\-–:·,/(→]+$/,'');
-  const nm=uq.length===1?uq[0]:pre.length>=4&&!genericName(pre)?pre:uq.join(' / ').length<=42?uq.join(' / '):uq[0]+' / '+uq[1]+' +'+(uq.length-2);
-  const lines=g.map(x=>({...x.lines[0],name:x.lineName,desc:runDesc(x),also:x.also,org:x.org,runId:x.id}));
+  const nm=uq.length===1?uq[0]:pre.length>=4&&!genericName(pre)?pre:uq.join(' / ').length<=42||uq.length===2?uq.join(' / '):uq[0]+' / '+uq[1]+' +'+(uq.length-2);
+  const lines=g.map(x=>({...x.lines[0],name:x.lineName,desc:runDesc(x),also:x.also,org:x.org,parent:x.org==='sfm'?(x.parent||x.id):null,runId:x.id}));
   const vals=k=>lines.map(l=>l[k]).filter(v=>v!=null),sp=stOf(prim),srcs=new Set();g.forEach(x=>x.srcs.forEach(v=>srcs.add(v)));
   return{id:g.map(x=>x.id).sort()[0],parent:prim.parent,parents:[...new Set(g.map(x=>x.parent).filter(Boolean))],src:prim.src,org:prim.org,station:prim.station,lineName:nm,name:prim.station+' · '+nm,dep:prim.dep||'',
     desc:'',pdesc:[...new Set(g.map(x=>x.pdesc).filter(Boolean))].join('\n\n'),lat:sp[0],lng:sp[1],launch:[...new Set(g.flatMap(x=>x.launch||[]))],
@@ -503,13 +547,23 @@ function migrateBook(){
 }
 function nearFF(s){
   if(s._near)return s._near;
-  const want=s.kind==='atterro'?(o=>o.kind!=='atterro'):(o=>o.kind==='atterro'),out=[];
-  for(const o of FF){if(o.id===s.id||!want(o))continue;const d=hav([s.lat,s.lng],[o.lat,o.lng]);if(d<10000){const dh=s.kind==='atterro'?o.alt-s.alt:s.alt-o.alt;out.push({s:o,d,dh,gl:dh>0?d/dh:null})}}
-  out.sort((a,b)=>a.d-b.d);return s._near=out.slice(0,6);
+  const at=s.kind==='atterro',out=[];
+  for(const{s:o,d}of ffAround(s.lat,s.lng,10000,o=>o.id!==s.id&&(at?o.kind!=='atterro':o.kind==='atterro'))){
+    const dh=s.alt!=null&&o.alt!=null?(at?o.alt-s.alt:s.alt-o.alt):null;if(dh!=null&&(dh<50||d/dh>9))continue;out.push({s:o,d,dh,gl:dh>0?d/dh:null})}
+  return s._near=out.slice(0,6);
 }
 function ffBounds(s){const n=nearFF(s)[0];return n&&n.d<8000?L.latLngBounds([[s.lat,s.lng],[n.s.lat,n.s.lng]]):s.bb}
+function prOf(s){
+  const p=new Set();
+  if(s.src==='ffvl'){s.pr0.forEach(x=>p.add(x));return p}
+  if(s.src==='perso'||s.src==='ami'){(s.prac&&s.prac.length?s.prac:[(s.launch||[]).includes('ski')?'sr':'sf']).forEach(x=>p.add(x));return p}
+  if(s.ff)s.ff.pr0.forEach(x=>p.add(x));
+  const sr=s.srcs||new Set([s.src]);if(sr.has('sr'))p.add('sr');
+  if(sr.has('sfm')){const la=s.launch||[];if(la.includes('ski'))p.add('sr');if(!la.length||la.includes('foot')||la.includes('soar'))p.add('sf')}
+  return p;
+}
 function derive(s){
-  const b=bkr(s.id);
+  const b=bkr(s.id);s.pr=prOf(s);
   s.L=s.lines.concat((b.lines||[]).map(l=>mkLine({...l,perso:true})));
   s.D=s.dangers.concat((b.dangers||[]).map(d=>({...d,perso:true})));
   const dhs=s.L.map(l=>l.dh).filter(v=>v>0);
@@ -521,10 +575,22 @@ function derive(s){
   s.wp=p0?[p0[0],p0[1],s.L[0].sh??s.sh]:[s.lat,s.lng,s.sh];
   const pts=[[s.lat,s.lng]];s.L.forEach(l=>l.pts.forEach(p=>pts.push([p[0],p[1]])));
   s.bb=L.latLngBounds(pts);
-  s.key=nrm(s.name+' '+(s.city||'')+' '+s.L.map(l=>l.name).join(' ')+' '+(s.also||[]).concat(...s.L.map(l=>l.also||[])).map(a=>a.name).join(' '));
+  s.key=nrm(s.name+' '+(s.city||'')+' '+(s.ff?s.ff.name+' '+(s.ff.city||'')+' ':'')+s.L.map(l=>l.name).join(' ')+' '+(s.also||[]).concat(...s.L.map(l=>l.also||[])).map(a=>a.name).join(' '));
+}
+function mergeFF(pts){
+  FF.forEach(o=>{o.host=null;o._near=null});const cand=[];
+  for(const x of pts){if(x.src==='perso')continue;const p=stOf(x),alt=p[2]!=null?p[2]:x.sh;x.ff=null;
+    ffAround(p[0],p[1],300,o=>o.kind!=='atterro').forEach(({s:o,d})=>{if(alt==null||o.alt==null||Math.abs(o.alt-alt)<200)cand.push([d,x,o])});
+    x.forbid=FFX.filter(o=>hav([p[0],p[1]],[o.lat,o.lng])<400).map(o=>o.name)}
+  cand.sort((a,b)=>a[0]-b[0]);const ux=new Set(),uf=new Set();
+  for(const[,x,o]of cand){if(ux.has(x)||uf.has(o))continue;ux.add(x);uf.add(o);
+    x.ff=o;o.host=x.id;x.merged=(x.merged||[]).concat(o.id);x.srcs=new Set([...x.srcs,'ffvl']);
+    x.dirs=DIRS.filter(k=>x.dirs.includes(k)||o.dirs.includes(k));if(o.dirs.length)x.dsrc=[...new Set((x.dsrc||[]).concat('FFVL « '+o.name+' »'))]}
+  return uf;
 }
 function buildAll(){
-  ALL=expand().concat(FF,B.mine.map(m=>({...m,src:'perso',lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
+  const pts=expand(),uf=mergeFF(pts);
+  ALL=pts.concat(friendSpots(),FF.filter(o=>!uf.has(o)),B.mine.map(m=>({...m,src:'perso',lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
   ALL.forEach(derive);byId=new Map(ALL.map(s=>[s.id,s]));migrateBook();
 }
 async function loadData(force){
@@ -554,6 +620,8 @@ L.control.zoom({position:'bottomright'}).addTo(map);
 L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
 const meLayer=L.layerGroup().addTo(map);
 const LocCtl=L.Control.extend({options:{position:'bottomright'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar');d.innerHTML='<a href="#" role="button" class="locb" title="Me localiser" aria-label="Me localiser"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2"/></svg></a>';L.DomEvent.disableClickPropagation(d);d.firstChild.addEventListener('click',e=>{e.preventDefault();locate()});return d}});
+const GlideCtl=L.Control.extend({options:{position:'bottomright'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar');d.innerHTML='<a href="#" role="button" class="locb" title="Marche et vol : zone atteignable" aria-label="Marche et vol : zone atteignable"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2.5 9C7 4.3 17 4.3 21.5 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4.6 8.4L11 17M19.4 8.4L13 17M12 6v11" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="18.6" r="2" fill="currentColor"/></svg></a>';L.DomEvent.disableClickPropagation(d);d.firstChild.addEventListener('click',e=>{e.preventDefault();if(glide){closeGlide();syncBack()}else openGlide(null)});return d}});
+new GlideCtl().addTo(map);
 new LocCtl().addTo(map);
 function locate(){
   if(!navigator.geolocation){toast('Localisation indisponible ici');return}
@@ -588,7 +656,9 @@ const OV={
   wrz:['Zones de tranquillité faune','Suisse',()=>wms(CH_WMS,'ch.bafu.wrz-wildruhezonen_portal','OFEV / swisstopo')],
   jbg:['Districts francs fédéraux','Suisse',()=>wms(CH_WMS,'ch.bafu.bundesinventare-jagdbanngebiete','OFEV / swisstopo')],
   vog:["Réserves d'oiseaux d'eau et migrateurs",'Suisse',()=>wms(CH_WMS,'ch.bafu.bundesinventare-vogelreservate','OFEV / swisstopo')],
-  luft:["Zones protégées pour l'aviation",'Suisse',()=>wms(CH_WMS,'ch.bafu.schutzgebiete-luftfahrt','OFEV / swisstopo')]
+  luft:["Zones protégées pour l'aviation",'Suisse',()=>wms(CH_WMS,'ch.bafu.schutzgebiete-luftfahrt','OFEV / swisstopo')],
+  pfr:['Pentes de plus de 30°','France, IGN : jaune 30-35°, orange 35-40°, rouge 40-45°, violet au-delà',()=>tl(wmts('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN','image/png'),{maxNativeZoom:17,opacity:.6,zIndex:4,attribution:'© IGN'}),'relief'],
+  pch:['Pentes de plus de 30°','Suisse, swisstopo : mêmes classes',()=>tl('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.hangneigung-ueber_30/default/current/3857/{z}/{x}/{y}.png',{maxNativeZoom:17,opacity:.6,zIndex:4,attribution:'© swisstopo'}),'relief']
 };
 const ovInst={};
 function setOv(k,on){const l=ovInst[k]||(ovInst[k]=OV[k][2]());if(on){l.addTo(map);if(k==='bio')loadBio()}else map.removeLayer(l);S.ov=S.ov.filter(x=>x!==k);if(on)S.ov.push(k);saveS()}
@@ -607,7 +677,7 @@ const Rose=L.CircleMarker.extend({
     const r=wxOn&&!at?winStatus(s):null,fade=r&&(r.k==='no'||r.k==='na')&&s.id!==selId;this._pin=null;
     const R=ff?(z>=12?15:12):(z>=10?15.5:z>=8?13:10);
     if(fade)c.globalAlpha=.35;
-    if(!at&&(!ff||z>=9)&&s.dirs.length){const r0=this._radius+1.5;c.save();c.translate(p.x,p.y);c.fillStyle=ff?(s.kind==='deco'?FFB:'#64748b'):s.src==='sr'?SRC:'#13202a';c.strokeStyle='#fff';c.lineWidth=1.2;
+    if(!at&&(!ff||z>=9)&&s.dirs.length){const r0=this._radius+1.5;c.save();c.translate(p.x,p.y);c.fillStyle=prColor(s);c.strokeStyle='#fff';c.lineWidth=1.2;
       for(const d of s.dirs){const a=(DEG[d]-90)*Math.PI/180,h=.37;c.beginPath();c.arc(0,0,R,a-h,a+h);c.arc(0,0,r0,a+h,a-h,true);c.closePath();c.fill();c.stroke()}c.restore()}
     rd._updateCircle(this);c.globalAlpha=1;
     const bb=bkr(s.id),bs=bb.st;
@@ -630,12 +700,12 @@ const Rose=L.CircleMarker.extend({
   }
 });
 function mStyle(s){
-  const b=bkr(s.id),sel=s.id===selId,ff=s.src==='ffvl',at=s.kind==='atterro',fs=FSTAT[s.status];let fill=at?'#15803d':'#ffffff';
+  const b=bkr(s.id),sel=s.id===selId,ff=s.src==='ffvl',at=ff&&s.kind==='atterro',fs=FSTAT[(ff?s:s.ff||{}).status];let fill=at?ATC:'#ffffff';
   const wr=wxOn&&!at?winStatus(s):null,fade=wr&&(wr.k==='no'||wr.k==='na');
   if(wr)fill=COL[wr.k];
   else if(b.st==='fait')fill=COL.fait;else if(b.st==='afaire')fill=COL.afaire;
-  else if(ff&&fs&&fs[1]!=='ok')fill=fs[1]==='no'?'#dc2626':'#f59e0b';
-  return{color:sel?'#e5156b':ff?(at?'#ffffff':FFB):'#13202a',weight:sel?3.5:at?1.5:ff?2.2:2.4,fillColor:fill,fillOpacity:fade&&!sel?.35:1,opacity:fade&&!sel?.35:1,dashArray:s.src==='perso'&&!sel?'3 2':null};
+  else if(fs&&fs[1]!=='ok')fill='#f59e0b';
+  return{color:sel?'#e5156b':at?'#ffffff':prColor(s),weight:sel?3.5:at?1.5:ff?2.4:2.8,fillColor:fill,fillOpacity:fade&&!sel?.35:1,opacity:fade&&!sel?.35:1,dashArray:(s.src==='perso'||s.src==='ami')&&!sel?'3 2':null};
 }
 const ffStyle=mStyle;
 function updMarker(s){const m=s&&markers.get(s.id);if(!m)return;m.options.spot=s;m.redraw();m.setStyle(mStyle(s));if(s.id===selId)m.bringToFront()}
@@ -652,10 +722,9 @@ function iconFor(s){
 }
 function pass(s,ignoreWind){
   const F=S.F,b=bkr(s.id);
-  const sk=s.src==='ffvl'?[s.kind==='atterro'?'atterro':'deco']:s.srcs?[...s.srcs]:[s.src==='sr'?'sr':'sfm'];
-  if(s.src!=='perso'&&!sk.some(k=>F.src.includes(k)))return false;
-  if(F.prat==='sr'&&!isSR(s))return false;
-  if(F.closed==='hide'&&s.src==='ffvl'&&/interdit|non_praticable/.test(s.status))return false;
+  if(s.src==='ami'){if(!F.ami)return false}
+  else if(s.src!=='perso'){if(s.src==='ffvl'&&s.kind==='atterro'){if(!F.at)return false}else if(![...s.pr].some(p=>F.pr.includes(p)))return false}
+  if(F.closed==='hide'){const st=(s.src==='ffvl'?s:s.ff||{}).status;if(st&&st!=='actif')return false}
   if(F.dirs.length&&!s.dirs.some(d=>F.dirs.includes(d)))return false;
   if(F.launch.length&&!F.launch.some(t=>t==='soar'?(s.soar||s.launch.includes('soar')):s.launch.includes(t)))return false;
   if(F.access.length&&!s.access.some(a=>F.access.includes(a)))return false;
@@ -687,7 +756,7 @@ function renderMarkers(){
   drawAllLines();legend();
 }
 function refreshIcons(){for(const s of ALL)updMarker(s)}
-function onSpotClick(s){if(draw){addDrawPt([s.lat,s.lng]);return}openSpot(s.id)}
+function onSpotClick(s){if(draw){addDrawPt([s.lat,s.lng]);return}if(glide){const w=s.wp||[s.lat,s.lng,null];glideAt([w[0],w[1]],w[2]??s.alt??null);return}openSpot(s.id)}
 
 function lineLayers(l,layer,opt){
   const ll=l.pts.map(p=>[p[0],p[1]]);if(ll.length<2)return null;
@@ -710,7 +779,7 @@ function drawDanger(d,layer){
 function drawSel(s){
   selLayer.clearLayers();s.D.forEach(d=>drawDanger(d,selLayer));
   s.L.forEach((l,i)=>{const pl=lineLayers(l,selLayer,{dim:selLine!=null&&selLine!==i});if(pl)pl.on('click',()=>{if(!draw)selectLine(i)})});
-  if(s.src==='ffvl')nearFF(s).slice(0,3).forEach(a=>L.polyline([[s.lat,s.lng],[a.s.lat,a.s.lng]],{color:a.s.kind==='atterro'?'#15803d':FFB,weight:2,dashArray:'4 6',interactive:false}).addTo(selLayer));
+  const f=s.src==='ffvl'?s:s.ff;if(f)nearFF(f).slice(0,3).forEach(a=>L.polyline([[s.lat,s.lng],[a.s.lat,a.s.lng]],{color:a.s.kind==='atterro'?ATC:FFB,weight:2,dashArray:'4 6',interactive:false}).addTo(selLayer));
 }
 function drawAllLines(){
   allLinesLayer.clearLayers();if(!S.allLines||map.getZoom()<11)return;
@@ -793,7 +862,7 @@ function fillWx(s){
     return `<td class="${st.k}${i===nowI?' now':''}" title="${esc(tip)}"><svg viewBox="-6 -6 12 12" style="transform:rotate(${((dr||0)+180)%360}deg)"><path d="M0 -5.5L3.8 3.5 0 1.6-3.8 3.5Z"/></svg><b>${Math.round(sp)}</b><small>${Math.round(g)}</small></td>`}).join('')}</tr>`).join('');
   box.innerHTML=`<p class="wxsum">${esc(dl[S.day])}, ${WIN[S.win][2]} : <span class="pill ${ws.k}">${lbl[ws.k]}</span> <span class="mut">${ws.ok} h bonnes sur ${ws.n||0}</span></p>
   <div class="wxt"><table><thead><tr><th></th>${hours.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="hint">Vent moyen et rafales en km/h au déco, flèche dans le sens du vent. Vert : de face ou faible. Orange : travers, pluie ou nuages bas. Rouge : arrière ou trop fort. Open-Meteo, indicatif.</p>`;
+  <p class="hint">Vent moyen et rafales en km/h au déco, flèche dans le sens du vent. Vert : de face ou faible. Orange : travers, pluie ou nuages bas. Rouge : arrière ou trop fort.</p>`;
   if(nowI<0)nowI=S.day*24+12;
   const rb=$('#roseBox');if(rb)rb.innerHTML=roseSVG(s.dirs,h.wind_direction_10m[nowI]);
 }
@@ -835,9 +904,51 @@ function fillNear(s,r){
   const sorted=[...r].sort((a,b)=>curMonth(b.properties.period)-curMonth(a.properties.period));
   sorted.forEach(f=>{const g=L.geoJSON(f,{style:{...bioStyle(f.properties),weight:1.4},onEachFeature:(x,l)=>l.on('click',e=>zoneClick(e,f.properties))});g.addTo(nearLayer);g.bringToBack()});
   box.innerHTML=`<ul class="near">${sorted.map(f=>{const p=f.properties,info=safeUrl(p.info_url),ar=airRules(p),d=toText(p.description);
-    return `<li class="${curMonth(p.period)?'cur':''}"><b>${esc(p.name||'Zone sensible')}</b><small>${esc(monthsTxt(p.period))}${p.elevation?' · jusqu’à '+esc(p.elevation)+' m au-dessus du sol':''}</small>${ar?`<small>${esc(ar)}</small>`:''}${d?`<details><summary>Détails</summary><p class="small">${esc(d.slice(0,700))}${d.length>700?'…':''}</p>${info?`<a href="${esc(info)}" target="_blank" rel="noopener">Plus d'infos</a>`:''}</details>`:''}</li>`}).join('')}</ul><p class="hint">Source Biodiv'Sports, pratique « aérien ». Zones en orange plein : sensibles ce mois-ci.</p>`;
+    return `<li class="${curMonth(p.period)?'cur':''}"><b>${esc(p.name||'Zone sensible')}</b><small>${esc(monthsTxt(p.period))}${p.elevation?' · jusqu’à '+esc(p.elevation)+' m au-dessus du sol':''}</small>${ar?`<small>${esc(ar)}</small>`:''}${d?`<details><summary>Détails</summary><p class="small">${esc(d.slice(0,700))}${d.length>700?'…':''}</p>${info?`<a href="${esc(info)}" target="_blank" rel="noopener">Plus d'infos</a>`:''}</details>`:''}</li>`}).join('')}</ul><p class="hint">Zones en orange plein : sensibles ce mois-ci.</p>`;
 }
 
+/* ---------- relief : tuiles d'altitude Terrarium (AWS Open Data) ---------- */
+const demTiles=new Map();
+function demTile(z,x,y){
+  const k=z+'/'+x+'/'+y;let p=demTiles.get(k);if(p)return p;
+  p=new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';
+    im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+      const d=g.getImageData(0,0,256,256).data,e=new Float32Array(65536);for(let i=0;i<65536;i++)e[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768;res(e)}catch(err){rej(err)}};
+    im.onerror=()=>rej(new Error('relief'));im.src=`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`});
+  demTiles.set(k,p);p.catch(()=>demTiles.delete(k));if(demTiles.size>400)demTiles.delete(demTiles.keys().next().value);return p;
+}
+const tpx=(lat,lng,z)=>{const n=2**z,r=lat*Math.PI/180;return[(lng+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
+function demGetter(z){
+  const got=new Map();
+  const sync=(lat,lng)=>{const[fx,fy]=tpx(lat,lng,z),x=Math.floor(fx),y=Math.floor(fy),e=got.get(x+'/'+y);if(e===undefined)return undefined;if(!e)return null;
+    const px=Math.min(255,Math.floor((fx-x)*256)),py=Math.min(255,Math.floor((fy-y)*256));return e[py*256+px]};
+  const get=async(lat,lng)=>{let v=sync(lat,lng);if(v!==undefined)return v;const[fx,fy]=tpx(lat,lng,z),x=Math.floor(fx),y=Math.floor(fy);
+    try{got.set(x+'/'+y,await demTile(z,x,y))}catch(e){got.set(x+'/'+y,null)}return sync(lat,lng)};
+  return get;
+}
+function dest(a,brg,d){const R0=6371e3,r=Math.PI/180,la=a[0]*r,lo=a[1]*r,b=brg*r,dr=d/R0;
+  const la2=Math.asin(Math.sin(la)*Math.cos(dr)+Math.cos(la)*Math.sin(dr)*Math.cos(b)),lo2=lo+Math.atan2(Math.sin(b)*Math.sin(dr)*Math.cos(la),Math.cos(dr)-Math.sin(la)*Math.sin(la2));
+  return[la2/r,lo2/r]}
+/* profil et pente des lignes, lus sur le relief */
+const profCache=new Map();
+function demProfile(l){
+  const key=l.pts.map(p=>(+p[0]).toFixed(5)+','+(+p[1]).toFixed(5)).join(';');let pr=profCache.get(key);if(pr)return pr;
+  pr=(async()=>{const get=demGetter(13),xs=[],es=[];let tot=0;
+    for(let i=1;i<l.pts.length;i++){const a=l.pts[i-1],b=l.pts[i],d=hav(a,b),n=Math.max(1,Math.ceil(d/15));
+      for(let k=i===1?0:1;k<=n;k++){const t=k/n,e=await get(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);if(e==null)throw new Error('relief');xs.push(tot+d*t);es.push(e)}tot+=d}
+    if(xs.length<3)return null;
+    const sl=xs.map((x,i)=>{let j=i;while(j<xs.length-1&&xs[j]-x<30)j++;let k=i;while(k>0&&x-xs[k]<1)k--;const dx=xs[j]-xs[k];return dx>=10?Math.atan2(es[k]-es[j],dx)*180/Math.PI:0});
+    return{xs,es,sl,mx:Math.max(0,...sl),tot}})();
+  profCache.set(key,pr);pr.catch(()=>profCache.delete(key));return pr;
+}
+let profSeq=0;
+async function loadProfiles(s){
+  const todo=s.L.filter(l=>!l._dp&&l.pts.length>1&&l.dist>60&&l.dist<15000);if(!todo.length)return;const seq=++profSeq;
+  await Promise.all(todo.map(l=>demProfile(l).then(r=>{if(r)l._dp=r}).catch(()=>{})));
+  if(seq!==profSeq||selId!==s.id)return;const box=$('#lnBox');if(box)box.innerHTML=linesHTML(s);
+  const ft=document.querySelector('#spot .srcs');if(ft)ft.outerHTML=srcHTML(s,s.src==='ffvl'?s:s.ff);
+}
+const SLC=v=>v>=40?'#7f1d1d':v>=35?'#dc2626':v>=30?'#f59e0b':null;
 /* ---------- fiche spot ---------- */
 function roseSVG(dirs,wd){
   const segs=DIRS.map(d=>`<path class="${dirs.includes(d)?'on':''}" d="${sector(DEG[d],15,47,21.5)}"/>`).join('');
@@ -846,6 +957,10 @@ function roseSVG(dirs,wd){
   return `<svg class="rose" viewBox="-64 -64 128 128" role="img" aria-label="Orientations du déco : ${esc(dirs.map(d=>DFR[d]).join(', ')||'non renseignées')}">${segs}<circle r="15"/>${lab}${arr}</svg>`;
 }
 function profileSVG(l){
+  if(l._dp){const{xs,es,sl,tot}=l._dp,mn=Math.min(...es),mx=Math.max(...es),W=300,H=46,X=i=>(xs[i]/tot*W).toFixed(1),Y=i=>(H-3-(es[i]-mn)/((mx-mn)||1)*(H-8)).toFixed(1);
+    const d=xs.map((_,i)=>(i?'L':'M')+X(i)+' '+Y(i)).join('');let hot='';
+    for(let i=1;i<xs.length;i++){const c=SLC(sl[i-1]);if(c)hot+=`<path d="M${X(i-1)} ${Y(i-1)}L${X(i)} ${Y(i)}" stroke="${c}" class="h" vector-effect="non-scaling-stroke"/>`}
+    return `<svg class="prof" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${d}L${W} ${H}L0 ${H}Z"/><path class="l" d="${d}" vector-effect="non-scaling-stroke"/>${hot}</svg>`}
   const p=l.pts.filter(x=>x[2]!=null);if(p.length<2)return '';
   const xs=[0];for(let i=1;i<p.length;i++)xs.push(xs[i-1]+hav(p[i-1],p[i]));
   const D=xs[xs.length-1]||1,e=p.map(x=>x[2]),mn=Math.min(...e),mx=Math.max(...e),W=300,H=46;
@@ -853,16 +968,18 @@ function profileSVG(l){
   const d=p.map((_,i)=>(i?'L':'M')+pt(i)).join('');
   return `<svg class="prof" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${d}L${W} ${H}L0 ${H}Z"/><path class="l" d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
 }
+function sfmIds(s){if(s.src==='ffvl'||s.src==='perso'||s.src==='ami')return[];return[...new Set([s.org==='sfm'&&!s.multi?(s.parent||s.id):null,...s.lines.map(l=>l.parent),...(s.also||[]).concat(...s.lines.map(l=>l.also||[])).filter(a=>a.org==='sfm').map(a=>a.parent)].filter(Boolean))]}
 function linesHTML(s){
   if(!s.L.length)return '<p class="hint">Aucune ligne tracée pour ce spot.</p>';
   const hideD=s.lines.length===1;
   return s.L.map((l,i)=>{const[dt,dc]=dif(l.diff);
     return `<div class="ln${selLine===i?' on':''}" data-a="line" data-i="${i}" tabindex="0" role="button" aria-pressed="${selLine===i}">
     <div class="lnh"><i style="background:${l.col||dc}"></i><b>${esc(l.name||'Ligne '+(i+1))}</b><small>${dt}${l.perso?' · perso':''}${l.cliff?' · déco falaise':''}</small></div>
-    <div class="lnf"><span>${fmt(l.sh)} → ${fmt(l.lh)} m</span><span>${l.dh==null?'dénivelé ?':l.dh>=30?fmt(l.dh)+' m de dénivelé':'dénivelé ≈ 0'}</span><span>${km(l.dist)}</span>${l.glide?`<span>finesse ${fmt(l.glide,1)}</span>`:''}</div>
-    ${l.approx?'<p class="hint">Tracé indicatif : ligne droite du déco au posé.</p>':''}${s.multi&&l.org?`<p class="hint">Source : ${esc(SRC_NAME[l.org]||l.org)}${(l.also||[]).length?' · fusionné avec '+l.also.map(a=>esc((SRC_NAME[a.org]||'')+' « '+a.name+' »')).join(', '):''}</p>`:''}
+    <div class="lnf"><span>${fmt(l.sh)} → ${fmt(l.lh)} m</span><span>${l.dh==null?'dénivelé ?':l.dh>=30?fmt(l.dh)+' m de dénivelé':'dénivelé ≈ 0'}</span><span>${km(l.dist)}</span>${l.glide?`<span>finesse ${fmt(l.glide,1)}</span>`:''}
+${l._dp&&l._dp.mx>0?`<span class="slp">pente max ≈ ${fmt(l._dp.mx)}°</span>`:''}</div>
+    ${l.approx?'<p class="hint">Tracé indicatif : ligne droite du déco au posé.</p>':''}
     ${profileSVG(l)}${l.desc&&!(hideD&&i===0)?`<p class="small">${linkify(l.desc)}</p>`:''}${(l.links||[]).map(u=>safeUrl(typeof u==='string'?u:u&&u.url)).filter(Boolean).map(u=>`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(' ')}
-    ${l.perso?`<button class="lnk" data-a="delline" data-id="${esc(l.id)}">Supprimer cette ligne</button>`:''}</div>`}).join('');
+    ${l.perso?`<button class="lnk" data-a="delline" data-id="${esc(l.id)}">Supprimer cette ligne</button>`:''}</div>`}).join('')+(s.L.some(l=>l._dp)?'<p class="hint">Profil et pente lus sur le relief, par tronçons d’environ 30 m : orange au-delà de 30°, rouge au-delà de 35°, bordeaux au-delà de 40°.</p>':'');
 }
 function dangersHTML(s){
   if(!s.D.length)return '<p class="hint">Rien de signalé. Ça ne veut pas dire qu’il n’y a rien : repère les câbles sur place.</p>';
@@ -870,36 +987,84 @@ function dangersHTML(s){
 }
 let windyFor=null;
 function wpt(s){return[(+s.wp[0]).toFixed(3),(+s.wp[1]).toFixed(3)]}
-function spotairUrl(s){if(s.src==='ffvl'&&s.suid!=null)return 'https://www.spotair.mobi/spotpg/ffvl/'+encodeURIComponent(s.suid);return `https://www.spotair.mobi/?lat=${(+s.wp[0]).toFixed(5)}&lng=${(+s.wp[1]).toFixed(5)}&zoom=14&layers=spotpg,wind`}
+function spotairUrl(s){if(s.src==='ffvl'&&s.suid!=null&&!s.host)return 'https://www.spotair.mobi/spotpg/ffvl/'+encodeURIComponent(s.suid);return `https://www.spotair.mobi/?lat=${(+s.wp[0]).toFixed(5)}&lng=${(+s.wp[1]).toFixed(5)}&zoom=14&layers=spotpg,wind`}
 function windyUrl(s){const[a,o]=wpt(s);return `https://www.windy.com/${a}/${o}?${a},${o},12`}
 function windyFrame(s){const[a,o]=wpt(s);return `<iframe class="windyf" title="Prévisions Windy pour ${esc(s.name)}" src="https://embed.windy.com/embed2.html?lat=${a}&lon=${o}&detailLat=${a}&detailLon=${o}&zoom=11&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=true&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1" loading="lazy" allowfullscreen></iframe>`}
+const MF='https://meteofrance.com/meteo-montagne/';
+function avaUrl(s){
+  const f=s.src==='ffvl'?s:s.ff,alt=s.src==='ffvl'?s.alt:s.wp&&s.wp[2];
+  if(!(s.pr&&s.pr.has('sr'))&&!(alt>=1200))return null;
+  const la=s.lat,lo=s.lng,fr=!!(f||s.dep||s.org==='sc'||s.org==='gmap'||ffAround(la,lo,15000)[0]);
+  if(!fr)return['https://www.avalanches.org/','Bulletin avalanche (EAWS)'];
+  const z=lo>8.4&&la<43.2?'corse':la<43.4&&lo<3.3?'pyrenees':lo>5&&la>43.6&&la<46.5?(la<44.95?'alpes-du-sud':'alpes-du-nord'):null;
+  return z?[MF+z+'/risques-avalanche','Bulletin avalanche (Météo-France)']:null;
+}
+function orgsOf(s){const o=new Set([s.org,...s.lines.map(l=>l.org)].filter(Boolean));(s.also||[]).concat(...s.lines.map(l=>l.also||[])).forEach(a=>a.org&&o.add(a.org));return o}
+function srcHTML(s,f){
+  const it=[],A=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`,og=orgsOf(s);
+  if(s.src==='perso')it.push('Spot perso de ton carnet.');
+  if(s.src==='ami')it.push(`Spot perso du carnet de ${esc(s.owner||'ton ami')}.`);
+  if(f)it.push(`FFVL : ${A('https://federation.ffvl.fr/sites_pratique/voir/'+encodeURIComponent(f.suid),'fiche du terrain « '+f.name+' »')}, Licence Ouverte.${f.fix?' '+esc(f.fix):''}`);
+  sfmIds(s).forEach(id=>{const p=SFM.find(x=>x.id===id);it.push(`speedflyingmap.ch : ${A('https://speedflyingmap.ch/map/'+encodeURIComponent(id),'« '+(p?p.name:'spot')+' »')}${p&&p.author?' par '+esc(p.author):''}.`)});
+  if(og.has('gmap'))it.push(`Carte Google My Maps ${A(SR_MAP,'« Spots de Speedriding »')}.`);
+  if(og.has('sc'))it.push(`${A(SC_URL,'speed-chamonix.com')}, secteurs de speed riding.`);
+  const dup=(s.also||[]).concat(...s.lines.map(l=>l.also||[]));if(dup.length)it.push('Doublons regroupés : '+dup.map(a=>'« '+esc(a.name)+' »').join(', ')+'.');
+  if(s.src!=='ffvl'&&s.src!=='perso'&&s.src!=='ami')it.push(s.dsrc&&s.dsrc.length?'Orientations : '+esc(s.dsrc.join(', '))+'.':'Orientations : aucune source ne les donne.');
+  it.push("Vent : Open-Meteo, indicatif. Zones sensibles : Biodiv'Sports."+(s.L.some(l=>l._dp)?' Pentes : relief Terrarium (AWS Open Data), précision d’environ 30 m.':''));
+  return `<footer class="srcs"><h3>Sources</h3><ul>${it.map(x=>`<li>${x}</li>`).join('')}</ul></footer>`;
+}
+function catsHTML(s,f){
+  const rows=[],dot=c=>`<i class="dot" style="background:${c}"></i>`;
+  const pr=[...s.pr].map(k=>`<span class="cv">${dot(PRAC[k][1])}${PRAC[k][0]}</span>`);if(f&&f.usages.includes('delta'))pr.push('<span class="cv">Delta</span>');
+  if(pr.length)rows.push(['Pratiques',pr.join('')]);
+  if(f)rows.push(['Terrain',esc(KIND[f.kind]+(f.city?' · '+f.city:''))]);
+  const ty=[...(s.launch||[]).map(t=>LAUNCH[t]||t),...(s.soar&&!(s.launch||[]).includes('soar')?['Soaring']:[]),...(s.L.some(l=>l.cliff)?['Déco falaise']:[])];
+  if(ty.length)rows.push(['Type',esc(ty.join(', '))]);
+  const ac=[...(s.access||[]).map(a=>ACCESS[a]||a),...(f&&f.walk>0?['marche '+fmt(f.walk)+' min']:[])];
+  if(ac.length)rows.push(['Accès',esc(ac.join(', '))]);
+  const dv=[...new Set(s.L.map(l=>l.diff).filter(Boolean))].map(k=>`<span class="cv">${dot(dif(k)[1])}${dif(k)[0]}</span>`);
+  if(dv.length)rows.push(['Niveau',dv.join('')]);
+  rows.push(['Orientations',s.dirs.length?esc(s.dirs.map(d=>DFR[d]).join(' ')):'<span class="mut">non renseignées</span>']);
+  if(f){const fs=FSTAT[f.status];rows.push(['Statut',`${fs?`<span class="pill ${fs[1]}">${fs[0]}</span> `:''}${esc(CONV[f.conv]||'')}`])}
+  return `<dl class="cats">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+}
+function nearList(f){
+  const nf=nearFF(f);
+  return `<h3>${f.kind==='atterro'?'Décos au-dessus, à moins de 10 km':'Atterrissages en contrebas, à moins de 10 km'}</h3>${nf.length?`<ul class="list">${nf.map(a=>{const h=a.s.host&&byId.get(a.s.host),id=h?h.id:a.s.id,nm=h?h.name:a.s.name;return `<li><button data-a="go" data-id="${esc(id)}">${esc(nm)}<small>${km(a.d)} · ${fmt(a.s.alt)} m${a.dh>0?' · '+fmt(a.dh)+' m de dénivelé · finesse '+fmt(a.gl,1):''}</small></button></li>`}).join('')}</ul>`:'<p class="hint">Aucun terrain FFVL cohérent (plus bas et à une finesse inférieure à 9).</p>'}`;
+}
+function friendsHTML(s){
+  const fr=friendMarks(s.id);if(!fr.length)return '';
+  return `<p class="small fr">${fr.map(x=>`<b>${esc(x.name)}</b> : ${x.st==='fait'?'volé':x.st==='afaire'?'à faire':''}${x.n?' ('+x.n+' vol'+(x.n>1?'s':'')+')':''}${x.fav?' ★':''}`).join(' · ')}</p>`;
+}
 function renderSpot(s){
   const el=$('#spot'),sb=el.querySelector('.sb'),top=sb?sb.scrollTop:0,b=bkr(s.id);
+  const ff=s.src==='ffvl',f=ff?s:s.ff,nf=f?nearFF(f):[];
   const gl=s.glMin==null?'?':s.glMin.toFixed(1)===s.glMax.toFixed(1)?fmt(s.glMin,1):fmt(s.glMin,1)+' à '+fmt(s.glMax,1);
-  const ff=s.src==='ffvl',nf=ff?nearFF(s):[],fs=FSTAT[s.status];
-  const facts=ff?[['Altitude',s.alt!=null?fmt(s.alt)+' m':'?'],['Orientations',s.dirs.map(d=>DFR[d]).join(' ')||'?'],['Marche',s.walk>0?fmt(s.walk)+' min':'?'],[s.kind==='atterro'?'Déco proche':'Atterro proche',nf[0]?km(nf[0].d):'?']]
+  const facts=ff?[['Altitude',s.alt!=null?fmt(s.alt)+' m':'?'],[s.kind==='atterro'?'Déco proche':'Atterro proche',nf[0]?km(nf[0].d):'?'],['Dénivelé',nf[0]&&nf[0].dh!=null?fmt(nf[0].dh)+' m':'?'],['Finesse',nf[0]&&nf[0].gl?fmt(nf[0].gl,1):'?']]
     :[['Déco',s.sh!=null?fmt(s.sh)+' m':'?'],['Atterro',s.lh!=null?fmt(s.lh)+' m':'?'],['Dénivelé max',s.dh!=null?fmt(s.dh)+' m':'?'],['Finesse',gl]];
-  const tags=ff?[...s.usages,...(CONV[s.conv]?[CONV[s.conv]]:[])]:[...s.launch.map(t=>LAUNCH[t]||t),...(s.soar&&!s.launch.includes('soar')?['Soaring']:[]),...s.access.map(a=>ACCESS[a]||a)];
-  const nearH=ff?`<h3>${s.kind==='atterro'?'Décos à moins de 10 km':'Atterrissages à moins de 10 km'}</h3>${nf.length?`<ul class="list">${nf.map(a=>`<li><button data-a="go" data-id="${esc(a.s.id)}">${esc(a.s.name)}<small>${km(a.d)} · ${fmt(a.s.alt)} m${a.dh>0?' · '+fmt(a.dh)+' m de dénivelé · finesse '+fmt(a.gl,1):''}</small></button></li>`).join('')}</ul>`:'<p class="hint">Aucun dans la base FFVL.</p>'}`:'';
-  const st=s.L[0]&&s.L[0].pts[0],en=s.L[0]&&s.L[0].pts[s.L[0].pts.length-1];
+  const st=s.L[0]&&s.L[0].pts[0],en=s.L[0]&&s.L[0].pts[s.L[0].pts.length-1],ava=avaUrl(s);
   const lineOpts=s.L.map(l=>`<option>${esc(l.name||'')}</option>`).join('');
   const one=s.lines.length===1,mdesc=[one?s.lines[0].desc:'',s.desc].filter(Boolean).join('\n\n');
+  const warns=[...(s.D.some(d=>d.type==='cable')?['Câbles signalés']:[]),...(s.D.some(d=>d.type==='nogo'||d.type==='wild')?['Zone interdite ou faune']:[])];
   el.innerHTML=`<div class="sh" data-a="sheet">
-    <div class="st"><h2>${esc(s.name)}</h2><p>${ff?esc(KIND[s.kind]+' FFVL'+(s.city?' · '+s.city:'')):s.src==='sr'?esc('Speed riding'+(s.dep?' · département '+s.dep:'')+(s.multi?' · '+s.lines.length+' descentes depuis ce départ':'')+(s.org==='sc'?' · speed-chamonix.com':'')):s.src==='perso'?'Spot perso':(s.multi?esc(s.lines.length+' lignes depuis ce départ · '):'')+'Par '+esc(s.author||'?')+' sur speedflyingmap'}${s.score?' · popularité '+esc(s.score):''}</p></div>
+    <div class="st"><h2>${esc(s.name)}</h2></div>
     <button class="x" data-a="close" aria-label="Fermer la fiche">×</button></div>
   <div class="sb">
-    <div class="sum"><div><div id="roseBox">${roseSVG(s.dirs)}</div><p class="dsrc">${ff?'Orientations FFVL':s.src==='perso'?'Orientations perso':s.dsrc&&s.dsrc.length?'Orientations : '+esc(s.dsrc.join(', ')):'Orientations non renseignées'}</p></div><dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
-    <p class="tags">${ff&&fs?`<span class="pill ${fs[1]}">${fs[0]}</span>`:''}${tags.map(t=>`<span>${esc(t)}</span>`).join('')}${s.D.some(d=>d.type==='cable')?'<span class="warn">Câbles signalés</span>':''}${s.D.some(d=>d.type==='nogo'||d.type==='wild')?'<span class="warn">Zone interdite ou faune</span>':''}</p>
+    <div class="sum"><div id="roseBox">${roseSVG(s.dirs)}</div><dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+    ${catsHTML(s,f)}
+    ${warns.length?`<p class="tags">${warns.map(t=>`<span class="warn">${t}</span>`).join('')}</p>`:''}
+    ${(s.forbid||[]).length?`<div class="desc warnbox">Terrain FFVL voisin classé « pratique interdite » : ${s.forbid.map(n=>'« '+esc(n)+' »').join(', ')}. Renseigne-toi avant de voler ici.</div>`:''}
     <div class="bookb" role="group" aria-label="Carnet"><button data-a="st" data-v="fait" aria-pressed="${b.st==='fait'}">Volé</button><button data-a="st" data-v="afaire" aria-pressed="${b.st==='afaire'}">À faire</button><button data-a="st" data-v="fav" aria-pressed="${!!b.fav}">★ Favori</button></div>
+    ${friendsHTML(s)}
     ${mdesc?`<div class="desc">${linkify(mdesc)}</div>`:''}${s.link?`<p class="small">${linkify(s.link)}</p>`:''}
     ${s.pdesc?`<details class="desc"><summary>Infos générales du secteur « ${esc(s.station)} »</summary>${linkify(s.pdesc)}</details>`:''}
-    ${(s.also||[]).length?`<p class="small mut">Fusionné avec ${s.also.map(a=>a.org==='sfm'?`<a href="https://speedflyingmap.ch/map/${encodeURIComponent(a.parent)}" target="_blank" rel="noopener">speedflyingmap</a> (« ${esc(a.name)} »)`:`${esc(SRC_NAME[a.org]||'une autre source')} (« ${esc(a.name)} »)`).join(', ')}.</p>`:''}
-    ${ff&&s.restr?`<div class="desc warnbox"><b>Restrictions</b><br>${linkify(s.restr)}</div>`:''}${ff&&s.warn?`<div class="desc"><b>Avertissements</b><br>${linkify(s.warn)}</div>`:''}${ff&&s.env?`<div class="desc"><b>Environnement</b><br>${linkify(s.env)}</div>`:''}${ff&&s.fix?`<p class="hint">${esc(s.fix)}</p>`:''}
-    ${nearH}
-    <h3>Vent prévu</h3><div id="wxBox"><p class="mut">Chargement des prévisions…</p></div>
-    <div class="row"><button class="btn sm" data-a="windy" aria-expanded="${windyFor===s.id}">${windyFor===s.id?'Masquer Windy':'Voir Windy ici'}</button><a class="btn sm" href="${windyUrl(s)}" target="_blank" rel="noopener">Ouvrir dans Windy</a><a class="btn sm" href="${spotairUrl(s)}" target="_blank" rel="noopener">Ouvrir dans SpotAiR</a></div><div id="windyBox">${windyFor===s.id?windyFrame(s):''}</div>
+    ${f&&f.restr?`<div class="desc warnbox"><b>Restrictions</b><br>${linkify(f.restr)}</div>`:''}${f&&f.warn?`<div class="desc"><b>Avertissements</b><br>${linkify(f.warn)}</div>`:''}${f&&f.env?`<div class="desc"><b>Environnement</b><br>${linkify(f.env)}</div>`:''}
+    ${f?nearList(f):''}
+    <h3>Météo</h3>
+    <div class="row wxl"><a class="btn sm pri" href="${windyUrl(s)}" target="_blank" rel="noopener">Windy</a><a class="btn sm pri" href="${spotairUrl(f||s)}" target="_blank" rel="noopener">SpotAiR</a><button class="btn sm" data-a="windy" aria-expanded="${windyFor===s.id}">${windyFor===s.id?'Masquer Windy':'Windy ici'}</button>${ava?`<a class="btn sm" href="${ava[0]}" target="_blank" rel="noopener">${ava[1]}</a>`:''}</div><div id="windyBox">${windyFor===s.id?windyFrame(s):''}</div>
+    <details class="wxd"${S.wxOpen?' open':''}><summary>Prévision du vent au déco <small>indicative</small></summary><div id="wxBox"><p class="mut">Chargement des prévisions…</p></div></details>
     <h3>Lignes <small>${s.L.length}</small></h3><div id="lnBox">${linesHTML(s)}</div>
-    <button class="btn sm" data-a="addline">+ Tracer une ligne perso</button>
+    <div class="row"><button class="btn sm" data-a="addline">+ Tracer une ligne perso</button><button class="btn sm" data-a="glide">Zone atteignable (marche et vol)</button></div>
     <form id="lineF" class="f" hidden><input id="lineN" placeholder="Nom de la ligne" required><select id="lineD">${Object.entries(DIFF).map(([k,[t]])=>`<option value="${k}">${t}</option>`).join('')}</select><div class="row"><button class="btn pri">Commencer le tracé</button><button type="button" class="btn ghost" data-a="hide" data-t="lineF">Annuler</button></div></form>
     <h3>Faune et réglementation</h3><div id="nearBox"><p class="mut">Recherche des zones sensibles…</p></div>
     <h3>Dangers et zones <small>${s.D.length}</small></h3>${dangersHTML(s)}
@@ -909,10 +1074,12 @@ function renderSpot(s){
     <label class="lab" for="note">Notes perso</label><textarea id="note" rows="3" placeholder="Parking, horaires des remontées, pièges du déco…">${esc(b.note||'')}</textarea>
     <form id="volF" class="f"><div class="two"><input id="volD" type="date" value="${today()}" aria-label="Date du vol"><select id="volL" aria-label="Ligne"><option value="">Ligne ?</option>${lineOpts}</select></div><input id="volC" placeholder="Conditions, ressenti"><button class="btn">Noter un vol</button></form>
     <ul class="vols">${(b.vols||[]).map((v,i)=>`<li><span><b>${esc(dateFR(v.d))}</b> ${esc(v.l||'')} ${v.c?'· '+esc(v.c):''}</span><button data-a="delvol" data-i="${i}" aria-label="Supprimer ce vol">×</button></li>`).join('')}</ul>
-    <div class="links">${en?`<a href="https://www.google.com/maps/dir/?api=1&destination=${en[0]},${en[1]}" target="_blank" rel="noopener">Itinéraire vers l'atterro</a>`:''}${st?`<a href="https://www.google.com/maps/dir/?api=1&destination=${st[0]},${st[1]}" target="_blank" rel="noopener">Itinéraire vers le déco</a>`:''}${s.org==='sfm'?`<a href="https://speedflyingmap.ch/map/${encodeURIComponent(s.parent||s.id)}" target="_blank" rel="noopener">Voir sur speedflyingmap</a>`:s.src==='sr'?(s.lines.some(l=>l.org==='sc')||s.org==='sc'?`<a href="${SC_URL}" target="_blank" rel="noopener">Voir sur speed-chamonix.com</a>`:'')+(s.org==='gmap'||s.lines.some(l=>l.org==='gmap')?`<a href="${SR_MAP}" target="_blank" rel="noopener">Voir la carte d'origine</a>`:''):ff?`<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener">Itinéraire vers ce terrain</a><a href="https://federation.ffvl.fr/sites_pratique/voir/${encodeURIComponent(s.suid)}" target="_blank" rel="noopener">Fiche FFVL</a>`:`<button class="lnk" data-a="edit">Modifier ce spot</button>`}</div>
+    <div class="links">${en?`<a href="https://www.google.com/maps/dir/?api=1&destination=${en[0]},${en[1]}" target="_blank" rel="noopener">Itinéraire vers l'atterro</a>`:''}${st?`<a href="https://www.google.com/maps/dir/?api=1&destination=${st[0]},${st[1]}" target="_blank" rel="noopener">Itinéraire vers le déco</a>`:`<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener">Itinéraire vers ce terrain</a>`}${s.src==='perso'?`<button class="lnk" data-a="edit">Modifier ce spot</button>`:''}</div>
+    ${srcHTML(s,f)}
   </div>`;
   const nsb=el.querySelector('.sb');if(nsb)nsb.scrollTop=top;
   if(wx.get(s.id))fillWx(s);if(nearCache.get(s.id))fillNear(s,nearCache.get(s.id));
+  loadProfiles(s);
 }
 function openSpot(id){
   const s=byId.get(id);if(!s)return;
@@ -954,7 +1121,8 @@ function editHTML(m,isNew){
   <form id="editF" class="sb f">
     <label class="lab" for="eN">Nom</label><input id="eN" value="${esc(m.name)}" required>
     <span class="lab">Orientations du déco</span><div class="chips">${ch('dirs',DFR,m.dirs)}</div>
-    <span class="lab">Type de déco</span><div class="chips">${ch('launch',LAUNCH,m.launch)}</div>
+    <span class="lab">Pratiques</span><div class="chips">${ch('prac',Object.fromEntries(Object.entries(PRAC).map(([k,v])=>[k,v[0]])),m.prac)}</div>
+    <span class="lab">Type</span><div class="chips">${ch('launch',LAUNCH,m.launch)}</div>
     <span class="lab">Accès</span><div class="chips">${ch('access',ACCESS,m.access)}</div>
     <div class="two"><label><span class="lab">Altitude déco (m)</span><input id="eSh" type="number" value="${m.sh??''}"></label><label><span class="lab">Altitude atterro (m)</span><input id="eLh" type="number" value="${m.lh??''}"></label></div>
     <label class="lab" for="eD">Description</label><textarea id="eD" rows="4">${esc(m.desc||'')}</textarea>
@@ -962,7 +1130,7 @@ function editHTML(m,isNew){
   </form>`;
 }
 function openEdit(m,isNew){pushSheet();
-  if(selId)closeSpot();editing={m:{...m,dirs:[...(m.dirs||[])],launch:[...(m.launch||[])],access:[...(m.access||[])]},isNew};
+  if(selId)closeSpot();editing={m:{...m,dirs:[...(m.dirs||[])],prac:[...(m.prac||[])],launch:[...(m.launch||[])],access:[...(m.access||[])]},isNew};
   $('#spot').hidden=false;$('#spot').innerHTML=editHTML(editing.m,isNew);
   drawLayer.clearLayers();L.circleMarker([m.lat,m.lng],{radius:8,color:'#e5156b',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(drawLayer);
   if(innerWidth<=720)closeDrawer();
@@ -1006,22 +1174,58 @@ async function finishDraw(){
 }
 async function newSpotAt(ll){
   let sh=null;try{sh=Math.round((await elevations([ll]))[0])}catch(e){}
-  openEdit({id:uid(),name:'',lat:+ll[0].toFixed(5),lng:+ll[1].toFixed(5),dirs:[],launch:['foot'],access:[],sh,lh:null,desc:''},true);
+  openEdit({id:uid(),name:'',lat:+ll[0].toFixed(5),lng:+ll[1].toFixed(5),dirs:[],prac:['sf'],launch:['foot'],access:[],sh,lh:null,desc:''},true);
 }
 
+/* ---------- marche et vol : zone atteignable en plané ---------- */
+let glide=null;const glideLayer=L.layerGroup().addTo(map);
+function openGlide(from){
+  if(draw)cancelDraw();pushSheet();glide={ll:null,h:null,res:null,seq:0,fromSpot:!!from};
+  $('#gF').value=S.gf||5;$('#gM').value=S.gm??50;$('#gH').value='';$('#glidebar').hidden=false;$('#map').classList.add('drawing');
+  $('#gMsg').textContent='Touche la carte pour choisir ton point de départ (ou un spot).';$('#gRes').innerHTML='';
+  if(innerWidth<=720){$('#spot').hidden=true;closeDrawer()}
+  if(from)glideAt(from.ll,from.h);
+}
+function closeGlide(){glide=null;glideLayer.clearLayers();$('#glidebar').hidden=true;$('#map').classList.remove('drawing');if(selId||editing)$('#spot').hidden=false}
+async function glideAt(ll,h){
+  if(!glide)return;glide.ll=ll;glide.h=h??null;$('#gH').value=h!=null?Math.round(h):'';const seq=++glide.seq;
+  const f=Math.max(1,+$('#gF').value||5),mg=Math.max(0,+$('#gM').value||0);S.gf=f;S.gm=mg;saveS();
+  glideLayer.clearLayers();L.circleMarker(ll,{radius:7,color:'#fff',weight:3,fillColor:'#e5156b',fillOpacity:1,interactive:false}).addTo(glideLayer);
+  $('#gMsg').textContent='Calcul sur le relief…';$('#gRes').innerHTML='';
+  try{
+    let h0=h;if(h0==null){h0=await demGetter(13)(ll[0],ll[1]);if(h0==null)throw new Error('relief');$('#gH').value=Math.round(h0)}
+    const Rm=Math.min(40000,Math.max(2000,h0*f)),z=Rm<=6000?12:Rm<=25000?11:10,get=demGetter(z),step=Math.max(20,40075016*Math.cos(ll[0]*Math.PI/180)/2**z/256*.8),N=144,ends=[];
+    for(let k=0;k<N;k++){const b=k*360/N;let d=0,last=0;
+      while(d<Rm){d+=step;const q=dest(ll,b,d),t=await get(q[0],q[1]);if(t==null)break;if(t+mg*Math.min(1,d/500)>=h0-d/f)break;last=d}
+      ends.push(last);if(seq!==glide.seq)return}
+    if(!glide||seq!==glide.seq)return;
+    const poly=ends.map((d,k)=>dest(ll,k*360/N,Math.max(d,15)));
+    L.polygon(poly,{color:'#e5156b',weight:2,dashArray:'6 5',fillColor:'#e5156b',fillOpacity:.12,interactive:false}).addTo(glideLayer);
+    const mk=ends.indexOf(Math.max(...ends)),far=dest(ll,mk*360/N,ends[mk]);
+    L.polyline([ll,far],{color:'#e5156b',weight:2,opacity:.8,interactive:false}).addTo(glideLayer);
+    L.marker(far,{interactive:false,icon:L.divIcon({className:'glbl',html:`<span>${km(ends[mk])}</span>`,iconSize:[0,0]})}).addTo(glideLayer);
+    const reach=FF.filter(o=>o.kind==='atterro').map(o=>{const d=hav(ll,[o.lat,o.lng]);if(d>Rm)return null;const k=Math.round(bearing(ll,[o.lat,o.lng])/(360/N))%N;
+      const lim=Math.min(ends[k],ends[(k+1)%N],ends[(k+N-1)%N]);const arr=o.alt!=null?h0-d/f-o.alt:null;return d<=lim+60&&(arr==null||arr>=mg)?{o,d,arr}:null}).filter(Boolean).sort((a,b)=>(b.arr??0)-(a.arr??0));
+    reach.forEach(r=>L.circleMarker([r.o.lat,r.o.lng],{radius:8,color:ATC,weight:3,fill:false,interactive:false}).addTo(glideLayer));
+    glide.res={h0,f,mg,max:ends[mk]};
+    $('#gMsg').innerHTML=ends[mk]<50?`Départ ${fmt(h0)} m · finesse ${fmt(f,1)} : pas de plané possible d'ici, le terrain est trop plat ou remonte. Essaie un point plus haut ou plus raide.`:`Départ ${fmt(h0)} m · finesse ${fmt(f,1)} · portée max <b>${km(ends[mk])}</b> vers le ${compass(mk*360/N)}. Sans vent, sans ascendance : à prendre comme un ordre de grandeur.`;
+    $('#gRes').innerHTML=reach.length?`<li class="mut">Atterros FFVL atteignables :</li>${reach.slice(0,6).map(r=>`<li><button data-g="go" data-id="${esc(r.o.host||r.o.id)}">${esc(r.o.name)}</button><small>${km(r.d)}${r.arr!=null?' · arrivée à +'+fmt(r.arr)+' m':''}</small></li>`).join('')}`:'<li class="mut">Aucun atterro FFVL dans la zone.</li>';
+    if(!glide.fromSpot||innerWidth>720)map.fitBounds(L.latLngBounds(poly).extend(ll),{padding:[40,40],maxZoom:14});
+  }catch(e){if(glide&&seq===glide.seq)$('#gMsg').textContent='Relief indisponible pour le moment (réseau ?).'}
+}
 /* ---------- tiroir ---------- */
 const chip=(g,v,t,pre='')=>`<button class="chip" data-f="${g}" data-v="${v}" aria-pressed="${S.F[g].includes(v)}">${pre}${t}</button>`;
 const seg=(k,opts)=>opts.map(([v,t])=>`<button data-seg="${k}" data-v="${v}" aria-pressed="${S.F[k]===v}">${t}</button>`).join('');
 function drawerHTML(){
   if(tab==='filt')return `<div class="dh"><div><h2>Filtres</h2><p class="mut" id="fCount"></p></div><button class="x" data-a="closeDrawer" aria-label="Fermer">×</button></div><div class="db">
-  <h3>Sources</h3><div class="chips">${chip('src','sfm','Speed flying')}${chip('src','sr','Speed riding')}${chip('src','deco','Décos parapente FFVL')}${chip('src','atterro','Atterros FFVL')}</div>
-  <div class="seg" style="margin-top:8px">${seg('closed',[['all','Tous les statuts'],['hide','Masquer interdits et fermés']])}</div>
-  <div class="seg" style="margin-top:8px">${seg('prat',[['all','Toutes pratiques'],['sr','Speed riding seulement']])}</div>
-  ${S.F.prat==='sr'?'<p class="hint">Inclut les descentes speed riding, les terrains FFVL ouverts au speed-riding et les spots de speed flying à déco à ski.</p>':''}
+  <h3>Pratiques</h3><div class="chips">${Object.entries(PRAC).map(([k,[t,c]])=>chip('pr',k,t,`<i class="dot" style="background:${c}"></i>`)).join('')}</div>
+  <p class="hint">Un déco mixte s'affiche dès qu'une de ses pratiques est cochée.</p>
+  <h3>Terrains</h3><div class="chips"><button class="chip" data-tg="at" aria-pressed="${!!S.F.at}"><i class="dot" style="background:${ATC}"></i>Atterros FFVL</button>${(S.friends||[]).length?`<button class="chip" data-tg="ami" aria-pressed="${!!S.F.ami}">Spots de mes amis</button>`:''}</div>
+  <div class="seg" style="margin-top:8px">${seg('closed',[['all','Tous les statuts'],['hide','Masquer fermés et sur autorisation']])}</div>
   <h3>Orientation du déco</h3><div class="compass">${['NW','N','NE','W','','E','SW','S','SE'].map(d=>d?chip('dirs',d,DFR[d]):`<span class="cc">${S.F.dirs.length?'':'toutes'}</span>`).join('')}</div>
-  <h3>Type de déco <small>speed flying</small></h3><div class="chips">${Object.entries(LAUNCH).map(([k,v])=>chip('launch',k,v)).join('')}</div>
-  <h3>Accès <small>speed flying</small></h3><div class="chips">${Object.entries(ACCESS).map(([k,v])=>chip('access',k,v)).join('')}</div>
-  <h3>Difficulté des lignes <small>speed flying</small></h3><div class="chips">${Object.entries(DIFF).map(([k,[t,c]])=>chip('diff',k,t,`<i class="dot" style="background:${c}"></i>`)).join('')}</div>
+  <h3>Type</h3><div class="chips">${Object.entries(LAUNCH).map(([k,v])=>chip('launch',k,v)).join('')}</div>
+  <h3>Accès</h3><div class="chips">${Object.entries(ACCESS).map(([k,v])=>chip('access',k,v)).join('')}</div>
+  <h3>Difficulté des lignes</h3><div class="chips">${Object.entries(DIFF).map(([k,[t,c]])=>chip('diff',k,t,`<i class="dot" style="background:${c}"></i>`)).join('')}</div>
   <h3>Dénivelé minimum <output id="oDh">${S.F.dhMin?S.F.dhMin+' m':'aucun'}</output></h3><input type="range" min="0" max="2000" step="100" value="${S.F.dhMin}" data-r="dhMin" aria-label="Dénivelé minimum">
   <h3>Finesse max de la ligne <output id="oGl">${S.F.glideMax>=6?'toutes':'jusqu’à '+fmt(S.F.glideMax,1)}</output></h3><input type="range" min="1.5" max="6" step="0.1" value="${S.F.glideMax}" data-r="glideMax" aria-label="Finesse maximale">
   <p class="hint">Finesse = distance ÷ dénivelé. Plus elle est basse, plus la ligne est raide. Une ligne plus « plate » que la finesse de ta voile risque de te poser avant la fin.</p>
@@ -1040,7 +1244,9 @@ function drawerHTML(){
   if(tab==='lay')return `<div class="dh"><div><h2>Couches</h2></div><button class="x" data-a="closeDrawer" aria-label="Fermer">×</button></div><div class="db">
   <h3>Fond de carte</h3>${Object.entries(BASES).map(([k,[t,z]])=>`<label class="opt"><input type="radio" name="base" data-base="${k}" ${S.base===k?'checked':''}><span>${t}<small>${z}</small></span></label>`).join('')}
   <h3>Lignes</h3><label class="opt"><input type="checkbox" data-a="allLines" ${S.allLines?'checked':''}><span>Toutes les lignes de vol<small>À partir du zoom 11, aux couleurs des pistes</small></span></label>
-  <h3>Faune et réglementation</h3>${Object.entries(OV).map(([k,[t,z]])=>`<label class="opt"><input type="checkbox" data-ov="${k}" ${S.ov.includes(k)?'checked':''}><span>${esc(t)}<small>${esc(z)}</small></span></label>`).join('')}
+  <h3>Relief et neige</h3>${Object.entries(OV).filter(([,o])=>o[3]==='relief').map(([k,[t,z]])=>`<label class="opt"><input type="checkbox" data-ov="${k}" ${S.ov.includes(k)?'checked':''}><span>${esc(t)}<small>${esc(z)}</small></span></label>`).join('')}
+  <p class="hint">Les pentes de plus de 30° sont celles où le risque d'avalanche est le plus fort. Combine avec le bulletin avalanche du jour (lien dans chaque fiche).</p>
+  <h3>Faune et réglementation</h3>${Object.entries(OV).filter(([,o])=>!o[3]).map(([k,[t,z]])=>`<label class="opt"><input type="checkbox" data-ov="${k}" ${S.ov.includes(k)?'checked':''}><span>${esc(t)}<small>${esc(z)}</small></span></label>`).join('')}
   <p class="hint">Les couches France et Suisse sont des images (pas de clic). Les zones Biodiv'Sports sont cliquables et s'affichent aussi automatiquement dans chaque fiche spot.</p></div>`;
   if(tab==='book'){
     const e=Object.entries(B.spots),cnt=f=>e.filter(([,v])=>f(v)).length,nv=e.reduce((a,[,v])=>a+((v.vols||[]).length),0);
@@ -1052,8 +1258,18 @@ function drawerHTML(){
     <h3>À faire</h3>${lst(v=>v.st==='afaire','Rien pour l’instant.')}
     <h3>Volés</h3>${lst(v=>v.st==='fait','Marque un spot « Volé » ou note un vol.')}
     <h3>Mes spots</h3>${B.mine.length?`<ul class="list">${B.mine.map(m=>`<li><button data-open="${esc(m.id)}">${esc(m.name)}<small>${m.sh?fmt(m.sh)+' m':''}</small></button></li>`).join('')}</ul>`:'<p class="hint">Ajoute tes propres spots, lignes et dangers : ils restent dans ce navigateur.</p>'}
-    <h3>Sauvegarde et partage</h3>
-    <p class="hint">Le carnet vit dans ce navigateur. Exporte-le pour le sauvegarder ou l'envoyer à un pote, qui l'importe de son côté.</p>
+    ${pendingFriend?`<div class="desc warnbox"><b>Carnet de ${esc(pendingFriend.name)}</b><br>Ajouter ce carnet en lecture ? Ses spots perso et ses vols s'afficheront chez toi.<div class="row"><button class="btn pri" data-a="frAdd">Ajouter</button><button class="btn ghost" data-a="frNo">Ignorer</button></div></div>`:''}
+    <h3>Synchronisation</h3>
+    ${G.token?`<p class="small">Relié au compte GitHub <b>${esc(G.login||'?')}</b>. ${G.err?`<span class="warnt">Dernière synchro en échec : ${esc(G.err)}.</span>`:G.last?'Dernière synchro le '+new Date(G.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</p>
+    <div class="row"><button class="btn" data-a="sync">Synchroniser maintenant</button><button class="btn" data-a="share">Partager en lecture</button><button class="btn ghost" data-a="ghOff">Déconnecter</button></div>
+    <p class="hint">Le carnet se synchronise tout seul quelques secondes après chaque modification et à l'ouverture de l'appli. Le lien de partage donne accès en lecture à tout ton carnet, notes comprises.</p>`
+    :`<p class="hint">Pour retrouver ton carnet sur tous tes appareils : crée un <a href="https://github.com/settings/tokens/new?scopes=gist&description=Speedfly%20carte" target="_blank" rel="noopener">jeton GitHub</a> avec uniquement la case « gist » cochée (choisis une expiration longue), puis colle-le ici. Fais la même chose sur chaque appareil avec le même compte. Le carnet est rangé dans un gist privé de ton compte.</p>
+    <form class="f" id="ghF"><input id="ghT" type="password" autocomplete="off" placeholder="ghp_…" aria-label="Jeton GitHub"><button class="btn pri">Relier mon carnet</button></form>`}
+    <h3>Carnets d'amis</h3>
+    ${S.friends.length?`<ul class="list">${S.friends.map((f,i)=>{const c=FR.get(f.id);return `<li class="frl"><span>${esc(f.name)}<small>${c&&c.book?(c.book.mine||[]).length+' spot(s) perso · '+Object.values(c.book.spots||{}).filter(e=>e&&e.st==='fait').length+' volé(s)':'pas encore chargé'}</small></span><button class="lnk" data-a="frDel" data-i="${i}">Retirer</button></li>`}).join('')}</ul>`:'<p class="hint">Quand un ami te partage son lien, ouvre-le ici : ses spots perso et ses vols apparaîtront sur ta carte.</p>'}
+    <form class="f" id="frF"><div class="two"><input id="frL" placeholder="Lien ou identifiant" aria-label="Lien du carnet d'un ami"><input id="frN" placeholder="Prénom" aria-label="Prénom de l'ami"></div><button class="btn">Ajouter un carnet d'ami</button></form>
+    <h3>Sauvegarde fichier</h3>
+    <p class="hint">Copie de secours de ton carnet, ou pour le passer à quelqu'un sans GitHub.</p>
     <div class="row"><button class="btn" data-a="export">Exporter mon carnet</button><button class="btn" data-a="import">Importer un carnet</button><button class="btn ghost" data-a="geojson">Toute la base en GeoJSON</button></div>
     ${installEvt?'<div class="row"><button class="btn pri" data-a="install">Installer l’application</button></div>':''}
     <h3>Données</h3><p class="small">${SR.length} stations de speed riding (${SR.reduce((a,x)=>a+x.lines.length,0)} descentes). ${SFM.length} spots speedflyingmap.ch${dataTime?', mis à jour le '+new Date(dataTime).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}. ${FF.length} terrains parapente FFVL${ffTime?', mis à jour le '+new Date(ffTime).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}. <button class="lnk" data-a="refresh">Rafraîchir</button></p>
@@ -1072,12 +1288,13 @@ function windyAreaLink(){const c=map.getCenter();return `<p class="small"><a hre
 function renderDrawer(){const d=$('#drawer'),db=d.querySelector('.db'),top=db?db.scrollTop:0;d.innerHTML=drawerHTML();const n=d.querySelector('.db');if(n)n.scrollTop=top;const fc=$('#fCount');if(fc)fc.textContent=`${ALL.filter(s=>pass(s)).length} points affichés sur ${ALL.length}`}
 function openDrawer(t){pushSheet();tab=t;$('#drawer').hidden=false;renderDrawer();document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));if(innerWidth<=720&&selId)$('#spot').hidden=true}
 function closeDrawer(){tab=null;$('#drawer').hidden=true;$('#drawer').classList.remove('full');document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed','false'));if(innerWidth<=720&&(selId||editing))$('#spot').hidden=false}
+const legSw=(c,t)=>`<span class="lg"><svg viewBox="-11 -11 22 22"><path d="${sector(0,6.2,10.5,24)}" fill="${c}" stroke="#fff" stroke-width="1"/><circle r="4.6" fill="#fff" stroke="${c}" stroke-width="2.4"/></svg>${t}</span>`;
 function legend(){
   const w=wxOn,dl=dayLabels();
   $('#legendBody').innerHTML=(w?`<span><i style="background:${COL.ok}"></i>Bon</span> <span><i style="background:${COL.mid}"></i>Limite</span> <span><i style="background:${COL.no}"></i>Non</span><br><span class="mut">${esc(dl[S.day])}, ${WIN[S.win][2]}. Étiquette : vent moyen en km/h, flèche dans le sens du vent. Spots estompés : non volables.</span>`
     :'')
     +`${w?'<br>':''}<span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8.6" fill="none" stroke="#fff" stroke-width="4.5"/><circle r="8.6" fill="none" stroke="#13202a" stroke-width="2.4"/><circle r="3.4" fill="${COL.fait}"/></svg>Volé</span><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8.6" fill="none" stroke="#fff" stroke-width="4.5"/><circle r="8.6" fill="none" stroke="#e5156b" stroke-width="2.4" stroke-dasharray="4.5 2.6"/><circle r="3.4" fill="${COL.afaire}"/></svg>À faire</span><span class="lg">★ Favori</span>`
-    +`<br><span><i style="border-color:${SRC}"></i>Speed riding (lignes aux couleurs de la carte d'origine)</span><br><span><i style="border-color:${FFB}"></i>Déco FFVL</span> <span><i style="background:#15803d;border-color:#fff"></i>Atterro FFVL</span> <span><i style="background:#dc2626;border-color:${FFB}"></i>Interdit</span><br><span class="mut">Pétales = orientations du déco</span><br>${Object.values(DIFF).map(([t,c])=>`<span><i class="l" style="background:${c}"></i>${t}</span>`).join(' ')}`;
+    +`<br>${Object.values(PRAC).map(([t,c])=>legSw(c,t)).join('')}${legSw(MIXC,'Mixte')}<br><span><i style="background:${ATC};border-color:#fff"></i>Atterro FFVL</span> <span><i style="background:#f59e0b;border-color:#13202a"></i>Fermé ou sur autorisation</span><br><span class="mut">Pétales = orientations du déco</span><br>${Object.values(DIFF).map(([t,c])=>`<span><i class="l" style="background:${c}"></i>${t}</span>`).join(' ')}`;
 }
 
 /* ---------- export / import ---------- */
@@ -1085,7 +1302,7 @@ function download(name,text,type){try{const a=document.createElement('a');a.href
 function exportBook(){download(`carnet-speedflying-${today()}.json`,JSON.stringify({app:'speedfly-carte',v:1,date:new Date().toISOString(),book:B}),'application/json')}
 function exportGeo(){
   const F=[];
-  ALL.forEach(s=>{const b=bkr(s.id);
+  ALL.forEach(s=>{if(s.src==='ami')return;const b=bkr(s.id);
     F.push({type:'Feature',geometry:{type:'Point',coordinates:[s.lng,s.lat]},properties:{kind:s.src==='ffvl'?'ffvl-'+s.kind:'spot',id:s.id,source:s.src==='sfm'?'speedflyingmap.ch':s.src==='ffvl'?'FFVL (Licence Ouverte)':s.src==='sr'?'Google My Maps « Spots de Speedriding »':'perso',status:s.status||null,name:s.name,description:s.desc,startDirections:s.dirs,launchType:s.launch,accessibility:s.access,startHeight:s.sh,landHeight:s.lh,author:s.author||null,carnet:b.st||null,favori:!!b.fav,notes:b.note||null,vols:b.vols||[]}});
     s.L.forEach(l=>F.push({type:'Feature',geometry:{type:'LineString',coordinates:l.pts.map(p=>p[2]!=null?[p[1],p[0],p[2]]:[p[1],p[0]])},properties:{kind:'line',spot:s.id,spotName:s.name,name:l.name,difficulty:l.diff,startHeight:l.sh,landHeight:l.lh,distance_m:Math.round(l.dist),glide:l.glide?+l.glide.toFixed(2):null,perso:!!l.perso}}));
     s.D.forEach(d=>{if(!d.pts.length)return;const c=d.pts.map(p=>[p[1],p[0]]);F.push({type:'Feature',geometry:c.length===1?{type:'Point',coordinates:c[0]}:{type:'LineString',coordinates:c},properties:{kind:'danger',spot:s.id,type:d.type,comment:d.comment,perso:!!d.perso}})});
@@ -1107,6 +1324,69 @@ function importBook(file){
   }).catch(()=>toast('Fichier de carnet illisible'));
 }
 
+/* ---------- synchro du carnet : gist GitHub privé ---------- */
+const GH='https://api.github.com',GFILE='speedfly-carnet.json';
+let G=store.get(K.gh,{}),syncing=false,syncT=null;const saveG=()=>store.set(K.gh,G);
+function canon(v){if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v)}
+function mergeBook(loc,rem){
+  const out={spots:{},mine:[],ts:{}},Lk=bookKeys(loc),Rk=bookKeys(rem),lt=loc.ts||{},rt=rem.ts||{};
+  const put=(k,v)=>{if(k.startsWith('s:'))out.spots[k.slice(2)]=v;else out.mine.push(v)};
+  for(const k of new Set([...Lk.keys(),...Rk.keys(),...Object.keys(lt),...Object.keys(rt)])){
+    const a=lt[k]||0,b=rt[k]||0,useR=b>a,v=useR?Rk.get(k):Lk.get(k),w=useR?b:a;if(a||b)out.ts[k]=Math.max(a,b);
+    if(v!==undefined)put(k,v);else if(!w){const o=useR?Lk.get(k):Rk.get(k);if(o!==undefined)put(k,o)}}
+  return out;
+}
+async function gh(path,opt={},tok=G.token){
+  const h={Accept:'application/vnd.github+json'};if(tok)h.Authorization='Bearer '+tok;if(opt.body)h['Content-Type']='application/json';
+  const r=await fetch(GH+path,{...opt,headers:h,cache:'no-store'});if(!r.ok){const e=new Error('github '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json();
+}
+async function gistBook(id,tok){const g=await gh('/gists/'+encodeURIComponent(id),{},tok);const f=g.files&&g.files[GFILE];if(!f)return null;
+  const t=f.truncated?await (await fetch(f.raw_url)).text():f.content;const j=JSON.parse(t);return{book:j.book||j,owner:g.owner&&g.owner.login}}
+const bookOut=()=>JSON.stringify({app:'speedfly-carte',v:2,date:new Date().toISOString(),book:{spots:B.spots,mine:B.mine,ts:B.ts||{}}});
+async function ghConnect(token){
+  const tok=token.trim();if(!tok)return;
+  try{const u=await gh('/user',{},tok);let id=null;
+    for(let pg=1;pg<=5&&!id;pg++){const l=await gh('/gists?per_page=100&page='+pg,{},tok);if(!l.length)break;const f=l.find(g=>g.files&&g.files[GFILE]);if(f)id=f.id}
+    if(!id){const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Carnet Speedfly carte',public:false,files:{[GFILE]:{content:bookOut()}}})},tok);id=g.id}
+    G={token:tok,login:u.login,gist:id};saveG();toast('Carnet relié à GitHub ('+u.login+')');await syncNow(true);
+  }catch(e){toast(e.status===401?'Jeton refusé : vérifie-le et la case « gist »':'Connexion à GitHub impossible pour le moment',5000)}
+  if(tab==='book')renderDrawer();
+}
+async function syncNow(manual){
+  if(!G.token||!G.gist||syncing)return;syncing=true;
+  try{
+    const r=await gistBook(G.gist),rb=r&&r.book,before=canon({s:B.spots,m:B.mine});
+    const m=rb?mergeBook(B,rb):{spots:B.spots,mine:B.mine,ts:B.ts||{}};
+    B.spots=m.spots;B.mine=m.mine;B.ts=m.ts;snap=null;stamp();store.set(K.book,B);
+    if(!rb||canon({s:rb.spots||{},m:rb.mine||[],t:rb.ts||{}})!==canon({s:B.spots,m:B.mine,t:B.ts}))
+      await gh('/gists/'+G.gist,{method:'PATCH',body:JSON.stringify({files:{[GFILE]:{content:bookOut()}}})});
+    G.last=Date.now();G.err='';saveG();
+    if(canon({s:B.spots,m:B.mine})!==before){buildAll();refreshIcons();renderMarkers();const c=selId&&byId.get(selId);if(c)renderSpot(c)}
+    if(manual)toast('Carnet synchronisé');
+  }catch(e){G.err=e.status===401?'jeton refusé ou expiré':e.status===404?'gist introuvable':'réseau indisponible';saveG();if(manual)toast('Synchro impossible : '+G.err,5000)}
+  finally{syncing=false;if(tab==='book')renderDrawer()}
+}
+function scheduleSync(){if(!G.token)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(false),4000)}
+function shareLink(){return location.origin+location.pathname+'#ami='+encodeURIComponent(G.gist)+'&nom='+encodeURIComponent(G.login||'')}
+/* carnets d'amis, en lecture seule */
+S.friends=S.friends||[];const FR=new Map(Object.entries(store.get(K.fr,{})));
+async function loadFriends(force){
+  let ch=false;
+  for(const f of S.friends){const c=FR.get(f.id);if(!force&&c&&Date.now()-c.t<6e5)continue;
+    try{const r=await gistBook(f.id);if(r&&r.book){FR.set(f.id,{t:Date.now(),book:r.book});ch=true}}catch(e){}}
+  if(ch){store.set(K.fr,Object.fromEntries(FR));buildAll();refreshIcons();renderMarkers();const c=selId&&byId.get(selId);if(c)renderSpot(c);if(tab==='book')renderDrawer()}
+}
+function friendSpots(){const out=[];for(const f of S.friends){const c=FR.get(f.id);if(!c||!c.book)continue;const bs=c.book.spots||{};
+  (c.book.mine||[]).forEach(m=>{if(!m||!m.id||typeof m.lat!=='number'||typeof m.lng!=='number')return;const e=bs[m.id]||{};
+    out.push({...m,id:'ami-'+f.id.slice(0,8)+'-'+m.id,src:'ami',owner:f.name,name:String(m.name||'Spot')+' ('+f.name+')',desc:String(m.desc||''),
+      lines:(e.lines||[]).filter(l=>l&&Array.isArray(l.pts)&&l.pts.length>1).map(l=>mkLine({...l,name:String(l.name||'Ligne'),pts:l.pts})),dangers:(e.dangers||[]).filter(d=>d&&Array.isArray(d.pts)),
+      dirs:(m.dirs||[]).filter(d=>DEG[d]!=null),launch:m.launch||[],access:m.access||[],prac:m.prac||[]})})}
+  return out}
+function friendMarks(id){const out=[];for(const f of S.friends){const c=FR.get(f.id),e=c&&c.book&&c.book.spots&&c.book.spots[id];if(e&&(e.st||e.fav||(e.vols||[]).length))out.push({name:f.name,st:e.st,fav:e.fav,n:(e.vols||[]).length})}return out}
+let pendingFriend=null;
+function checkFriendHash(){const m=location.hash.match(/^#ami=([^&]+)(?:&nom=(.*))?$/);if(!m)return;
+  pendingFriend={id:decodeURIComponent(m[1]),name:decodeURIComponent(m[2]||'')||'Ami'};try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}openDrawer('book')}
+
 /* ---------- recherche ---------- */
 let qT,geoSeq=0;
 function runSearch(){
@@ -1127,12 +1407,12 @@ $('#qres').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.open)openSpot(b.dataset.open);else if(b.dataset.go){const[a,c]=b.dataset.go.split(',').map(Number);map.setView([a,c],12)}});
 let sheetPushed=false,ignorePop=false;
 function pushSheet(){if(innerWidth<=720&&!sheetPushed){try{history.pushState({sheet:1},'',location.href);sheetPushed=true}catch(e){}}}
-function syncBack(){if(sheetPushed&&!tab&&!selId&&!editing&&!draw){sheetPushed=false;ignorePop=true;history.back()}}
+function syncBack(){if(sheetPushed&&!tab&&!selId&&!editing&&!draw&&!glide){sheetPushed=false;ignorePop=true;history.back()}}
 addEventListener('popstate',()=>{
   if(ignorePop){ignorePop=false;return}
   if(!sheetPushed)return;sheetPushed=false;
-  if(draw)cancelDraw();else if(tab)closeDrawer();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true;$('#spot').innerHTML=''}else if(selId)closeSpot();
-  if(tab||selId||editing)pushSheet();
+  if(draw)cancelDraw();else if(glide)closeGlide();else if(tab)closeDrawer();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true;$('#spot').innerHTML=''}else if(selId)closeSpot();
+  if(tab||selId||editing||glide)pushSheet();
 });
 document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{if(tab===b.dataset.tab){closeDrawer();syncBack()}else openDrawer(b.dataset.tab)}));
 
@@ -1140,6 +1420,7 @@ $('#drawer').addEventListener('click',e=>{
   const t=e.target.closest('button,[data-open]');if(!t)return;const F=S.F;
   if(t.dataset.f){const g=t.dataset.f,v=t.dataset.v,a=F[g];F[g]=a.includes(v)?a.filter(x=>x!==v):a.concat(v);saveS();renderMarkers();renderDrawer();return}
   if(t.dataset.seg){F[t.dataset.seg]=t.dataset.v;saveS();renderMarkers();renderDrawer();return}
+  if(t.dataset.tg){F[t.dataset.tg]=!F[t.dataset.tg];saveS();renderMarkers();renderDrawer();return}
   if(t.dataset.ws){S[t.dataset.ws]=t.dataset.ws==='day'?+t.dataset.v:t.dataset.v;saveS();if(wxOn)afterWx();else renderDrawer();legend();return}
   if(t.dataset.open){openSpot(t.dataset.open);return}
   const a=t.dataset.a;
@@ -1152,7 +1433,18 @@ $('#drawer').addEventListener('click',e=>{
   else if(a==='import')$('#fileIn').click();
   else if(a==='geojson')exportGeo();
   else if(a==='install'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;renderDrawer()})}
-  else if(a==='refresh'){toast('Mise à jour des spots…');loadData(true);loadFFVL(true)}
+  else if(a==='refresh'){toast('Mise à jour des spots…');loadData(true);loadFFVL(true);loadFriends(true)}
+  else if(a==='sync')syncNow(true);
+  else if(a==='ghOff'){G={};saveG();renderDrawer();toast('Carnet délié de GitHub (il reste sur cet appareil)')}
+  else if(a==='share'){const u=shareLink();if(navigator.share)navigator.share({title:'Mon carnet Speedfly',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast('Lien copié'),()=>prompt('Lien à partager',u));else prompt('Lien à partager',u)}
+  else if(a==='frAdd'&&pendingFriend){if(!S.friends.some(f=>f.id===pendingFriend.id))S.friends.push(pendingFriend);pendingFriend=null;saveS();renderDrawer();loadFriends(true)}
+  else if(a==='frNo'){pendingFriend=null;renderDrawer()}
+  else if(a==='frDel'){const f=S.friends.splice(+t.dataset.i,1)[0];if(f)FR.delete(f.id);store.set(K.fr,Object.fromEntries(FR));saveS();buildAll();renderMarkers();renderDrawer()}
+});
+$('#drawer').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='ghF')ghConnect($('#ghT').value);
+  else if(f.id==='frF'){const v=$('#frL').value.trim(),m=v.match(/ami=([0-9a-f]+)/i)||v.match(/gist\.github\.com\/[^/]+\/([0-9a-f]+)/i)||v.match(/^([0-9a-f]{20,})$/i);
+    if(!m){toast('Lien de carnet non reconnu');return}const id=m[1];if(!S.friends.some(x=>x.id===id))S.friends.push({id,name:$('#frN').value.trim()||'Ami'});saveS();renderDrawer();loadFriends(true)}
 });
 $('#drawer').addEventListener('change',e=>{
   const t=e.target;
@@ -1173,7 +1465,7 @@ $('#spot').addEventListener('click',e=>{
   if(t.dataset.e&&editing){const g=t.dataset.e,v=t.dataset.v,a=editing.m[g];editing.m[g]=a.includes(v)?a.filter(x=>x!==v):a.concat(v);t.setAttribute('aria-pressed',editing.m[g].includes(v));return}
   const a=t.dataset.a,s=byId.get(selId);
   if(a==='sheet'){if(innerWidth<=720&&e.target===t||e.target.closest('.st'))$('#spot').classList.toggle('full');return}
-  if(a==='windy'){const s2=byId.get(selId);if(!s2)return;windyFor=windyFor===s2.id?null:s2.id;$('#windyBox').innerHTML=windyFor?windyFrame(s2):'';t.textContent=windyFor?'Masquer Windy':'Voir Windy ici';t.setAttribute('aria-expanded',!!windyFor);if(windyFor)$('#windyBox').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(a==='windy'){const s2=byId.get(selId);if(!s2)return;windyFor=windyFor===s2.id?null:s2.id;$('#windyBox').innerHTML=windyFor?windyFrame(s2):'';t.textContent=windyFor?'Masquer Windy':'Windy ici';t.setAttribute('aria-expanded',!!windyFor);if(windyFor)$('#windyBox').scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(a==='close'){closeSpot();syncBack()}
   else if(a==='cancelEdit'){const was=editing&&!editing.isNew?editing.m.id:null;editing=null;drawLayer.clearLayers();$('#spot').hidden=true;$('#spot').innerHTML='';if(was)openSpot(was);else syncBack()}
   else if(a==='delspot'){if(t.dataset.sure){const id=editing.m.id;B.mine=B.mine.filter(m=>m.id!==id);delete B.spots[id];saveB();editing=null;drawLayer.clearLayers();$('#spot').hidden=true;buildAll();renderMarkers();if(tab==='book')renderDrawer();toast('Spot supprimé')}else{t.dataset.sure='1';t.textContent='Confirmer la suppression'}}
@@ -1188,7 +1480,9 @@ $('#spot').addEventListener('click',e=>{
   else if(a==='delline'){const b=bk(s.id);b.lines=(b.lines||[]).filter(l=>l.id!==t.dataset.id);selLine=null;saveB();refreshSpot(s.id)}
   else if(a==='deldanger'){const b=bk(s.id);b.dangers=(b.dangers||[]).filter(l=>l.id!==t.dataset.id);saveB();refreshSpot(s.id)}
   else if(a==='edit'){const m=B.mine.find(x=>x.id===s.id);if(m)openEdit(m,false)}
+  else if(a==='glide'){const w=s.wp||[s.lat,s.lng,null];openGlide({ll:[w[0],w[1]],h:w[2]??s.alt??null})}
 });
+$('#spot').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('wxd')){S.wxOpen=e.target.open;saveS()}},true);
 $('#spot').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.ln')){e.preventDefault();selectLine(+e.target.dataset.i)}});
 $('#spot').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
@@ -1202,14 +1496,18 @@ let noteT;$('#spot').addEventListener('input',e=>{if(e.target.id!=='note'||!selI
 $('#drawbar').addEventListener('click',e=>{const d=e.target.dataset.d;if(!d||!draw)return;
   if(d==='cancel')cancelDraw();else if(d==='ok')finishDraw();
   else if(d==='undo'){draw.pts.pop();draw.pl.setLatLngs(draw.pts);const ls=drawLayer.getLayers();if(ls.length>1)drawLayer.removeLayer(ls[ls.length-1])}});
-map.on('click',e=>{if(draw)addDrawPt([e.latlng.lat,e.latlng.lng])});
+map.on('click',e=>{if(draw)addDrawPt([e.latlng.lat,e.latlng.lng]);else if(glide)glideAt([e.latlng.lat,e.latlng.lng],null)});
+$('#glidebar').addEventListener('click',e=>{const t=e.target.closest('[data-g]');if(!t)return;if(t.dataset.g==='close'){closeGlide();syncBack()}else if(t.dataset.g==='go'){const id=t.dataset.id;closeGlide();openSpot(id)}});
+$('#glidebar').addEventListener('change',e=>{if(!glide||!glide.ll)return;const h=$('#gH').value;glideAt(glide.ll,e.target.id==='gH'&&h!==''?+h:e.target.id==='gH'?null:glide.h)});
 map.on('dblclick',e=>{if(draw&&draw.kind!=='spot'){L.DomEvent.stop(e);finishDraw()}});
 let vT;map.on('moveend',()=>{clearTimeout(vT);vT=setTimeout(()=>{const c=map.getCenter();store.set(K.view,{c:[+c.lat.toFixed(5),+c.lng.toFixed(5)],z:map.getZoom()})},400);drawAllLines();clearTimeout(bioT);bioT=setTimeout(loadBio,350)});
 let zBand=map.getZoom()>=9;map.on('zoomend',()=>{$('#map').classList.toggle('lbl',map.getZoom()>=12);const b=map.getZoom()>=9;if(wxOn&&b!==zBand)for(const s of ALL)if(s.src!=='ffvl')updMarker(s);zBand=b});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.matches('input,textarea,select'))return;setTimeout(syncBack,0);if(draw)cancelDraw();else if(tab)closeDrawer();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true}else if(selId)closeSpot()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.matches('input,textarea,select'))return;setTimeout(syncBack,0);if(draw)cancelDraw();else if(glide)closeGlide();else if(tab)closeDrawer();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true}else if(selId)closeSpot()});
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#s=(.+)$/);if(m&&decodeURIComponent(m[1])!==selId)openSpot(decodeURIComponent(m[1]))});
 
 /* ---------- démarrage ---------- */
+new MutationObserver(()=>document.body.classList.toggle('so',!$('#spot').hidden)).observe($('#spot'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>document.body.classList.toggle('do',!$('#drawer').hidden)).observe($('#drawer'),{attributes:true,attributeFilter:['hidden']});
 map.doubleClickZoom.enable();
 setBase(S.base);S.ov.slice().forEach(k=>{if(OV[k])setOv(k,true)});
 $('#map').classList.toggle('lbl',map.getZoom()>=12);
@@ -1217,10 +1515,14 @@ if(innerWidth<=720)$('#legend').open=false;else $('#legend').open=true;
 let installEvt=null;
 try{SR=JSON.parse($('#srData').textContent).map(fromSR)}catch(e){SR=[]}
 legend();buildAll();renderMarkers();loadData(false);loadFFVL(false);
+checkFriendHash();addEventListener('hashchange',checkFriendHash);
+if(G.token)setTimeout(()=>syncNow(false),1500);if(S.friends.length)setTimeout(()=>loadFriends(false),2500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G.token&&Date.now()-(G.last||0)>6e4)syncNow(false)});
+addEventListener('online',()=>{if(G.token)syncNow(false)});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='book')renderDrawer()});
 addEventListener('offline',()=>toast('Hors ligne : spots, terrains et carnet restent dispo, ainsi que le fond de carte des zones déjà vues',5000));
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__dbg=()=>({ALL,byId,SFM,SR,FF,map,markers,B,buildAll,renderMarkers});
+window.__dbg=()=>({ALL,byId,SFM,SR,FF,FFX,map,markers,B,buildAll,renderMarkers});
 }
 </script>
 </body>
