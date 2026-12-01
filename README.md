@@ -14,6 +14,8 @@ Ouvre l'adresse dans Chrome, puis menu ⋮ et « Installer l'application ».
 - Speed riding Chamonix : secteurs décrits par speed-chamonix.com (tracés indicatifs du déco au posé).
 - Orientations des runs : uniquement celles données par l'auteur sur speedflyingmap ou par un déco FFVL à moins de 300 m. Sinon, rien.
 - Un déco FFVL et un départ de run au même endroit forment un seul point ; les terrains FFVL « pratique interdite » sont retirés.
+- Les fiches FFVL « speed riding » d'une station entière sont affichées comme des secteurs, avec les décos tracés autour.
+- ZSM grands rapaces : à importer depuis le fichier KML officiel du STAC (onglet Couches).
 - Relief (pente des lignes, outil Marche et vol) : tuiles Terrarium, AWS Open Data. Pentes de plus de 30° : IGN et swisstopo.
 - Zones sensibles : Biodiv'Sports ; aires protégées : PatriNat / IGN, OFEV / swisstopo.
 - Météo : Open-Meteo ; lien et module Windy.
