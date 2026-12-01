@@ -1,10 +1,10 @@
 /* Speedfly carte : cache de l'appli et des fonds de carte déjà vus */
-const APP = 'sfx-app-v10';
+const APP = 'sfx-app-v11';
 const TILES = 'sfx-tiles-v1';
 const MAX_TILES = 3000;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
-const TILE_HOSTS = ['tile.opentopomap.org', 'data.geopf.fr', 'wmts.geo.admin.ch', 'wms.geo.admin.ch', 'server.arcgisonline.com'];
+const TILE_HOSTS = ['tile.opentopomap.org', 'data.geopf.fr', 'wmts.geo.admin.ch', 'wms.geo.admin.ch', 'server.arcgisonline.com', 's3.amazonaws.com'];
 const isTileHost = h => TILE_HOSTS.some(t => h === t || h.endsWith('.' + t));
 const SHELL_URLS = new Set(SHELL.map(s => new URL(s, self.location).href));
 
