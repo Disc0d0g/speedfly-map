@@ -21,8 +21,9 @@ Ouvre l'adresse dans Chrome, puis menu ⋮ et « Installer l'application ».
 - Relief (pente des lignes, outil Marche et vol) : tuiles Terrarium, AWS Open Data. Pentes de plus de 30° : IGN et swisstopo.
 - Zones sensibles : Biodiv'Sports ; aires protégées : PatriNat / IGN, OFEV / swisstopo.
 - Météo : Open-Meteo ; lien et module Windy.
+- Hiver : carte nationale hiver swisstopo (fond), pistes et remontées OpenSnowMap (© OpenStreetMap, CC-BY-SA), itinéraires de ski de rando swisstopo.
 
-Le carnet (spots volés, notes, vols, spots perso) reste dans le navigateur de chaque appareil : rien n'est stocké ici. Il peut se synchroniser entre appareils via un gist privé GitHub (onglet Carnet).
+Le carnet (spots volés, notes, vols, spots perso, corrections des fiches) reste dans le navigateur de chaque appareil : rien n'est stocké ici. Il peut se synchroniser entre appareils via un gist privé GitHub (onglet Carnet).
 Infos communautaires sans garantie : tu restes seul juge des conditions et de la sécurité sur place.
 
 ## Mettre à jour

@@ -583,7 +583,7 @@ function migrateBook(){
     (e.vols||[]).forEach(v=>{const t=bk(tgt(v.l).id);(t.vols=t.vols||[]).push(v);if(!t.st||t.st==='afaire')t.st='fait'});
     const t=bk(kids[0].id);
     if(e.st&&!(e.vols&&e.vols.length)&&!t.st)t.st=e.st;if(e.fav)t.fav=true;
-    if(e.note)t.note=t.note?t.note+'\n---\n'+e.note:e.note;
+    if(e.note)t.note=t.note?t.note+'\n---\n'+e.note:e.note;if(e.ov&&!t.ov)t.ov=e.ov;
     ['lines','dangers'].forEach(k=>{if(e[k]&&e[k].length)t[k]=(t[k]||[]).concat(e[k])});
     delete B.spots[id];ch=true;
   }
@@ -611,7 +611,11 @@ function prOf(s){
   return p;
 }
 function derive(s){
-  const b=bkr(s.id);s.pr=prOf(s);
+  const b=bkr(s.id),ov=b.ov;
+  /* corrections perso (carnet) : nom, orientations, pratiques, accès ; les valeurs d'origine restent en mémoire */
+  if(!s._o0)s._o0={name:s.name,dirs:s.dirs||[],access:s.access||[],dsrc:s.dsrc};const o0=s._o0;
+  s.name=ov&&ov.name||o0.name;s.dirs=ov&&ov.dirs?ov.dirs.slice():o0.dirs;s.access=ov&&ov.access?ov.access.slice():o0.access;
+  s.pr=ov&&ov.pr&&ov.pr.length?new Set(ov.pr):prOf(s);
   s.L=s.lines.concat((b.lines||[]).map(l=>mkLine({...l,perso:true})));
   s.D=s.dangers.concat((b.dangers||[]).map(d=>({...d,perso:true})));
   const dhs=s.L.map(l=>l.dh).filter(v=>v>0);
@@ -701,6 +705,7 @@ const BASES={
   ign:['IGN Plan','France',()=>tl(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'),{maxNativeZoom:18,attribution:'© IGN'})],
   photo:['IGN Photo','France',()=>tl(wmts('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'),{maxNativeZoom:18,attribution:'© IGN'})],
   ch:['swisstopo','Suisse',()=>tl('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg',{maxNativeZoom:18,attribution:'© swisstopo'})],
+  chw:['swisstopo hiver','Suisse, carte nationale en version hiver',()=>tl('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe-winter/default/current/3857/{z}/{x}/{y}.jpeg',{maxNativeZoom:18,attribution:'© swisstopo'})],
   sat:['Satellite','Monde (Esri)',()=>tl('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,attribution:'© Esri, Maxar'})]
 };
 const baseInst={};let baseCur=null;
@@ -721,6 +726,8 @@ const OV={
   luft:["Zones protégées pour l'aviation",'Suisse',()=>wms(CH_WMS,'ch.bafu.schutzgebiete-luftfahrt','OFEV / swisstopo')],
   zsm:['Zones de sensibilité majeure (ZSM)','Grands rapaces, fichier KML officiel à importer ci-dessous',()=>zsmLayer],
   pfr:['Pentes de plus de 30°','France, IGN : jaune 30-35°, orange 35-40°, rouge 40-45°, violet au-delà',()=>tl(wmts('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN','image/png'),{maxNativeZoom:17,opacity:.6,zIndex:4,attribution:'© IGN'}),'relief'],
+  pist:['Pistes et remontées de ski','Europe, OpenSnowMap : couleur de la piste selon sa difficulté',()=>tl('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png',{maxNativeZoom:18,opacity:.85,zIndex:6,attribution:'Pistes © OpenStreetMap, OpenSnowMap.org (CC-BY-SA)'}),'relief'],
+  skit:['Itinéraires de ski de rando','Suisse, swisstopo',()=>tl('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo-karto.skitouren/default/current/3857/{z}/{x}/{y}.png',{maxNativeZoom:17,opacity:.9,zIndex:6,attribution:'© swisstopo, CAS'}),'relief'],
   pch:['Pentes de plus de 30°','Suisse, swisstopo : mêmes classes',()=>tl('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.hangneigung-ueber_30/default/current/3857/{z}/{x}/{y}.png',{maxNativeZoom:17,opacity:.6,zIndex:4,attribution:'© swisstopo'}),'relief']
 };
 const ZSM_URL='https://www.stac.aviation-civile.gouv.fr/fr/zsm';
@@ -855,7 +862,7 @@ function renderMarkers(){
   drawAllLines();legend();
 }
 function refreshIcons(){for(const s of ALL)updMarker(s)}
-function onSpotClick(s){if(draw){addDrawPt([s.lat,s.lng]);return}if(glide){const w=s.wp||[s.lat,s.lng,null];glideAt([w[0],w[1]],w[2]??s.alt??null);return}openSpot(s.id)}
+function onSpotClick(s){if(draw){addDrawPt([s.lat,s.lng]);return}if(glide){const w=s.wp||[s.lat,s.lng,null];glideAt([w[0],w[1]],w[2]??s.alt??null);return}openSpot(s.id,true)}
 
 function lineLayers(l,layer,opt){
   const ll=l.pts.map(p=>[p[0],p[1]]);if(ll.length<2)return null;
@@ -888,7 +895,7 @@ function drawAllLines(){
   const b=map.getBounds().pad(.2);let c=0;
   for(const s of ALL){
     if(!s.L.length||s.id===selId||!(spotLayer.hasLayer(markers.get(s.id))||ffLayer.hasLayer(markers.get(s.id)))||!s.bb.intersects(b))continue;
-    s.L.forEach(l=>{const pl=lineLayers(l,allLinesLayer,{thin:true});if(pl){pl.bindTooltip(esc(s.name+(l.name?' · '+l.name:'')),{sticky:true});pl.on('click',()=>{if(!draw)openSpot(s.id)})}});
+    s.L.forEach(l=>{const pl=lineLayers(l,allLinesLayer,{thin:true});if(pl){pl.bindTooltip(esc(s.name+(l.name?' · '+l.name:'')),{sticky:true});pl.on('click',()=>{if(!draw)openSpot(s.id,true)})}});
     if(++c>200)break;
   }
 }
@@ -898,6 +905,8 @@ function pad(){
   return{paddingTopLeft:[(dr?340:0)+40,40],paddingBottomRight:[(sp?400:0)+50,40]};
 }
 function inFree(b,p){const z=map.getSize(),a=map.latLngToContainerPoint(b.getNorthWest()),c=map.latLngToContainerPoint(b.getSouthEast());return a.x>=p.paddingTopLeft[0]&&a.y>=p.paddingTopLeft[1]&&c.x<=z.x-p.paddingBottomRight[0]&&c.y<=z.y-p.paddingBottomRight[1]}
+/* sans zoom : déplace juste la carte si le point est caché par la fiche */
+function reveal(ll){const p=pad();if(inFree(L.latLngBounds([ll,ll]),p))return;map.panInside(ll,{paddingTopLeft:p.paddingTopLeft,paddingBottomRight:p.paddingBottomRight})}
 function fitTo(b,maxZoom){const p=pad();if(map.getZoom()>=12&&inFree(b,p))return;map.fitBounds(b,{...p,maxZoom:maxZoom||15})}
 
 /* ---------- météo ---------- */
@@ -1123,7 +1132,8 @@ function srcHTML(s,f){
   if(og.has('gmap'))it.push(`Carte Google My Maps ${A(SR_MAP,'« Spots de Speedriding »')}.`);
   if(og.has('sc'))it.push(`${A(SC_URL,'speed-chamonix.com')}, secteurs de speed riding.`);
   const dup=(s.also||[]).concat(...s.lines.map(l=>l.also||[]));if(dup.length)it.push('Doublons regroupés : '+dup.map(a=>'« '+esc(a.name)+' »').join(', ')+'.');
-  if(s.src!=='ffvl'&&s.src!=='perso'&&s.src!=='ami')it.push(s.dsrc&&s.dsrc.length?'Orientations : '+esc(s.dsrc.join(', '))+'.':'Orientations : aucune source ne les donne.');
+  const ov=bkr(s.id).ov;if(ov){const w=[ov.name&&'nom',ov.dirs&&'orientations',ov.pr&&'pratiques',ov.access&&'accès'].filter(Boolean);if(w.length)it.push('Corrigé par toi : '+w.join(', ')+' (dans ton carnet).')}
+  if(s.src!=='ffvl'&&s.src!=='perso'&&s.src!=='ami'&&!(ov&&ov.dirs))it.push(s.dsrc&&s.dsrc.length?'Orientations : '+esc(s.dsrc.join(', '))+'.':'Orientations : aucune source ne les donne.');
   it.push("Vent : Open-Meteo, indicatif. Zones sensibles : Biodiv'Sports."+(s.L.some(l=>l._dp)?' Pentes : relief Terrarium (AWS Open Data), précision d’environ 30 m.':''));
   return `<footer class="srcs"><h3>Sources</h3><ul>${it.map(x=>`<li>${x}</li>`).join('')}</ul></footer>`;
 }
@@ -1203,20 +1213,20 @@ function renderSpot(s){
     <label class="lab" for="note">Notes perso</label><textarea id="note" rows="3" placeholder="Parking, horaires des remontées, pièges du déco…">${esc(b.note||'')}</textarea>
     <form id="volF" class="f"><div class="two"><input id="volD" type="date" value="${today()}" aria-label="Date du vol"><select id="volL" aria-label="Ligne"><option value="">Ligne ?</option>${lineOpts}</select></div><input id="volC" placeholder="Conditions, ressenti"><button class="btn">Noter un vol</button></form>
     <ul class="vols">${(b.vols||[]).map((v,i)=>`<li><span><b>${esc(dateFR(v.d))}</b> ${esc(v.l||'')} ${v.c?'· '+esc(v.c):''}</span><button data-a="delvol" data-i="${i}" aria-label="Supprimer ce vol">×</button></li>`).join('')}</ul>
-    <div class="links">${en?`<a href="https://www.google.com/maps/dir/?api=1&destination=${en[0]},${en[1]}" target="_blank" rel="noopener">Itinéraire vers l'atterro</a>`:''}${st?`<a href="https://www.google.com/maps/dir/?api=1&destination=${st[0]},${st[1]}" target="_blank" rel="noopener">Itinéraire vers le déco</a>`:`<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener">Itinéraire vers ce terrain</a>`}${s.src==='perso'?`<button class="lnk" data-a="edit">Modifier ce spot</button>`:''}</div>
+    <div class="links">${s.src!=='perso'?'<button class="lnk" data-a="fix">Corriger cette fiche</button>':''}${en?`<a href="https://www.google.com/maps/dir/?api=1&destination=${en[0]},${en[1]}" target="_blank" rel="noopener">Itinéraire vers l'atterro</a>`:''}${st?`<a href="https://www.google.com/maps/dir/?api=1&destination=${st[0]},${st[1]}" target="_blank" rel="noopener">Itinéraire vers le déco</a>`:`<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener">Itinéraire vers ce terrain</a>`}${s.src==='perso'?`<button class="lnk" data-a="edit">Modifier ce spot</button>`:''}</div>
     ${srcHTML(s,f)}
   </div>`;
   const nsb=el.querySelector('.sb');if(nsb)nsb.scrollTop=top;
   if(wx.get(s.id))fillWx(s);if(nearCache.get(s.id))fillNear(s,nearCache.get(s.id));
   loadProfiles(s);
 }
-function openSpot(id){
+function openSpot(id,fromMap){
   const s=byId.get(id);if(!s)return;
   if(innerWidth<=720)closeDrawer();
   const prev=selId;selId=id;if(prev!==id){selLine=null;windyFor=null}editing=null;
   if(prev&&prev!==id)updMarker(byId.get(prev));updMarker(s);
   pushSheet();try{history.replaceState(history.state,'','#s='+encodeURIComponent(id))}catch(e){}
-  $('#spot').hidden=false;renderSpot(s);drawSel(s);drawAllLines();fitTo(s.src==='ffvl'?ffBounds(s):s.bb,s.src==='ffvl'?14:15);
+  $('#spot').hidden=false;renderSpot(s);drawSel(s);drawAllLines();if(fromMap&&!S.zoomClick)reveal([s.lat,s.lng]);else fitTo(s.src==='ffvl'?ffBounds(s):s.bb,s.src==='ffvl'?14:15);
   loadWx(s);loadNear(s);loadDetail(s);legend();
 }
 function closeSpot(){
@@ -1230,7 +1240,7 @@ function closeSpot(){
 function selectLine(i){
   const s=byId.get(selId);if(!s)return;selLine=selLine===i?null:i;drawSel(s);
   document.querySelectorAll('#lnBox .ln').forEach(n=>{const on=+n.dataset.i===selLine;n.classList.toggle('on',on);n.setAttribute('aria-pressed',on)});
-  if(selLine!=null){const l=s.L[i];if(l.pts.length>1)fitTo(L.latLngBounds(l.pts.map(p=>[p[0],p[1]])),16)}
+  if(selLine!=null){const l=s.L[i];if(l.pts.length>1){const lb=L.latLngBounds(l.pts.map(p=>[p[0],p[1]]));if(S.zoomClick)fitTo(lb,16);else if(!inFree(lb,pad()))map.fitBounds(lb,{...pad(),maxZoom:map.getZoom()})}}
 }
 async function loadDetail(s){
   const ids=new Set();if(s.org==='sfm')ids.add(s.parent||s.id);(s.parents||[]).forEach(p=>ids.add(p));(s.also||[]).concat(...s.lines.map(l=>l.also||[])).forEach(a=>{if(a.org==='sfm')ids.add(a.parent)});
@@ -1242,6 +1252,33 @@ async function loadDetail(s){
   if(any){const keep=selId;buildAll();renderMarkers();const cur=byId.get(keep);if(cur&&selId===keep){renderSpot(cur);drawSel(cur)}}
 }
 function refreshSpot(id){const s=byId.get(id);if(!s)return;derive(s);updMarker(s);if(selId===id){renderSpot(s);drawSel(s)}renderMarkers();if(tab==='book')renderDrawer()}
+
+/* ---------- correction d'une fiche (orientations, pratiques…) ---------- */
+const chipsE=(grp,obj,arr)=>Object.entries(obj).map(([k,v])=>`<button type="button" class="chip" data-e="${grp}" data-v="${k}" aria-pressed="${arr.includes(k)}">${esc(v)}</button>`).join('');
+function fixHTML(s){const o0=s._o0,m=editing.m,ov=bkr(s.id).ov,p0=prList({pr:prOf(s)});
+  const was=(a,f)=>a&&a.length?a.map(f).join(' '):'non renseignées';
+  return `<div class="sh"><div class="st"><h2>Corriger la fiche</h2><p>${esc(o0.name)} · gardé dans ton carnet</p></div><button class="x" data-a="cancelEdit" aria-label="Fermer">×</button></div>
+  <form id="fixF" class="sb f">
+    <label class="lab" for="eN">Nom affiché</label><input id="eN" value="${esc(m.name)}" placeholder="${esc(o0.name)}">
+    <span class="lab">Orientations favorables du déco</span><div class="chips">${chipsE('dirs',DFR,m.dirs)}</div>
+    <p class="hint">D'origine : ${esc(was(o0.dirs,d=>DFR[d]))}. Elles dessinent les pétales et servent à colorer le spot selon le vent prévu.</p>
+    <span class="lab">Pratiques</span><div class="chips">${chipsE('prac',Object.fromEntries(Object.entries(PRAC).map(([k,v])=>[k,v[0]])),m.prac)}</div>
+    <p class="hint">D'origine : ${esc(p0.map(k=>PRAC[k][0]).join(', ')||'aucune')}.</p>
+    <span class="lab">Accès</span><div class="chips">${chipsE('access',ACCESS,m.access)}</div>
+    <p class="hint">Tes corrections restent dans ton carnet (et sur tes appareils synchronisés). Les données d'origine ne changent pas : tu peux y revenir à tout moment.</p>
+    <div class="row"><button class="btn pri">Enregistrer</button><button type="button" class="btn ghost" data-a="cancelEdit">Annuler</button>${ov?'<button type="button" class="btn ghost" data-a="unfix">Revenir aux infos d’origine</button>':''}</div>
+  </form>`}
+function openFix(s){if(!s)return;pushSheet();editing={m:{id:s.id,name:s.name,dirs:[...s.dirs],prac:prList(s),access:[...(s.access||[])]},isNew:false,fix:true};
+  $('#spot').hidden=false;$('#spot').innerHTML=fixHTML(s);const sb=$('#spot .sb');if(sb)sb.scrollTop=0}
+function endFix(){const id=editing&&editing.m.id;editing=null;const s=byId.get(id);if(s&&selId===id){renderSpot(s);drawSel(s)}else{$('#spot').hidden=true;$('#spot').innerHTML=''}}
+function saveFix(){const m=editing.m,s=byId.get(m.id);if(!s){editing=null;return}
+  const o0=s._o0,same=(a,b)=>[...a].sort().join()===[...b].sort().join(),ov={},nm=$('#eN').value.trim();
+  if(nm&&nm!==o0.name)ov.name=nm;
+  if(!same(m.dirs,o0.dirs))ov.dirs=DIRS.filter(d=>m.dirs.includes(d));
+  if(m.prac.length&&!same(m.prac,prList({pr:prOf(s)})))ov.pr=PORD.filter(k=>m.prac.includes(k));
+  if(!same(m.access,o0.access))ov.access=Object.keys(ACCESS).filter(k=>m.access.includes(k));
+  const b=bk(s.id);if(Object.keys(ov).length)b.ov=ov;else delete b.ov;if(!Object.keys(b).length)delete B.spots[s.id];
+  saveB();editing=null;refreshSpot(s.id);toast(Object.keys(ov).length?'Fiche corrigée dans ton carnet':'Aucune correction : infos d’origine')}
 
 /* ---------- spot perso : édition ---------- */
 function editHTML(m,isNew){
@@ -1374,10 +1411,11 @@ function drawerHTML(){
   if(tab==='lay')return `<div class="dh"><div><h2>Couches</h2></div><button class="x" data-a="closeDrawer" aria-label="Fermer">×</button></div><div class="db">
   <h3>Fond de carte</h3>${Object.entries(BASES).map(([k,[t,z]])=>`<label class="opt"><input type="radio" name="base" data-base="${k}" ${S.base===k?'checked':''}><span>${t}<small>${z}</small></span></label>`).join('')}
   <h3>Affichage</h3><label class="opt"><input type="checkbox" data-a="marks" ${S.marks?'checked':''}><span>Mes marques sur la carte<small>Favoris, à faire et volés du carnet</small></span></label>
-  <label class="opt"><input type="checkbox" data-a="cvd" ${S.cvd?'checked':''}><span>Couleurs adaptées au daltonisme<small>Bleu, rose et bleu ciel, qui restent distincts pour les trois formes de daltonisme</small></span></label>
+  <label class="opt"><input type="checkbox" data-a="cvd" ${S.cvd?'checked':''}><span>Couleurs adaptées au daltonisme<small>Bleu, rose, bleu ciel et orange, qui restent distincts pour les trois formes de daltonisme</small></span></label>
+  <label class="opt"><input type="checkbox" data-a="zoomClick" ${S.zoomClick?'checked':''}><span>Zoomer sur le spot quand je le touche<small>Sinon la carte garde son zoom et se décale seulement si le spot est caché par la fiche</small></span></label>
   <h3>Lignes</h3><label class="opt"><input type="checkbox" data-a="allLines" ${S.allLines?'checked':''}><span>Toutes les lignes de vol<small>À partir du zoom 11, aux couleurs des pistes</small></span></label>
   <h3>Relief et neige</h3>${Object.entries(OV).filter(([,o])=>o[3]==='relief').map(([k,[t,z]])=>`<label class="opt"><input type="checkbox" data-ov="${k}" ${S.ov.includes(k)?'checked':''}><span>${esc(t)}<small>${esc(z)}</small></span></label>`).join('')}
-  <p class="hint">Les pentes de plus de 30° sont celles où le risque d'avalanche est le plus fort. Combine avec le bulletin avalanche du jour (lien dans chaque fiche).</p>
+  <p class="hint">Les pentes de plus de 30° sont celles où le risque d'avalanche est le plus fort. Combine avec le bulletin avalanche du jour (lien dans chaque fiche). Pour une vue d'hiver : fond « swisstopo hiver » en Suisse, et pistes de ski partout en Europe.</p>
   <h3>Faune et réglementation</h3>${Object.entries(OV).filter(([,o])=>!o[3]).map(([k,[t,z]])=>`<label class="opt"><input type="checkbox" data-ov="${k}" ${S.ov.includes(k)?'checked':''}><span>${esc(t)}<small>${esc(z)}</small></span></label>`).join('')}
   <div class="desc"><b>ZSM grands rapaces</b><br>${ZSM?`Fichier importé le ${esc(dateFR(ZSM.d))} : ${ZSM.zones.length} zones.`:'Aucun fichier importé.'} Les ZSM (gypaète barbu surtout) changent chaque mois pendant la saison : télécharge le fichier KML à jour sur le <a href="${ZSM_URL}" target="_blank" rel="noopener">site du STAC</a>, puis importe-le ici.<div class="row"><button class="btn sm" data-a="kml">${ZSM?'Remplacer le fichier':'Importer le fichier KML'}</button>${ZSM?'<button class="btn sm ghost" data-a="kmlDel">Retirer</button>':''}</div></div>
   <p class="hint">Les couches France et Suisse sont des images (pas de clic). Les zones Biodiv'Sports sont cliquables et s'affichent aussi automatiquement dans chaque fiche spot.</p></div>`;
@@ -1390,6 +1428,7 @@ function drawerHTML(){
     <h3>Favoris</h3>${lst(v=>v.fav,'Ajoute des favoris depuis une fiche spot.')}
     <h3>À faire</h3>${lst(v=>v.st==='afaire','Rien pour l’instant.')}
     <h3>Volés</h3>${lst(v=>v.st==='fait','Marque un spot « Volé » ou note un vol.')}
+    ${e.some(([id,v])=>v&&v.ov&&byId.get(id))?`<h3>Fiches corrigées</h3>${lst(v=>v&&v.ov,'')}`:''}
     <h3>Mes spots</h3>${B.mine.length?`<ul class="list">${B.mine.map(m=>`<li><button data-open="${esc(m.id)}">${esc(m.name)}<small>${m.sh?fmt(m.sh)+' m':''}</small></button></li>`).join('')}</ul>`:'<p class="hint">Ajoute tes propres spots, lignes et dangers : ils restent dans ce navigateur.</p>'}
     ${pendingFriend?`<div class="desc warnbox"><b>Carnet de ${esc(pendingFriend.name)}</b><br>Ajouter ce carnet en lecture ? Ses spots perso et ses vols s'afficheront chez toi.<div class="row"><button class="btn pri" data-a="frAdd">Ajouter</button><button class="btn ghost" data-a="frNo">Ignorer</button></div></div>`:''}
     <h3>Synchronisation</h3>
@@ -1546,7 +1585,7 @@ function syncBack(){if(sheetPushed&&!tab&&!selId&&!editing&&!draw&&!glide){sheet
 addEventListener('popstate',()=>{
   if(ignorePop){ignorePop=false;return}
   if(!sheetPushed)return;sheetPushed=false;
-  if(draw)cancelDraw();else if(glide)closeGlide();else if(tab)closeDrawer();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true;$('#spot').innerHTML=''}else if(selId)closeSpot();
+  if(draw)cancelDraw();else if(glide)closeGlide();else if(tab)closeDrawer();else if(editing&&editing.fix)endFix();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true;$('#spot').innerHTML=''}else if(selId)closeSpot();
   if(tab||selId||editing||glide)pushSheet();
 });
 document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{if(tab===b.dataset.tab){closeDrawer();syncBack()}else openDrawer(b.dataset.tab)}));
@@ -1588,6 +1627,7 @@ $('#drawer').addEventListener('change',e=>{
   if(t.dataset.base)setBase(t.dataset.base);
   else if(t.dataset.ov)setOv(t.dataset.ov,t.checked);
   else if(t.dataset.a==='marks'){S.marks=t.checked;saveS();refreshIcons();renderMarkers();legend()}
+  else if(t.dataset.a==='zoomClick'){S.zoomClick=t.checked;saveS()}
   else if(t.dataset.a==='cvd'){S.cvd=t.checked;saveS();applyPal();refreshIcons();renderMarkers();legend();if(selId){const c=byId.get(selId);if(c){renderSpot(c);drawSel(c)}}}
   else if(t.dataset.a==='allLines'){S.allLines=t.checked;saveS();drawAllLines();if(t.checked&&map.getZoom()<11)toast('Zoome (niveau 11+) pour voir les lignes')}
   else if(t.dataset.t){const v=+t.value;if(v>=0){S[t.dataset.t]=v;saveS();if(wxOn)afterWx()}}
@@ -1609,10 +1649,13 @@ $('#spot').addEventListener('click',e=>{
   if(a==='sheet'){if(innerWidth<=720&&e.target===t||e.target.closest('.st'))$('#spot').classList.toggle('full');return}
   if(a==='windy'){const s2=byId.get(selId);if(!s2)return;windyFor=windyFor===s2.id?null:s2.id;$('#windyBox').innerHTML=windyFor?windyFrame(s2):'';t.textContent=windyFor?'Masquer Windy':'Afficher Windy dans la fiche';t.setAttribute('aria-expanded',!!windyFor);if(windyFor)$('#windyBox').scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(a==='close'){closeSpot();syncBack()}
+  else if(a==='cancelEdit'&&editing&&editing.fix){endFix();return}
   else if(a==='cancelEdit'){const was=editing&&!editing.isNew?editing.m.id:null;editing=null;drawLayer.clearLayers();$('#spot').hidden=true;$('#spot').innerHTML='';if(was)openSpot(was);else syncBack()}
   else if(a==='delspot'){if(t.dataset.sure){const id=editing.m.id;B.mine=B.mine.filter(m=>m.id!==id);delete B.spots[id];saveB();editing=null;drawLayer.clearLayers();$('#spot').hidden=true;buildAll();renderMarkers();if(tab==='book')renderDrawer();toast('Spot supprimé')}else{t.dataset.sure='1';t.textContent='Confirmer la suppression'}}
   else if(!s)return;
   else if(a==='go'){openSpot(t.dataset.id)}
+  else if(a==='fix'){openFix(byId.get(selId))}
+  else if(a==='unfix'&&editing){const id=editing.m.id,b=B.spots[id];if(b){delete b.ov;if(!Object.keys(b).length)delete B.spots[id]}saveB();editing=null;refreshSpot(id);toast('Infos d’origine rétablies')}
   else if(a==='line'){selectLine(+t.dataset.i)}
   else if(a==='st'){const b=bk(s.id),v=t.dataset.v;if(v==='fav')b.fav=!b.fav;else b.st=b.st===v?'':v;saveB();refreshSpot(s.id)}
   else if(a==='delvol'){const b=bk(s.id);b.vols.splice(+t.dataset.i,1);saveB();refreshSpot(s.id)}
@@ -1629,6 +1672,7 @@ $('#spot').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.t
 $('#spot').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
   if(f.id==='editF'){saveEdit();return}
+  if(f.id==='fixF'){saveFix();return}
   const s=byId.get(selId);if(!s)return;
   if(f.id==='volF'){const b=bk(s.id);(b.vols=b.vols||[]).unshift({d:$('#volD').value||today(),l:$('#volL').value,c:$('#volC').value.trim()});b.vols.sort((x,y)=>y.d.localeCompare(x.d));if(!b.st||b.st==='afaire')b.st='fait';saveB();refreshSpot(s.id);toast('Vol noté')}
   else if(f.id==='lineF'){startDraw('line',{spot:s.id,name:$('#lineN').value.trim()||'Ligne perso',diff:$('#lineD').value})}
@@ -1644,7 +1688,7 @@ $('#glidebar').addEventListener('change',e=>{if(!glide||!glide.ll)return;const h
 map.on('dblclick',e=>{if(draw&&draw.kind!=='spot'){L.DomEvent.stop(e);finishDraw()}});
 let vT;map.on('moveend',()=>{clearTimeout(vT);vT=setTimeout(()=>{const c=map.getCenter();store.set(K.view,{c:[+c.lat.toFixed(5),+c.lng.toFixed(5)],z:map.getZoom()})},400);drawAllLines();clearTimeout(bioT);bioT=setTimeout(loadBio,350)});
 let zBand=map.getZoom()>=9,sBand=lowZ();map.on('zoomend',()=>{$('#map').classList.toggle('lbl',map.getZoom()>=12);const b=map.getZoom()>=9;if(wxOn&&b!==zBand)for(const s of ALL)if(s.src!=='ffvl')updMarker(s);zBand=b;if(lowZ()!==sBand){sBand=lowZ();renderMarkers()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.matches('input,textarea,select'))return;setTimeout(syncBack,0);if(draw)cancelDraw();else if(glide)closeGlide();else if(tab)closeDrawer();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true}else if(selId)closeSpot()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.matches('input,textarea,select'))return;setTimeout(syncBack,0);if(draw)cancelDraw();else if(glide)closeGlide();else if(tab)closeDrawer();else if(editing&&editing.fix)endFix();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true}else if(selId)closeSpot()});
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#s=(.+)$/);if(m&&decodeURIComponent(m[1])!==selId)openFromHash()});
 
 /* ---------- démarrage ---------- */
