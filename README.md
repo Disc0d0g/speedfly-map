@@ -1,4 +1,4 @@
-# Speedfly carte
+# Speedfly map
 
 Carte perso des spots de speedflying et de parapente, installable sur Android.
 
