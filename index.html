@@ -381,7 +381,7 @@ function mkLine(l){
 }
 /* ligne tracée en boucle (retour au déco, souvent la remontée) : on garde la descente jusqu'au point bas */
 function cutLoop(pts){if(pts.length<4||pts.some(q=>q[2]==null))return null;let d=0;for(let i=1;i<pts.length;i++)d+=hav(pts[i-1],pts[i]);
-  if(hav(pts[0],pts[pts.length-1])>Math.max(250,d*.12))return null;const z=pts.map(q=>q[2]);let im=0,ix=0;z.forEach((v,i)=>{if(v<z[im])im=i;if(v>z[ix])ix=i});
+  if(hav(pts[0],pts[pts.length-1])>Math.min(300,Math.max(120,d*.06)))return null;const z=pts.map(q=>q[2]);let im=0,ix=0;z.forEach((v,i)=>{if(v<z[im])im=i;if(v>z[ix])ix=i});
   if(im>0&&im<z.length-1&&z[0]-z[im]>60&&Math.max(...z.slice(im))-z[im]>60)return pts.slice(0,im+1);
   if(ix>0&&ix<z.length-1&&z[ix]-z[0]>60&&z[ix]-z[z.length-1]>60)return pts.slice(ix);return null}
 function fromApi(p){
@@ -415,7 +415,9 @@ function fromFF(a){
   const ul=String(us||'').split(';').filter(Boolean),pr0=[...(!ul.length||ul.some(u=>/parapente|delta/.test(u))?['pp']:[]),...(ul.includes('speed-riding')?['sr']:[])];
   /* soaring : site décrit comme tel, ou déco bas (falaise, dune) qui ne marche qu'en dynamique */
   const tx=[name,dsc,ideal,rules,warn,restr,env].filter(Boolean).join(' '),soTx=SO_TX.test(tx);
-  if(kind==='deco'&&pr0.includes('pp')&&(SO_STRONG.test(tx)||(alt!=null&&alt<=150&&(soTx||/falaise/i.test(tx)))))pr0.push('so');
+  if(kind==='deco'&&pr0.includes('pp')){const low=alt!=null&&alt<=150&&(soTx||/falaise/i.test(tx));
+    /* déco bas (bord de mer, dune, petite falaise) : on n'y fait que du soaring */
+    if(low)pr0.splice(pr0.indexOf('pp'),1,'so');else if(SO_STRONG.test(tx))pr0.push('so')}
   return{id:'ffvl-'+suid,suid,src:'ffvl',kind,pr0,name:nameFix(tcase(String(name||'').trim()))||'Terrain FFVL',desc:'',lat,lng,alt,launch:[],dirs,access:[],sh:kind==='atterro'?null:alt,lh:kind==='atterro'?alt:null,
     usages:String(us||'').split(';').filter(Boolean),status:st||'',restr:clean(restr),warn:clean(warn),env:clean(env),walk,city:tcase(city||''),conv:conv||'',fix:fx?fx.fix:'',fdesc:clean(dsc),access2:clean(acc),ideal:clean(ideal),rules:clean(rules),hike:clean(hike),level:/^ippi\d$/i.test(lvl||'')?'IPPI '+String(lvl).slice(4):'',nok:ddir(nok),alert:clean(alert),soTx,poly:pg.length>=3?pg:null,author:'FFVL',lines:[],dangers:[]};
 }
@@ -603,9 +605,9 @@ function prOf(s){
   if(s.ff)s.ff.pr0.forEach(x=>p.add(x));
   const sr=s.srcs||new Set([s.src]);if(sr.has('sr'))p.add('sr');
   if(sr.has('sfm')){const la=s.launch||[],sa=s.soar||la.includes('soar'),gr=la.filter(x=>x!=='soar'),dh=lineDh(s);
-    /* soaring : déco marqué soaring sans départ à pied ni à ski, ou presque sans dénivelé (dune, falaise basse) */
-    if(sa&&((la.length&&!gr.length)||(dh!=null&&dh<100)))p.add('so');
-    else{if(la.includes('ski'))p.add('sr');if(!la.length||la.includes('foot'))p.add('sf');if(sa&&dh!=null&&dh<300)p.add('so')}}
+    /* soaring : déco seulement « soaring », ou spot marqué soaring presque sans dénivelé (dune, falaise basse, crête) */
+    if(sa&&((la.length&&!gr.length)||(s.soar&&dh!=null&&dh<100)))p.add('so');
+    else{if(la.includes('ski'))p.add('sr');if(!la.length||la.includes('foot'))p.add('sf');if(s.soar&&dh!=null&&dh<300)p.add('so')}}
   return p;
 }
 function derive(s){
