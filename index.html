@@ -296,7 +296,7 @@ const fmt=(n,d=0)=>n==null||isNaN(n)?'?':Number(n).toLocaleString('fr-FR',{maxim
 const km=m=>m==null?'?':(m<1000?fmt(m)+' m':fmt(m/1000,1)+' km');
 const toText=h=>{try{return new DOMParser().parseFromString(String(h||''),'text/html').body.textContent.replace(/\s+\n/g,'\n').trim()}catch(e){return ''}};
 const safeUrl=u=>{u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:''};
-const shortUrl=u=>{try{const x=new URL(u);const h=x.hostname.replace(/^www\./,'');return h+(x.pathname.length>1?'/…':'')}catch(e){return u.slice(0,40)}};
+const shortUrl=u=>{try{const x=new URL(u);const h=x.hostname.replace(/^www\./,'');if(/(^|\.)youtube\.com$/.test(h)&&/^\/(c\/|@|channel\/|user\/)/.test(x.pathname))return 'chaîne YouTube';return h+(x.pathname.length>1?'/…':'')}catch(e){return u.slice(0,40)}};
 const linkify=t=>{const vids=[];t=String(t||'').replace(/https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})[^\s<]*/g,(m,id)=>{vids.push(id);return ''}).replace(/[ \t]{2,}/g,' ').replace(/^[ \t]+/gm,'').trim();
   return esc(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${esc(shortUrl(u.replace(/&amp;/g,'&')))}</a>`).replace(/\n/g,'<br>')+(vids.length?(t?' ':'')+[...new Set(vids)].map(id=>`<a class="ext" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Vidéo<span aria-hidden="true">↗</span></a>`).join(' '):'')};
 const uid=()=>'u-'+Math.random().toString(36).slice(2,8)+Date.now().toString(36);
@@ -1088,7 +1088,7 @@ function linesHTML(s){
     <div class="lnf"><span>${fmt(l.sh)} → ${fmt(l.lh)} m</span><span>${l.dh==null?'dénivelé ?':l.dh>=30?fmt(l.dh)+' m de dénivelé':'dénivelé ≈ 0'}</span><span>${km(l.dist)}</span>${l.glide?`<span>finesse ${fmt(l.glide,1)}</span>`:''}
 ${l._dp&&l._dp.mx>0?`<span class="slp">pente max ≈ ${fmt(l._dp.mx)}°</span>`:''}</div>
     ${l.approx?'<p class="hint">Tracé indicatif : ligne droite du déco au posé.</p>':''}${l.loop?'<p class="hint">Tracé d’origine en boucle (retour vers le déco, sans doute la remontée) : seule la descente jusqu’au point bas est affichée.</p>':''}
-    ${profileSVG(l)}${l.desc&&!(hideD&&i===0)?`<p class="small">${linkify(l.desc)}${trLink(l.desc)}</p>`:''}${(l.alts||[]).map(a=>`<details class="small alt"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join('')}${(l.links||[]).map(u=>safeUrl(typeof u==='string'?u:u&&u.url)).filter(Boolean).map(u=>`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(' ')}
+    ${profileSVG(l)}${l.desc&&!(hideD&&i===0)?`<p class="small">${linkify(l.desc)}${trLink(l.desc)}</p>`:''}${(l.alts||[]).map(a=>`<details class="small alt"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join('')}${(l.links||[]).map(u=>safeUrl(typeof u==='string'?u:u&&u.url)).filter(Boolean).map(u=>{const y=u.match(/(?:youtube\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);return y?`<a class="ext small" href="https://www.youtube.com/watch?v=${y[1]}" target="_blank" rel="noopener">Vidéo<span aria-hidden="true">↗</span></a>`:`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(shortUrl(u))}</a>`}).join(' ')}
     ${l.perso?`<button class="lnk" data-a="delline" data-id="${esc(l.id)}">Supprimer cette ligne</button>`:''}</div>`}).join('')+(s.L.some(l=>l._dp)?'<p class="hint">Profil et pente lus sur le relief, par tronçons d’environ 30 m : orange au-delà de 30°, rouge au-delà de 35°, bordeaux au-delà de 40°.</p>':'');
 }
 const isZone=d=>d.type==='landing'||d.type==='start';
@@ -1165,6 +1165,7 @@ function renderSpot(s){
   const ff=s.src==='ffvl',f=ff?s:s.ff,nf=f?nearFF(f):[];
   const gl=s.glMin==null?'?':s.glMin.toFixed(1)===s.glMax.toFixed(1)?fmt(s.glMin,1):fmt(s.glMin,1)+' à '+fmt(s.glMax,1);
   const facts=ff&&s.kind==='secteur'?[['Altitude du point',s.alt!=null?fmt(s.alt)+' m':'?'],['Décos autour',String(decosAround(s,7000).length)]]:ff?[['Altitude',s.alt!=null?fmt(s.alt)+' m':'?'],[s.kind==='atterro'?'Déco proche':'Atterro proche',nf[0]?km(nf[0].d):'?'],['Dénivelé',nf[0]&&nf[0].dh!=null?fmt(nf[0].dh)+' m':'?'],['Finesse',nf[0]&&nf[0].gl?fmt(nf[0].gl,1):'?']]
+    :s.pr.size===1&&s.pr.has('so')?[['Déco',s.sh!=null?fmt(s.sh)+' m':'?'],['Hauteur',s.dh==null?'?':s.dh>=30?fmt(s.dh)+' m':'faible'],['Ligne la plus longue',s.L.length?km(Math.max(...s.L.map(l=>l.dist||0))):'?']]
     :[['Déco',s.sh!=null?fmt(s.sh)+' m':'?'],['Atterro',s.lh!=null?fmt(s.lh)+' m':'?'],['Dénivelé max',s.dh!=null?fmt(s.dh)+' m':'?'],['Finesse',gl]];
   const st=s.L[0]&&s.L[0].pts[0],en=s.L[0]&&s.L[0].pts[s.L[0].pts.length-1],ava=avaUrl(s);
   const lineOpts=s.L.map(l=>`<option>${esc(l.name||'')}</option>`).join('');
