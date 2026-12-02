@@ -390,7 +390,7 @@ function fromApi(p){
     dangers:(p.dangers||[]).map(d=>({type:d.type||'custom',comment:d.comment||'',pts:(d.geoPoints||[]).map(g=>[g.lat,g.lng])}))};
 }
 const TRIV=/^(?:\.+|…+|-+|_+|0|o|x+|:|\?+|\/|non|rien|sans(?: objet)?|aucun(?:e|es|s)?(?: danger| restriction| particularit[ée]s?)?\.?|n[ée]ant\.?|r\.?\s?a\.?\s?s\.?|n\.?\s?c\.?|n\/?a|xxx)$/i;
-const tidy=t=>String(t||'').replace(/\r/g,'').replace(/\b(?:found|seen|trouv[ée]e?s?)\s+o+n\s+(?:youtube|vimeo|insta(?:gram)?|facebook|fb)\b[^.\n]*\.?/gi,'').replace(/\s*\([^()]*\bsur (?:cette|la) carte\b[^()]*\)/gi,'').replace(/,?\s*(?:encore\s+)?visible sur (?:cette|la) carte/gi,'').replace(/\\(['"])/g,'$1').replace(/\.{4,}/g,'...').replace(/[ \t]+([,.;!?)])/g,'$1').replace(/\(\s+/g,'(').replace(/([^.])\.\.(?!\.)/g,'$1.').replace(/[ \t]{2,}/g,' ').replace(/ +\n/g,'\n').trim();
+const tidy=t=>String(t||'').replace(/\r/g,'').replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/([<>=*_~#])\1{3,}/g,'').replace(/\b(?:found|seen|trouv[ée]e?s?)\s+o+n\s+(?:youtube|vimeo|insta(?:gram)?|facebook|fb)\b[^.\n]*\.?/gi,'').replace(/\s*\([^()]*\bsur (?:cette|la) carte\b[^()]*\)/gi,'').replace(/,?\s*(?:encore\s+)?visible sur (?:cette|la) carte/gi,'').replace(/\\(['"])/g,'$1').replace(/\.{4,}/g,'...').replace(/[ \t]+([,.;!?)])/g,'$1').replace(/\(\s+/g,'(').replace(/([^.])\.\.(?!\.)/g,'$1.').replace(/[ \t]{2,}/g,' ').replace(/ +\n/g,'\n').trim();
 const clean=t=>{t=tidy(t);return TRIV.test(t)?'':t};
 const SMALLW=new Set(['de','du','des','la','le','les','et','en','à','au','aux','sur','sous','d','l','dit','dite']);
 const ACR=new Set(['FFVL','IPPI','ZSM','ULM','CDVL','TMA','RAS','PTU','EDF','RTE','ONF','UCPA','CAF','ESF','VTT','SW','NW','NE','SE','SO','NO']);
@@ -533,7 +533,7 @@ function expand(){
   const out=[];
   for(const p of SFM){
     if(p.lines.length<=1){const q0=p.lines[0]&&p.lines[0].pts[0],sz=!q0&&p.dangers.find(d=>d.type==='start'&&d.pts.length),pos=q0?[q0[0],q0[1]]:sz?[sz.pts.reduce((a,x)=>a+x[0],0)/sz.pts.length,sz.pts.reduce((a,x)=>a+x[1],0)/sz.pts.length]:[p.lat,p.lng];
-      out.push({...p,lat:pos[0],lng:pos[1],lines:p.lines.map(l=>!l.name||/^\s*null\s*$/i.test(l.name)?{...l,name:p.name}:genericName(l.name)?{...l,name:'Ligne'+(headDir(l)?' (face '+DFR[headDir(l)]+')':'')}:l),dangers:[...p.dangers],station:p.name,lineName:p.lines[0]?String(p.lines[0].name||''):'',parent:null,org:'sfm',adirs:p.dirs,single:true,srcs:new Set(['sfm']),also:[],merged:[]});continue}
+      out.push({...p,lat:pos[0],lng:pos[1],lines:p.lines.map(l=>!l.name||/^\s*null\s*$/i.test(l.name)?{...l,name:p.name}:genericName(l.name)?{...l,name:'Ligne'+(headDir(l)?' (face '+DFR[headDir(l)]+')':'')}:l),dangers:[...p.dangers],station:p.name,lineName:p.lines[0]?(genericName(p.lines[0].name)?p.name:String(p.lines[0].name)):'',parent:null,org:'sfm',adirs:p.dirs,single:true,srcs:new Set(['sfm']),also:[],merged:[]});continue}
     const kids=p.lines.map((l,i)=>mkChild(p,l,i,false));
     p.dangers.forEach(d=>{if(!d.pts.length)return;let best=kids[0],bd=1e12;kids.forEach(k=>k.lines[0].pts.forEach(q=>{const x=hav(d.pts[0],q);if(x<bd){bd=x;best=k}}));best.dangers.push(d)});
     out.push(...kids);
@@ -565,9 +565,9 @@ function makePoint(g){
   const w=uq.map(n=>n.split(/\s+/));let k=0;while(w.every(x=>x[k]!==undefined&&nrm(x[k])===nrm(w[0][k])))k++;
   const pre=w[0].slice(0,k).join(' ').replace(/[\s\-–:·,/(→]+$/,'');
   const nm=uq.every(n=>/^Ligne \d/.test(n))?g.length+' lignes':uq.length===1?uq[0]:pre.length>=4&&!genericName(pre)&&!/^Ligne$/i.test(pre)?pre:uq.join(' / ').length<=40?uq.join(' / '):uq[0]+' +'+(uq.length-1);
-  const lines=g.map(x=>({...x.lines[0],name:x.lineName,desc:runDesc(x),alts:x.alts||[],also:x.also,org:x.org,parent:x.org==='sfm'?(x.parent||x.id):null,runId:x.id}));
+  const lines=g.map(x=>({...x.lines[0],name:x.single?x.lines[0].name:x.lineName,desc:runDesc(x),alts:x.alts||[],also:x.also,org:x.org,parent:x.org==='sfm'?(x.parent||x.id):null,runId:x.id}));
   const vals=k=>lines.map(l=>l[k]).filter(v=>v!=null),sp=stOf(prim),srcs=new Set();g.forEach(x=>x.srcs.forEach(v=>srcs.add(v)));
-  return{id:g.map(x=>x.id).sort()[0],parent:prim.parent,parents:[...new Set(g.map(x=>x.parent).filter(Boolean))],src:prim.src,org:prim.org,station:prim.station,lineName:nm,name:prim.station+' · '+nm,dep:prim.dep||'',
+  return{id:g.map(x=>x.id).sort()[0],parent:prim.parent,parents:[...new Set(g.map(x=>x.parent).filter(Boolean))],src:prim.src,org:prim.org,station:prim.station,lineName:nm,name:nrm(nm)===nrm(prim.station)?prim.station:prim.station+' · '+nm,dep:prim.dep||'',
     desc:'',pdesc:[...new Set(g.map(x=>x.pdesc).filter(Boolean))].join('\n\n'),lat:sp[0],lng:sp[1],launch:[...new Set(g.flatMap(x=>x.launch||[]))],
     dirs:DIRS.filter(d=>g.some(x=>x.dirs.includes(d))),dsrc:[...new Set(g.flatMap(x=>x.dsrc||[]))],access:[...new Set(g.flatMap(x=>x.access||[]))],
     sh:vals('sh').length?Math.max(...vals('sh')):null,lh:vals('lh').length?Math.min(...vals('lh')):null,score:Math.max(0,...g.map(x=>x.score||0))||null,soar:g.some(x=>x.soar),
