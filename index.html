@@ -131,6 +131,7 @@ a{color:var(--acc)}
 .wxl{margin-top:4px;gap:6px 18px}
 .ext{display:inline-flex;align-items:center;gap:3px;min-height:36px;font-weight:600;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 .ext span{font-size:.9em;text-decoration:none}
+.ext .xl{width:18px;height:18px;border-radius:4px;flex:none;margin-right:3px;vertical-align:middle}
 .slp{color:var(--ink);font-weight:600}
 .srcs{margin-top:22px;padding-top:6px;border-top:1px solid var(--line)}
 .srcs h3{margin-top:8px;font-size:15px}
@@ -783,7 +784,10 @@ const Rose=L.CircleMarker.extend({
     c.globalAlpha=1;
     const bb=bkr(s.id),bs=bb.st;
     if(S.marks&&bb.fav){const fx=p.x-R*.74,fy=p.y-R*.74;c.save();c.font='700 15px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3.5;c.strokeStyle='#fff';c.fillStyle='#e5156b';c.strokeText('★',fx,fy);c.fillText('★',fx,fy);c.restore()}
-    if(S.marks&&(bs==='afaire'||bs==='fait')){const R2=ff&&z<9?12.5:R+4.5;c.save();
+    if(S.marks&&bs==='fait'){const R2=ff&&z<9?11:R+3,bx=p.x+R2*.72,by=p.y-R2*.72;c.save();
+      c.shadowColor='rgba(19,32,42,.35)';c.shadowBlur=3;c.shadowOffsetY=.5;c.beginPath();c.arc(bx,by,5.8,0,7);c.fillStyle='#fff';c.fill();c.shadowColor='transparent';
+      c.lineWidth=1.7;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#13202a';c.beginPath();c.moveTo(bx-2.6,by+.1);c.lineTo(bx-.9,by+2);c.lineTo(bx+2.6,by-1.8);c.stroke();c.restore()}
+    if(S.marks&&bs==='afaire'){const R2=ff&&z<9?12.5:R+4.5;c.save();
       c.beginPath();c.arc(p.x,p.y,R2,0,7);c.lineWidth=6.5;c.strokeStyle='rgba(255,255,255,.92)';c.stroke();
       c.beginPath();c.arc(p.x,p.y,R2,0,7);c.lineWidth=3.4;c.strokeStyle=bs==='fait'?'#13202a':'#e5156b';if(bs==='afaire')c.setLineDash([6,3.6]);c.stroke();c.setLineDash([]);
       const bx=p.x+R2*.72,by=p.y-R2*.72;c.beginPath();c.arc(bx,by,7.2,0,7);c.fillStyle=bs==='fait'?'#13202a':'#e5156b';c.fill();c.lineWidth=1.6;c.strokeStyle='#fff';c.stroke();
@@ -1117,6 +1121,9 @@ function dangersHTML(s){
 let windyFor=null;
 function wpt(s){return[(+s.wp[0]).toFixed(3),(+s.wp[1]).toFixed(3)]}
 function spotairUrl(s){const f=s.src==='ffvl'?s:s.ff;if(f&&f.suid!=null)return 'https://www.spotair.mobi/spotpg/ffvl/'+encodeURIComponent(f.suid);return `https://www.spotair.mobi/?lat=${(+s.wp[0]).toFixed(5)}&lng=${(+s.wp[1]).toFixed(5)}&zoom=14&layers=spotpg,wind`}
+const XLOGO={windy:'https://www.windy.com/img/favicon.png',spotair:'https://www.spotair.mobi/favicons/favicon-32x32.png'};
+const xlogo=k=>`<img class="xl" src="${XLOGO[k]}" alt="" width="18" height="18" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
+const AVAIC='<svg class="xl" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#e8eef3"/><path d="M3 19L10 7l4 6.2L16.3 10 21 19z" fill="#5b6670"/><path d="M10 7l2.2 3.8-1.1-.6-1.1 1.2-1-1.2-1.1.6z" fill="#fff"/></svg>';
 function windyUrl(s){const[a,o]=wpt(s);return `https://www.windy.com/${a}/${o}?${a},${o},12`}
 function windyFrame(s){const[a,o]=wpt(s);return `<iframe class="windyf" title="Prévisions Windy pour ${esc(s.name)}" src="https://embed.windy.com/embed2.html?lat=${a}&lon=${o}&detailLat=${a}&detailLon=${o}&zoom=11&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=true&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1" loading="lazy" allowfullscreen></iframe>`}
 const MF='https://meteofrance.com/meteo-montagne/';
@@ -1205,7 +1212,7 @@ function renderSpot(s){
     ${f&&f.restr?`<div class="desc warnbox"><b>Restrictions</b><br>${linkify(f.restr)}</div>`:''}${f&&f.warn?`<div class="desc"><b>Avertissements</b><br>${linkify(f.warn)}</div>`:''}${f&&f.env?`<div class="desc"><b>Environnement</b><br>${linkify(f.env)}</div>`:''}
     ${f&&f.kind!=='secteur'?nearList(f):''}
     <h3>Météo</h3>
-    <div class="row wxl"><a class="ext" href="${windyUrl(s)}" target="_blank" rel="noopener">Windy<span aria-hidden="true">↗</span></a><a class="ext" href="${spotairUrl(s)}" target="_blank" rel="noopener">SpotAiR<span aria-hidden="true">↗</span></a>${ava?`<a class="ext" href="${ava[0]}" target="_blank" rel="noopener">${ava[1]}<span aria-hidden="true">↗</span></a>`:''}</div>
+    <div class="row wxl"><a class="ext" href="${windyUrl(s)}" target="_blank" rel="noopener">${xlogo('windy')}Windy<span aria-hidden="true">↗</span></a><a class="ext" href="${spotairUrl(s)}" target="_blank" rel="noopener">${xlogo('spotair')}SpotAiR<span aria-hidden="true">↗</span></a>${ava?`<a class="ext" href="${ava[0]}" target="_blank" rel="noopener">${AVAIC}${ava[1]}<span aria-hidden="true">↗</span></a>`:''}</div>
     <button class="btn sm" data-a="windy" aria-expanded="${windyFor===s.id}">${windyFor===s.id?'Masquer Windy':'Afficher Windy dans la fiche'}</button><div id="windyBox">${windyFor===s.id?windyFrame(s):''}</div>
     <details class="wxd"${S.wxOpen?' open':''}><summary>Prévision du vent au déco <small>indicative</small></summary><div id="wxBox"><p class="mut">Chargement des prévisions…</p></div></details>
     <h3>Lignes <small>${s.L.length}</small></h3><div id="lnBox">${linesHTML(s)}</div>
@@ -1480,7 +1487,7 @@ function bestHTML(){
   if(!arr.length)return '<h3>Meilleurs spots du créneau</h3><p class="hint">Aucun spot volable sur ce créneau avec tes seuils.</p>';
   return `<h3>Meilleurs spots du créneau</h3><ul class="list best">${arr.map(({s,r})=>`<li><button data-open="${esc(s.id)}"><span class="pill ${r.k}">${r.ok?r.ok+' h':'limite'}</span>${esc(s.name)}<small>${s.src==='ffvl'?'FFVL · ':''}${compass(r.wd)} ${fmt(r.ws)} km/h, rafales ${fmt(r.wg)}</small></button></li>`).join('')}</ul>`;
 }
-function windyAreaLink(){const c=map.getCenter();return `<p class="small"><a href="https://www.windy.com/?${c.lat.toFixed(3)},${c.lng.toFixed(3)},${map.getZoom()}" target="_blank" rel="noopener">Ouvrir cette zone dans Windy</a></p>`}
+function windyAreaLink(){const c=map.getCenter();return `<p class="small"><a class="ext" href="https://www.windy.com/?${c.lat.toFixed(3)},${c.lng.toFixed(3)},${map.getZoom()}" target="_blank" rel="noopener">${xlogo('windy')}Ouvrir cette zone dans Windy<span aria-hidden="true">↗</span></a></p>`}
 function renderDrawer(){const d=$('#drawer'),db=d.querySelector('.db'),top=db?db.scrollTop:0;d.innerHTML=drawerHTML();const n=d.querySelector('.db');if(n)n.scrollTop=top;const fc=$('#fCount');if(fc)fc.textContent=`${ALL.filter(s=>pass(s)).length} points affichés sur ${ALL.length}`}
 function openDrawer(t){pushSheet();tab=t;$('#drawer').hidden=false;renderDrawer();document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));if(innerWidth<=720&&selId)$('#spot').hidden=true}
 function closeDrawer(){tab=null;$('#drawer').hidden=true;$('#drawer').classList.remove('full');document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed','false'));if(innerWidth<=720&&(selId||editing))$('#spot').hidden=false}
@@ -1490,7 +1497,7 @@ function legend(){
   const w=wxOn,dl=dayLabels();
   $('#legendBody').innerHTML=(w?`<span><i style="background:${COL.ok}"></i>Bon</span> <span><i style="background:${COL.mid}"></i>Limite</span> <span><i style="background:${COL.no}"></i>Non</span><br><span class="mut">${esc(dl[S.day])}, ${WIN[S.win][2]}. Étiquette : vent moyen en km/h, flèche dans le sens du vent. Spots estompés : non volables.</span>`
     :'')
-    +(S.marks?`${w?'<br>':''}<span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8.6" fill="none" stroke="#fff" stroke-width="4.5"/><circle r="8.6" fill="none" stroke="#e5156b" stroke-width="2.4" stroke-dasharray="4.5 2.6"/><circle r="3.4" fill="${COL.afaire}"/></svg>À faire</span><span class="lg">★ Favori</span>`:'')
+    +(S.marks?`${w?'<br>':''}<span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8.6" fill="none" stroke="#fff" stroke-width="4.5"/><circle r="8.6" fill="none" stroke="#e5156b" stroke-width="2.4" stroke-dasharray="4.5 2.6"/><circle r="3.4" fill="${COL.afaire}"/></svg>À faire</span><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="6.2" fill="#fff" stroke="#c5ced5" stroke-width="1"/><path d="M-2.6 .1l1.7 1.9 3.5-3.8" fill="none" stroke="#13202a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Volé</span><span class="lg">★ Favori</span>`:'')
     +`${w||S.marks?'<br>':''}${Object.values(PRAC).map(([t,c])=>legSw(c,t)).join('')}${legMix()}<br><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${MIXC}" stroke-width="2.4"/><text y="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="#13202a">5</text></svg>Station (zoome pour voir ses décos)</span><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${PRAC.sr[1]}" stroke-width="2.2" stroke-dasharray="3 2"/><circle r="2.4" fill="${PRAC.sr[1]}"/></svg>Secteur speed riding FFVL</span><br><span><i style="background:${ATC};border-color:#fff"></i>Atterro FFVL</span> <span><i style="background:#f59e0b;border-color:#13202a"></i>Fermé ou sur autorisation</span><br><span class="mut">Pétales = orientations du déco</span><br>${Object.values(DIFF).map(([t,c])=>`<span><i class="l" style="background:${c}"></i>${t}</span>`).join(' ')}`;
 }
 
