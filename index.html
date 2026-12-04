@@ -214,7 +214,7 @@ textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radiu
 #legend div{padding:0 10px 8px;line-height:1.8}
 #legend i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #13202a;vertical-align:-1px;margin-right:4px}
 #legend i.l{width:18px;height:4px;border:0;border-radius:2px;vertical-align:2px}
-#drawbar{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:1200;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;box-shadow:var(--sh);max-width:calc(100vw - 20px)}
+#drawbar{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:1200;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;box-shadow:var(--sh);width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box}
 #drawbar span{padding:0 6px;font-weight:500}
 .lnb,.zl{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
 .ptag{display:inline-block;font-size:.78em;font-weight:600;color:#fff;background:var(--c);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
@@ -225,6 +225,7 @@ textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radiu
 .vx{background:#fff;border:3px solid #e5156b;border-radius:50%;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.35)}.vx.vxm{background:rgba(255,255,255,.7);border:2px dashed #e5156b;box-shadow:none}
 #drawbar button{min-height:36px;border-radius:8px;border:0;padding:4px 12px;background:#33444f;color:#fff;font-weight:600}
 #drawbar button.pri{background:var(--acc)}
+@media (max-width:480px){#drawbar{gap:6px}#drawbar button{padding:4px 8px;font-size:.93em}}
 #glidebar{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:1200;width:min(440px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 12px 10px;box-shadow:var(--sh);font-size:14px}
 #glidebar .gbh{display:flex;align-items:center}#glidebar .gbh button{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:#33444f;color:#fff;font-size:20px}
 #glidebar .gbf{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
@@ -255,6 +256,8 @@ textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radiu
   .leaflet-bottom.leaflet-left .leaflet-control-scale{margin-bottom:4px}
 }
 @media (max-width:420px){.tool{font-size:14px;padding:0 7px}.tool b{display:none}#q{font-size:16px}}
+#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 8px 6px 16px}
+#toast button{min-height:36px;border:0;border-radius:8px;padding:4px 12px;background:#33444f;color:#fff;font-weight:700}
 @media (prefers-reduced-motion:reduce){.spm svg,#toast{transition:none}}
 </style>
 </head>
@@ -312,7 +315,10 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 const dateFR=s=>{try{return new Date(s+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}catch(e){return s}};
 function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 12742000*Math.asin(Math.sqrt(x))}
 function sector(a,r0,r1,half){const p=(r,t)=>[(r*Math.sin(t*Math.PI/180)).toFixed(1),(-r*Math.cos(t*Math.PI/180)).toFixed(1)];const[x1,y1]=p(r1,a-half),[x2,y2]=p(r1,a+half),[x3,y3]=p(r0,a+half),[x4,y4]=p(r0,a-half);return `M${x1} ${y1}A${r1} ${r1} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r0} ${r0} 0 0 0 ${x4} ${y4}Z`}
-let toastT;function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+let toastT;function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.remove('act');t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+/* annuler : état du carnet avant chaque action (session en cours) */
+const UNDO=[];function undoPoint(l){UNDO.push({l,d:JSON.stringify({spots:B.spots,mine:B.mine})});if(UNDO.length>30)UNDO.shift()}
+function toastU(m){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span><button type="button" data-undo>Annuler</button>`;t.classList.add('on','act');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on','act'),8000)}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
 /* ---------- constantes ---------- */
@@ -664,6 +670,9 @@ function buildSites(){
       g.forEach(o=>o.siteId=id);SITES.push(st)}}
 }
 const lowZ=()=>map.getZoom()<=10;
+function doUndo(){const u=UNDO.pop();if(!u){toast('Rien à annuler');return}if(draw)cancelDraw();if(editing){editing=null;drawLayer.clearLayers()}
+  const o=JSON.parse(u.d),keep=selId;B.spots=o.spots;B.mine=o.mine;saveB();buildAll();renderMarkers();
+  const k=keep&&byId.get(keep);if(k){$('#spot').hidden=false;renderSpot(k);drawSel(k)}else if(keep)closeSpot();if(tab==='book')renderDrawer();toast('Annulé : '+u.l)}
 function buildAll(){
   const pts=expand(),uf=mergeFF(pts);
   ALL=pts.concat(friendSpots(),FF.filter(o=>!uf.has(o)),B.mine.map(m=>({...m,src:'perso',lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
@@ -1277,9 +1286,9 @@ function refreshSpot(id){const s=byId.get(id);if(!s)return;derive(s);updMarker(s
 function guideHTML(s){const b=bkr(s.id),ov=b.ov;if(!ov||!ov.pr||ov.gd||s.src==='perso')return '';const p0=prOf(s),add=ov.pr.filter(k=>!p0.has(k));if(!add.length)return '';
   const was=prList({pr:p0}).map(k=>PRAC[k][0].toLowerCase()).join(', ');
   return add.map(k=>{const nm=PRAC[k][0],Z=(b.dangers||[]).filter(d=>d.pr===k),st=Z.some(d=>d.type==='start'),la=Z.some(d=>d.type==='landing'),ln=(b.lines||[]).some(l=>l.pr===k);if(st&&la&&ln)return '';
-    const step=(ok,lab,a,btn)=>`<li class="${ok?'ok':''}"><span>${ok?'✓':''}</span>${esc(lab)}${ok?'':`<button class="btn sm" data-a="${a}" data-p="${k}">${btn}</button>`}</li>`;
+    const step=(ok,lab,a,btn,ty)=>`<li class="${ok?'ok':''}"><span>${ok?'✓':''}</span>${esc(lab)}${ok?`<button class="lnk" style="margin-left:auto" data-a="gdel" data-p="${k}" data-t="${ty}">Supprimer</button>`:`<button class="btn sm" data-a="${a}" data-p="${k}">${btn}</button>`}</li>`;
     return `<div class="guide" style="--c:${PRAC[k][1]}"><b>${esc(nm)} ajouté à cette fiche</b><p class="hint">Trace ce qui lui est propre${was?`, à côté de ce qui existe déjà pour ${esc(was)}`:''}. Tout reste dans ton carnet.</p>
-      <ol>${step(st,'Déco '+nm.toLowerCase(),'gpl','Placer').replace('data-a="gpl"','data-a="gpl" data-t="start"')}${step(la,'Atterro '+nm.toLowerCase(),'gpl','Placer').replace('data-a="gpl"','data-a="gpl" data-t="landing"')}${step(ln,'Ligne du run','gline','Tracer')}</ol>
+      <ol>${step(st,'Déco '+nm.toLowerCase(),'gpl','Placer','start').replace('data-a="gpl"','data-a="gpl" data-t="start"')}${step(la,'Atterro '+nm.toLowerCase(),'gpl','Placer','landing').replace('data-a="gpl"','data-a="gpl" data-t="landing"')}${step(ln,'Ligne du run','gline','Tracer','line')}</ol>
       <button class="lnk" data-a="gdone">Masquer ce guide</button></div>`}).join('')}
 
 /* ---------- correction d'une fiche (orientations, pratiques…) ---------- */
@@ -1306,8 +1315,8 @@ function saveFix(){const m=editing.m,s=byId.get(m.id);if(!s){editing=null;return
   if(!same(m.dirs,o0.dirs))ov.dirs=DIRS.filter(d=>m.dirs.includes(d));
   if(m.prac.length&&!same(m.prac,prList({pr:prOf(s)})))ov.pr=PORD.filter(k=>m.prac.includes(k));
   if(!same(m.access,o0.access))ov.access=Object.keys(ACCESS).filter(k=>m.access.includes(k));
-  const b=bk(s.id);if(b.ov&&b.ov.gd&&ov.pr)ov.gd=1;if(Object.keys(ov).length)b.ov=ov;else delete b.ov;if(!Object.keys(b).length)delete B.spots[s.id];
-  saveB();editing=null;refreshSpot(s.id);if(guideHTML(s))setTimeout(()=>{const g=$('#spot .guide');if(g)g.scrollIntoView({block:'center',behavior:'smooth'})},80);toast(Object.keys(ov).length?'Fiche corrigée dans ton carnet':'Aucune correction : infos d’origine')}
+  undoPoint('Correction de la fiche');const b=bk(s.id);if(b.ov&&b.ov.gd&&ov.pr)ov.gd=1;if(Object.keys(ov).length)b.ov=ov;else delete b.ov;if(!Object.keys(b).length)delete B.spots[s.id];
+  saveB();editing=null;refreshSpot(s.id);toastU(Object.keys(ov).length?'Fiche corrigée dans ton carnet':'Aucune correction : infos d’origine');if(guideHTML(s))setTimeout(()=>{const g=$('#spot .guide');if(g)g.scrollIntoView({block:'center',behavior:'smooth'})},80)}
 
 /* ---------- spot perso : édition ---------- */
 function editHTML(m,isNew){
@@ -1331,8 +1340,8 @@ function openEdit(m,isNew){pushSheet();
 }
 function saveEdit(){
   const m=editing.m;m.name=$('#eN').value.trim()||'Spot sans nom';m.sh=$('#eSh').value===''?null:+$('#eSh').value;m.lh=$('#eLh').value===''?null:+$('#eLh').value;m.desc=$('#eD').value;
-  const i=B.mine.findIndex(x=>x.id===m.id);if(i>=0)B.mine[i]=m;else B.mine.push(m);
-  saveB();editing=null;drawLayer.clearLayers();buildAll();renderMarkers();openSpot(m.id);if(tab==='book')renderDrawer();toast('Spot enregistré dans ton carnet');
+  undoPoint('Spot perso enregistré');const i=B.mine.findIndex(x=>x.id===m.id);if(i>=0)B.mine[i]=m;else B.mine.push(m);
+  saveB();editing=null;drawLayer.clearLayers();buildAll();renderMarkers();openSpot(m.id);if(tab==='book')renderDrawer();toastU('Spot enregistré dans ton carnet');
 }
 
 /* ---------- tracé ---------- */
@@ -1372,17 +1381,19 @@ async function finishDraw(){
   if(!draw)return;const d=draw,pts=d.pts.filter((p,i,a)=>!i||hav(a[i-1],p)>1);
   if(d.kind==='line'&&pts.length<2){toast('Il faut au moins 2 points');return}
   if(!pts.length){toast('Place au moins un point');return}
-  cancelDraw();const id=d.ctx.spot,b=bk(id);
+  const zl=d.kind==='zone'?(d.ctx.type==='start'?'Déco':'Atterro')+(d.ctx.pr?' '+PRAC[d.ctx.pr][0].toLowerCase():'')+' ajouté':d.kind==='line'?'Ligne ajoutée':d.kind==='ledit'?'Tracé modifié':'Danger ajouté';
+  if(d.kind==='ledit'&&pts.length<2){toast('Il faut au moins 2 points');return}
+  cancelDraw();undoPoint(zl);const id=d.ctx.spot,b=bk(id);
   if(d.kind==='ledit'){if(pts.length<2){toast('Il faut au moins 2 points');return}toast('Altitudes en cours…');let el=[];try{el=await elevations(pts)}catch(e){toast('Altitudes indisponibles, tracé enregistré sans profil')}
     const p3=pts.map((p,i)=>[+p[0].toFixed(5),+p[1].toFixed(5),el[i]!=null?Math.round(el[i]):null]);
     if(d.ctx.perso){const pl=(b.lines||[]).find(x=>x.id===d.ctx.lid);if(pl)pl.pts=p3}else{(b.lov=b.lov||{})[d.ctx.lid]=p3}
-    saveB();refreshSpot(id);toast('Tracé enregistré dans ton carnet');return}
+    saveB();refreshSpot(id);toastU('Tracé enregistré dans ton carnet');return}
   if(d.kind==='line'){
     if(d.ctx.to&&hav(pts[pts.length-1],d.ctx.to)>40)pts.push(d.ctx.to);
     let el=[];try{el=await elevations(pts)}catch(e){toast('Altitudes indisponibles, ligne enregistrée sans profil')}
     (b.lines=b.lines||[]).push({id:uid(),name:d.ctx.name,diff:d.ctx.diff==='null'?null:d.ctx.diff,...(d.ctx.pr?{pr:d.ctx.pr}:{}),pts:pts.map((p,i)=>[+p[0].toFixed(5),+p[1].toFixed(5),el[i]??null])});
   }else{(b.dangers=b.dangers||[]).push({id:uid(),type:d.ctx.type,comment:d.ctx.comment,...(d.ctx.pr?{pr:d.ctx.pr}:{}),pts:pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])})}
-  saveB();refreshSpot(id);
+  saveB();refreshSpot(id);toastU(zl);
 }
 async function newSpotAt(ll){
   let sh=null;try{sh=Math.round((await elevations([ll]))[0])}catch(e){}
@@ -1470,6 +1481,7 @@ function drawerHTML(){
     const e=Object.entries(B.spots),cnt=f=>e.filter(([,v])=>f(v)).length,nv=e.reduce((a,[,v])=>a+((v.vols||[]).length),0);
     const lst=(f,emp)=>{const ids=e.filter(([id,v])=>f(v)&&byId.get(id)).map(([id])=>byId.get(id));return ids.length?`<ul class="list">${ids.map(s=>`<li><button data-open="${esc(s.id)}">${esc(s.name)}<small>${s.sh?fmt(s.sh)+' m':''}${(bkr(s.id).vols||[]).length?' · '+bkr(s.id).vols.length+' vol(s)':''}</small></button></li>`).join('')}</ul>`:`<p class="hint">${emp}</p>`};
     return `<div class="dh"><div><h2>Mon carnet</h2></div><button class="x" data-a="closeDrawer" aria-label="Fermer">×</button></div><div class="db">
+    ${UNDO.length?`<button class="btn sm" data-a="undo">Annuler : ${esc(UNDO[UNDO.length-1].l)}</button>`:''}
     <div class="stat"><div><b>${cnt(v=>v.st==='fait')}</b><span>spots volés</span></div><div><b>${nv}</b><span>vols notés</span></div><div><b>${cnt(v=>v.st==='afaire')}</b><span>à faire</span></div></div>
     <div class="row"><button class="btn pri" data-a="newspot">+ Ajouter un spot</button></div>
     <h3>Favoris</h3>${lst(v=>v.fav,'Ajoute des favoris depuis une fiche spot.')}
@@ -1646,6 +1658,7 @@ $('#drawer').addEventListener('click',e=>{
   if(t.dataset.open){openSpot(t.dataset.open);return}
   const a=t.dataset.a;
   if(a==='closeDrawer'){closeDrawer();syncBack()}
+  else if(a==='undo'){doUndo()}
   else if(a==='reset'){S.F=JSON.parse(JSON.stringify(DEF.F));saveS();renderMarkers();renderDrawer()}
   else if(a==='wxgo'){t.disabled=true;colorWind().finally(()=>{t.disabled=false})}
   else if(a==='wxoff'){wxOn=false;S.F.wind='all';saveS();refreshIcons();renderMarkers();renderDrawer()}
@@ -1698,25 +1711,28 @@ $('#spot').addEventListener('click',e=>{
   if(a==='close'){closeSpot();syncBack()}
   else if(a==='cancelEdit'&&editing&&editing.fix){endFix();return}
   else if(a==='cancelEdit'){const was=editing&&!editing.isNew?editing.m.id:null;editing=null;drawLayer.clearLayers();$('#spot').hidden=true;$('#spot').innerHTML='';if(was)openSpot(was);else syncBack()}
-  else if(a==='delspot'){if(t.dataset.sure){const id=editing.m.id;B.mine=B.mine.filter(m=>m.id!==id);delete B.spots[id];saveB();editing=null;drawLayer.clearLayers();$('#spot').hidden=true;buildAll();renderMarkers();if(tab==='book')renderDrawer();toast('Spot supprimé')}else{t.dataset.sure='1';t.textContent='Confirmer la suppression'}}
+  else if(a==='delspot'){if(t.dataset.sure){undoPoint('Spot supprimé');const id=editing.m.id;B.mine=B.mine.filter(m=>m.id!==id);delete B.spots[id];saveB();editing=null;drawLayer.clearLayers();$('#spot').hidden=true;buildAll();renderMarkers();if(tab==='book')renderDrawer();toastU('Spot supprimé')}else{t.dataset.sure='1';t.textContent='Confirmer la suppression'}}
   else if(!s)return;
   else if(a==='go'){openSpot(t.dataset.id)}
   else if(a==='fix'){openFix(byId.get(selId))}
-  else if(a==='unfix'&&editing){const id=editing.m.id,b=B.spots[id];if(b){delete b.ov;if(!Object.keys(b).length)delete B.spots[id]}saveB();editing=null;refreshSpot(id);toast('Infos d’origine rétablies')}
+  else if(a==='unfix'&&editing){undoPoint('Infos d’origine rétablies');const id=editing.m.id,b=B.spots[id];if(b){delete b.ov;if(!Object.keys(b).length)delete B.spots[id]}saveB();editing=null;refreshSpot(id);toastU('Infos d’origine rétablies')}
   else if(a==='line'){selectLine(+t.dataset.i)}
   else if(a==='st'){const b=bk(s.id),v=t.dataset.v;if(v==='fav')b.fav=!b.fav;else b.st=b.st===v?'':v;saveB();refreshSpot(s.id)}
-  else if(a==='delvol'){const b=bk(s.id);b.vols.splice(+t.dataset.i,1);saveB();refreshSpot(s.id)}
+  else if(a==='delvol'){undoPoint('Vol supprimé');const b=bk(s.id);b.vols.splice(+t.dataset.i,1);saveB();refreshSpot(s.id);toastU('Vol supprimé')}
   else if(a==='addline'){$('#lineF').hidden=false;$('#lineN').focus()}
   else if(a==='adddanger'){$('#dangF').hidden=false;$('#dangT').focus()}
   else if(a==='addzone'){$('#zoneF').hidden=false;$('#zoneT').focus()}
   else if(a==='gpl'){const k=t.dataset.p,ty=t.dataset.t;startDraw('zone',{spot:s.id,type:ty,comment:'',pr:k});$('#drawMsg').textContent=(ty==='start'?'Déco ':'Atterro ')+PRAC[k][0].toLowerCase()+' : clique un point, ou plusieurs pour dessiner la zone'}
   else if(a==='gline'){const k=t.dataset.p;$('#lineF').hidden=false;$('#lineN').value='Run '+PRAC[k][0].toLowerCase();$('#lineP').value=k;$('#lineF').scrollIntoView({block:'center',behavior:'smooth'});$('#lineD').focus()}
-  else if(a==='gdone'){const b=bk(s.id);if(b.ov){b.ov.gd=1;saveB()}renderSpot(s)}
+  else if(a==='gdone'){const b=bk(s.id);if(b.ov){undoPoint('Guide masqué');b.ov.gd=1;saveB()}renderSpot(s);toastU('Guide masqué')}
+  else if(a==='gdel'){const b=bk(s.id),k=t.dataset.p,ty=t.dataset.t,lb=(ty==='line'?'Ligne du run supprimée':(ty==='start'?'Déco ':'Atterro ')+PRAC[k][0].toLowerCase()+' supprimé');undoPoint(lb);
+    if(ty==='line'){const i=(b.lines||[]).map(l=>l.pr).lastIndexOf(k);if(i>=0)b.lines.splice(i,1);if(b.lines&&!b.lines.length)delete b.lines}else{const i=(b.dangers||[]).map(d=>d.pr===k&&d.type===ty).lastIndexOf(true);if(i>=0)b.dangers.splice(i,1);if(b.dangers&&!b.dangers.length)delete b.dangers}
+    saveB();refreshSpot(s.id);toastU(lb)}
   else if(a==='ledit'){startLineEdit(s,+t.dataset.i)}
-  else if(a==='lreset'){const b=bk(s.id);if(b.lov){delete b.lov[t.dataset.id];if(!Object.keys(b.lov).length)delete b.lov}if(!Object.keys(b).length)delete B.spots[s.id];saveB();refreshSpot(s.id);toast('Tracé d’origine rétabli')}
+  else if(a==='lreset'){undoPoint('Tracé d’origine rétabli');const b=bk(s.id);if(b.lov){delete b.lov[t.dataset.id];if(!Object.keys(b.lov).length)delete b.lov}if(!Object.keys(b).length)delete B.spots[s.id];saveB();refreshSpot(s.id);toastU('Tracé d’origine rétabli')}
   else if(a==='hide'){$('#'+t.dataset.t).hidden=true}
-  else if(a==='delline'){const b=bk(s.id);b.lines=(b.lines||[]).filter(l=>l.id!==t.dataset.id);selLine=null;saveB();refreshSpot(s.id)}
-  else if(a==='deldanger'){const b=bk(s.id);b.dangers=(b.dangers||[]).filter(l=>l.id!==t.dataset.id);if(!b.dangers.length)delete b.dangers;if(!Object.keys(b).length)delete B.spots[s.id];saveB();refreshSpot(s.id)}
+  else if(a==='delline'){undoPoint('Ligne supprimée');const b=bk(s.id);b.lines=(b.lines||[]).filter(l=>l.id!==t.dataset.id);selLine=null;saveB();refreshSpot(s.id);toastU('Ligne supprimée')}
+  else if(a==='deldanger'){const b=bk(s.id),dd=(b.dangers||[]).find(l=>l.id===t.dataset.id),lb=dd&&(dd.type==='start'?'Déco supprimé':dd.type==='landing'?'Atterro supprimé':'Danger supprimé')||'Supprimé';undoPoint(lb);b.dangers=(b.dangers||[]).filter(l=>l.id!==t.dataset.id);if(!b.dangers.length)delete b.dangers;if(!Object.keys(b).length)delete B.spots[s.id];saveB();refreshSpot(s.id);toastU(lb)}
   else if(a==='edit'){const m=B.mine.find(x=>x.id===s.id);if(m)openEdit(m,false)}
   else if(a==='glide'){const w=s.wp||[s.lat,s.lng,null];openGlide({ll:[w[0],w[1]],h:w[2]??s.alt??null})}
 });
@@ -1727,7 +1743,7 @@ $('#spot').addEventListener('submit',e=>{
   if(f.id==='editF'){saveEdit();return}
   if(f.id==='fixF'){saveFix();return}
   const s=byId.get(selId);if(!s)return;
-  if(f.id==='volF'){const b=bk(s.id);(b.vols=b.vols||[]).unshift({d:$('#volD').value||today(),l:$('#volL').value,c:$('#volC').value.trim()});b.vols.sort((x,y)=>y.d.localeCompare(x.d));if(!b.st||b.st==='afaire')b.st='fait';saveB();refreshSpot(s.id);toast('Vol noté')}
+  if(f.id==='volF'){undoPoint('Vol noté');const b=bk(s.id);(b.vols=b.vols||[]).unshift({d:$('#volD').value||today(),l:$('#volL').value,c:$('#volC').value.trim()});b.vols.sort((x,y)=>y.d.localeCompare(x.d));if(!b.st||b.st==='afaire')b.st='fait';saveB();refreshSpot(s.id);toastU('Vol noté')}
   else if(f.id==='lineF'){const p=$('#lineP').value||null,Z=s.D.filter(d=>d.perso&&d.pr===p&&p),ce=d=>d&&[d.pts.reduce((a,q)=>a+q[0],0)/d.pts.length,d.pts.reduce((a,q)=>a+q[1],0)/d.pts.length];
     const fr=ce(Z.find(d=>d.type==='start')),to=ce(Z.find(d=>d.type==='landing'));startDraw('line',{spot:s.id,name:$('#lineN').value.trim()||'Ligne perso',diff:$('#lineD').value,pr:p,to});
     if(fr){addDrawPt(fr);$('#drawMsg').textContent='Le départ est sur ton déco. Clique les points du run'+(to?', puis Terminer : la ligne finit à ton atterro.':'.')}}
@@ -1745,6 +1761,8 @@ $('#glidebar').addEventListener('change',e=>{if(!glide||!glide.ll)return;const h
 map.on('dblclick',e=>{if(draw&&draw.kind!=='spot'&&draw.kind!=='ledit'){L.DomEvent.stop(e);finishDraw()}});
 let vT;map.on('moveend',()=>{clearTimeout(vT);vT=setTimeout(()=>{const c=map.getCenter();store.set(K.view,{c:[+c.lat.toFixed(5),+c.lng.toFixed(5)],z:map.getZoom()})},400);drawAllLines();clearTimeout(bioT);bioT=setTimeout(loadBio,350)});
 let zBand=map.getZoom()>=9,sBand=lowZ();map.on('zoomend',()=>{$('#map').classList.toggle('lbl',map.getZoom()>=12);const b=map.getZoom()>=9;if(wxOn&&b!==zBand)for(const s of ALL)if(s.src!=='ffvl')updMarker(s);zBand=b;if(lowZ()!==sBand){sBand=lowZ();renderMarkers()}});
+$('#toast').addEventListener('click',e=>{if(e.target.closest('[data-undo]')){$('#toast').classList.remove('on','act');doUndo()}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.matches('input,textarea,select')&&UNDO.length){e.preventDefault();doUndo()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.matches('input,textarea,select'))return;setTimeout(syncBack,0);if(draw)cancelDraw();else if(glide)closeGlide();else if(tab)closeDrawer();else if(editing&&editing.fix)endFix();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true}else if(selId)closeSpot()});
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#s=(.+)$/);if(m&&decodeURIComponent(m[1])!==selId)openFromHash()});
 
