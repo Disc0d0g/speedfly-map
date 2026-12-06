@@ -326,7 +326,7 @@ const API='https://speedflyingmap.ch/api/places';
 const BIO='https://biodiv-sports.fr/api/v2/sensitivearea/?format=geojson&practices=3&language=fr&period=ignore&limit=500';
 const GEOPF_WMS='https://data.geopf.fr/wms-v/ows';
 const CH_WMS='https://wms.geo.admin.ch/';
-const K={gh:'sfx.gh.v1',fr:'sfx.friends.v1',ffvl:'sfx.ffvl.v2',ffvl1:'sfx.ffvl.v1',data:'sfx.data.v1',book:'sfx.book.v1',set:'sfx.settings.v1',view:'sfx.view.v1'};
+const K={comm:'sfx.comm.v1',gh:'sfx.gh.v1',fr:'sfx.friends.v1',ffvl:'sfx.ffvl.v2',ffvl1:'sfx.ffvl.v1',data:'sfx.data.v1',book:'sfx.book.v1',set:'sfx.settings.v1',view:'sfx.view.v1'};
 const DIRS=['N','NE','E','SE','S','SW','W','NW'];
 const DEG={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315};
 const DFR={N:'N',NE:'NE',E:'E',SE:'SE',S:'S',SW:'SO',W:'O',NW:'NO'};
@@ -371,6 +371,7 @@ if(!S.soMig){if(Array.isArray(S.F.pr)&&!S.F.pr.includes('so'))S.F.pr.push('so');
 const saveS=()=>store.set(K.set,S);
 applyPal();
 const B=store.get(K.book,{});B.spots=B.spots||{};B.mine=B.mine||[];
+let COMM=store.get(K.comm,{spots:{},mine:[]});const commOf=id=>(COMM.spots&&COMM.spots[id])||{};
 /* chaque entrée du carnet garde l'heure de sa dernière modification, pour fusionner sans perte entre appareils */
 let snap=null;
 function bookKeys(b){const m=new Map();for(const[id,e]of Object.entries(b.spots||{}))if(e&&typeof e==='object')m.set('s:'+id,e);(b.mine||[]).forEach(x=>x&&x.id&&m.set('m:'+x.id,x));return m}
@@ -616,7 +617,7 @@ const lineDh=s=>{const v=(s.lines||[]).map(l=>l.dh).filter(x=>x!=null);return v.
 function prOf(s){
   const p=new Set();
   if(s.src==='ffvl'){s.pr0.forEach(x=>p.add(x));return p}
-  if(s.src==='perso'||s.src==='ami'){(s.prac&&s.prac.length?s.prac:[(s.launch||[]).includes('ski')?'sr':'sf']).forEach(x=>p.add(x));return p}
+  if(s.src==='perso'||s.src==='ami'||s.src==='comm'){(s.prac&&s.prac.length?s.prac:[(s.launch||[]).includes('ski')?'sr':'sf']).forEach(x=>p.add(x));return p}
   if(s.ff)s.ff.pr0.forEach(x=>p.add(x));
   const sr=s.srcs||new Set([s.src]);if(sr.has('sr'))p.add('sr');
   if(sr.has('sfm')){const la=s.launch||[],sa=s.soar||la.includes('soar'),gr=la.filter(x=>x!=='soar'),dh=lineDh(s);
@@ -626,15 +627,15 @@ function prOf(s){
   return p;
 }
 function derive(s){
-  const b=bkr(s.id),ov=b.ov;
+  const b=bkr(s.id),c=commOf(s.id),ov=b.ov||c.ov;
   /* corrections perso (carnet) : nom, orientations, pratiques, accès ; les valeurs d'origine restent en mémoire */
   if(!s._o0)s._o0={name:s.name,dirs:s.dirs||[],access:s.access||[],dsrc:s.dsrc};const o0=s._o0;
   s.name=ov&&ov.name||o0.name;s.dirs=ov&&ov.dirs?ov.dirs.slice():o0.dirs;s.access=ov&&ov.access?ov.access.slice():o0.access;
   s.pr=ov&&ov.pr&&ov.pr.length?new Set(ov.pr):prOf(s);
-  const lov=b.lov||{};
-  s.L=s.lines.map(l=>l.id&&lov[l.id]?mkLine({...l,pts:lov[l.id],sh:undefined,lh:undefined,loop:false,approx:false,edited:true,_dp:undefined}):l).concat((b.lines||[]).map(l=>mkLine({...l,perso:true})));
-  const zov=b.zov||{};s.hidden=!!b.hide;
-  s.D=s.dangers.map(d=>d.id&&zov[d.id]?{...d,pts:zov[d.id],edited:true}:d).concat((b.dangers||[]).map(d=>({...d,perso:true})));
+  const lov={...(c.lov||{}),...(b.lov||{})},myL=new Set((b.lines||[]).map(l=>l.id)),ed=l=>l.id&&lov[l.id]?mkLine({...l,pts:lov[l.id],sh:undefined,lh:undefined,loop:false,approx:false,edited:true,_dp:undefined}):l;
+  s.L=s.lines.map(ed).concat((c.lines||[]).filter(l=>l&&Array.isArray(l.pts)&&l.pts.length>1&&!myL.has(l.id)).map(l=>ed(mkLine({...l,comm:true}))),(b.lines||[]).map(l=>mkLine({...l,perso:true})));
+  const zov={...(c.zov||{}),...(b.zov||{})},myD=new Set((b.dangers||[]).map(d=>d.id));s.hidden=b.hide!=null?!!b.hide:!!c.hide;
+  s.D=s.dangers.map(d=>d.id&&zov[d.id]?{...d,pts:zov[d.id],edited:true}:d).concat((c.dangers||[]).filter(d=>d&&Array.isArray(d.pts)&&!myD.has(d.id)).map(d=>zov[d.id]?{...d,pts:zov[d.id],comm:true,edited:true}:{...d,comm:true}),(b.dangers||[]).map(d=>({...d,perso:true})));
   const dhs=s.L.map(l=>l.dh).filter(v=>v>0);
   s.dh=dhs.length?Math.max(...dhs):(s.sh!=null&&s.lh!=null?s.sh-s.lh:null);
   const gl=s.L.map(l=>l.glide).filter(v=>v>0);
@@ -676,7 +677,8 @@ function doUndo(){const u=UNDO.pop();if(!u){toast('Rien à annuler');return}if(d
   const k=keep&&byId.get(keep);if(k){$('#spot').hidden=false;renderSpot(k);drawSel(k)}else if(keep)closeSpot();if(tab==='book')renderDrawer();toast('Annulé : '+u.l)}
 function buildAll(){
   const pts=expand(),uf=mergeFF(pts);
-  ALL=pts.concat(friendSpots(),FF.filter(o=>!uf.has(o)),B.mine.map(m=>({...m,src:'perso',lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
+  const myIds=new Set(B.mine.map(m=>m.id));
+  ALL=pts.concat(friendSpots(),FF.filter(o=>!uf.has(o)),(COMM.mine||[]).filter(m=>m&&m.id&&!myIds.has(m.id)&&typeof m.lat==='number'&&typeof m.lng==='number').map(m=>({...m,src:'comm',desc:String(m.desc||''),lines:[],dangers:[],dirs:(m.dirs||[]).filter(d=>DEG[d]!=null),launch:m.launch||[],access:m.access||[],prac:m.prac||[]})),B.mine.map(m=>({...m,src:'perso',lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
   ALL.forEach(derive);byId=new Map(ALL.map(s=>[s.id,s]));migrateBook();buildSites();
 }
 async function loadData(force){
@@ -1117,7 +1119,7 @@ function linesHTML(s){
   const hideD=s.lines.length===1;
   return s.L.map((l,i)=>{const[dt,dc]=dif(l.diff);
     return `<div class="ln${selLine===i?' on':''}" data-a="line" data-i="${i}" tabindex="0" role="button" aria-pressed="${selLine===i}">
-    <div class="lnh"><i style="background:${dc}"></i><b>${esc(l.name||'Ligne '+(i+1))}</b><small>${dt}${l.perso?' · perso':''}${l.cliff?' · déco falaise':''}</small></div>
+    <div class="lnh"><i style="background:${dc}"></i><b>${esc(l.name||'Ligne '+(i+1))}</b><small>${dt}${l.perso?' · perso':l.comm?' · partagée':''}${l.cliff?' · déco falaise':''}</small></div>
     <div class="lnf"><span>${fmt(l.sh)} → ${fmt(l.lh)} m</span><span>${l.dh==null?'dénivelé ?':l.dh>=30?fmt(l.dh)+' m de dénivelé':'dénivelé ≈ 0'}</span><span>${km(l.dist)}</span>${l.glide?`<span>finesse ${fmt(l.glide,1)}</span>`:''}
 ${l._dp&&l._dp.mx>0?`<span class="slp">pente max ≈ ${fmt(l._dp.mx)}°</span>`:''}</div>
     ${l.approx?'<p class="hint">Tracé indicatif : ligne droite du déco au posé.</p>':''}${l.loop?'<p class="hint">Tracé d’origine en boucle (retour vers le déco, sans doute la remontée) : seule la descente jusqu’au point bas est affichée.</p>':''}
@@ -1126,13 +1128,13 @@ ${l._dp&&l._dp.mx>0?`<span class="slp">pente max ≈ ${fmt(l._dp.mx)}°</span>`:
 }
 const isZone=d=>d.type==='landing'||d.type==='start';
 function zonesHTML(s){const Z=s.D.filter(isZone),ctr=d=>[d.pts.reduce((a,p)=>a+p[0],0)/d.pts.length,d.pts.reduce((a,p)=>a+p[1],0)/d.pts.length];
-  return `<h3>Décos et atterros perso, zones <small>${Z.length||''}</small></h3>${Z.length?`<ul class="dang">${Z.map(d=>{const[lab,col]=DANGER[d.type],c=ctr(d);return `<li><b><i class="dot" style="background:${col}"></i>${esc(d.pts.length>2?lab:d.type==='start'?'Décollage':'Atterrissage')}${d.pr&&PRAC[d.pr]?`<span class="ptag" style="--c:${PRAC[d.pr][1]}">${esc(plab(d.pr))}</span>`:''}${d.perso?' (perso)':''}</b>${d.comment?`<small>${esc(d.comment)}</small>`:''}<span class="zl"><a class="small" href="https://www.google.com/maps/dir/?api=1&destination=${c[0].toFixed(5)},${c[1].toFixed(5)}" target="_blank" rel="noopener">Itinéraire</a>${d.id?`<button class="lnk" data-a="zedit" data-id="${esc(d.id)}">Modifier</button>`:''}${d.edited?`<button class="lnk" data-a="zreset" data-id="${esc(d.id)}">Revenir à l’original</button>`:''}${d.perso?`<button class="lnk" data-a="deldanger" data-id="${esc(d.id)}">Supprimer</button>`:''}</span></li>`}).join('')}</ul>`:''}
+  return `<h3>Décos et atterros perso, zones <small>${Z.length||''}</small></h3>${Z.length?`<ul class="dang">${Z.map(d=>{const[lab,col]=DANGER[d.type],c=ctr(d);return `<li><b><i class="dot" style="background:${col}"></i>${esc(d.pts.length>2?lab:d.type==='start'?'Décollage':'Atterrissage')}${d.pr&&PRAC[d.pr]?`<span class="ptag" style="--c:${PRAC[d.pr][1]}">${esc(plab(d.pr))}</span>`:''}${d.perso?' (perso)':d.comm?' (partagé)':''}</b>${d.comment?`<small>${esc(d.comment)}</small>`:''}<span class="zl"><a class="small" href="https://www.google.com/maps/dir/?api=1&destination=${c[0].toFixed(5)},${c[1].toFixed(5)}" target="_blank" rel="noopener">Itinéraire</a>${d.id?`<button class="lnk" data-a="zedit" data-id="${esc(d.id)}">Modifier</button>`:''}${d.edited?`<button class="lnk" data-a="zreset" data-id="${esc(d.id)}">Revenir à l’original</button>`:''}${d.perso?`<button class="lnk" data-a="deldanger" data-id="${esc(d.id)}">Supprimer</button>`:''}</span></li>`}).join('')}</ul>`:''}
   <button class="btn sm" data-a="addzone">+ Ajouter un déco ou un atterro</button>
   <form id="zoneF" class="f" hidden><select id="zoneT"><option value="landing">Atterrissage</option><option value="start">Décollage</option></select><select id="zoneP" aria-label="Pratique"><option value="">Toutes les pratiques</option>${prList(s).map(k=>`<option value="${k}">${esc(PRAC[k][0])}</option>`).join('')}</select><input id="zoneC" placeholder="Nom ou commentaire (ex. pré du bas, à éviter en été)"><p class="hint">Un clic sur la carte pour un point, ou plusieurs clics pour dessiner la zone.</p><div class="row"><button class="btn pri">Placer sur la carte</button><button type="button" class="btn ghost" data-a="hide" data-t="zoneF">Annuler</button></div></form>`}
 function dangersHTML(s){
   const D=s.D.filter(d=>!isZone(d));
   if(!D.length)return '<p class="hint">Rien de signalé. Ça ne veut pas dire qu’il n’y a rien : repère les câbles sur place.</p>';
-  return `<ul class="dang">${D.map(d=>{const[lab,col]=DANGER[d.type]||DANGER.custom;return `<li><b><i class="dot" style="background:${col}"></i>${esc(lab)}${d.perso?' (perso)':''}</b>${d.comment?`<small>${esc(d.comment)}</small>`:''}<span class="zl">${d.id&&d.pts&&d.pts.length?`<button class="lnk" data-a="zedit" data-id="${esc(d.id)}">Modifier</button>`:''}${d.edited?`<button class="lnk" data-a="zreset" data-id="${esc(d.id)}">Revenir à l’original</button>`:''}${d.perso?`<button class="lnk" data-a="deldanger" data-id="${esc(d.id)}">Supprimer</button>`:''}</span></li>`}).join('')}</ul>`;
+  return `<ul class="dang">${D.map(d=>{const[lab,col]=DANGER[d.type]||DANGER.custom;return `<li><b><i class="dot" style="background:${col}"></i>${esc(lab)}${d.perso?' (perso)':d.comm?' (partagé)':''}</b>${d.comment?`<small>${esc(d.comment)}</small>`:''}<span class="zl">${d.id&&d.pts&&d.pts.length?`<button class="lnk" data-a="zedit" data-id="${esc(d.id)}">Modifier</button>`:''}${d.edited?`<button class="lnk" data-a="zreset" data-id="${esc(d.id)}">Revenir à l’original</button>`:''}${d.perso?`<button class="lnk" data-a="deldanger" data-id="${esc(d.id)}">Supprimer</button>`:''}</span></li>`}).join('')}</ul>`;
 }
 let windyFor=null;
 function wpt(s){return[(+s.wp[0]).toFixed(3),(+s.wp[1]).toFixed(3)]}
@@ -1161,6 +1163,7 @@ function srcHTML(s,f){
   if(og.has('gmap'))it.push(`Carte Google My Maps ${A(SR_MAP,'« Spots de Speedriding »')}.`);
   if(og.has('sc'))it.push(`${A(SC_URL,'speed-chamonix.com')}, secteurs de speed riding.`);
   const dup=(s.also||[]).concat(...s.lines.map(l=>l.also||[]));if(dup.length)it.push('Doublons regroupés : '+dup.map(a=>'« '+esc(a.name)+' »').join(', ')+'.');
+  const cc=commOf(s.id);if(s.src==='comm')it.push('Spot ajouté par la communauté Speedfly map.');else if(!bkr(s.id).ov&&(cc.ov||cc.lov||cc.zov||cc.lines||cc.dangers))it.push('Corrections partagées par la communauté Speedfly map'+(COMM.date?' (publiées le '+new Date(COMM.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+')':'')+'.');
   const ov=bkr(s.id).ov,cw=[ov&&ov.name&&'nom',ov&&ov.dirs&&'orientations',ov&&ov.pr&&'pratiques',ov&&ov.access&&'accès',s.L.some(l=>l.edited)&&'tracé des lignes'].filter(Boolean);
   if(cw.length)it.push('Corrigé par toi : '+cw.join(', ')+' (dans ton carnet).');
   if(s.src!=='ffvl'&&s.src!=='perso'&&s.src!=='ami'&&!(ov&&ov.dirs))it.push(s.dsrc&&s.dsrc.length?'Orientations : '+esc(s.dsrc.join(', '))+'.':'Orientations : aucune source ne les donne.');
@@ -1296,7 +1299,7 @@ function openHide(s){if(!s)return;pushSheet();editing={m:{id:s.id},isNew:false,f
   </div>`;const sb=$('#spot .sb');if(sb)sb.scrollTop=0}
 function hideSpot(id){const s=byId.get(id);if(!s)return;undoPoint('Spot masqué');bk(id).hide=1;saveB();closeSpot();
   buildAll();renderMarkers();if(tab==='book')renderDrawer();toastU('« '+s.name+' » masqué')}
-function unhide(id){const b=B.spots[id];if(!b||!b.hide)return;undoPoint('Spot réaffiché');delete b.hide;if(!Object.keys(b).length)delete B.spots[id];saveB();buildAll();renderMarkers();if(tab==='book')renderDrawer();const s=byId.get(id);if(s&&selId===id)renderSpot(s);toastU('Spot réaffiché')}
+function unhide(id){const b=B.spots[id],ch=commOf(id).hide;if(!(b&&b.hide)&&!ch)return;undoPoint('Spot réaffiché');if(ch)bk(id).hide=0;else{delete b.hide;if(!Object.keys(b).length)delete B.spots[id]}saveB();buildAll();renderMarkers();if(tab==='book')renderDrawer();const s=byId.get(id);if(s&&selId===id)renderSpot(s);toastU('Spot réaffiché')}
 function mergeInto(fromId,toId){const s=byId.get(fromId),t=byId.get(toId);if(!s||!t)return;undoPoint('Fusion dans « '+t.name+' »');
   const bs=bkr(fromId),bt=bk(toId),one=s.pr.size===1?[...s.pr][0]:null;
   s.L.forEach(l=>{if(!l.pts||l.pts.length<2)return;(bt.lines=bt.lines||[]).push({id:uid(),name:l.name||'Ligne de '+s.name,diff:l.diff??null,...((l.pr||one)?{pr:l.pr||one}:{}),pts:l.pts.map(p=>[p[0],p[1],p[2]??null])})});
@@ -1354,6 +1357,7 @@ function editHTML(m,isNew){
     <span class="lab">Accès</span><div class="chips">${ch('access',ACCESS,m.access)}</div>
     <div class="two"><label><span class="lab">Altitude déco (m)</span><input id="eSh" type="number" value="${m.sh??''}"></label><label><span class="lab">Altitude atterro (m)</span><input id="eLh" type="number" value="${m.lh??''}"></label></div>
     <label class="lab" for="eD">Description</label><textarea id="eD" rows="4">${esc(m.desc||'')}</textarea>
+    <label class="opt"><input type="checkbox" id="ePub" ${m.pub?'checked':''}><span>Spot public<small>Publié pour tout le monde quand tu publies tes corrections. Sinon il reste privé.</small></span></label>
     <div class="row"><button class="btn pri">Enregistrer</button><button type="button" class="btn ghost" data-a="cancelEdit">Annuler</button>${isNew?'':'<button type="button" class="btn ghost" data-a="delspot">Supprimer ce spot</button>'}</div>
   </form>`;
 }
@@ -1364,7 +1368,7 @@ function openEdit(m,isNew){pushSheet();
   if(innerWidth<=720)closeDrawer();
 }
 function saveEdit(){
-  const m=editing.m;m.name=$('#eN').value.trim()||'Spot sans nom';m.sh=$('#eSh').value===''?null:+$('#eSh').value;m.lh=$('#eLh').value===''?null:+$('#eLh').value;m.desc=$('#eD').value;
+  const m=editing.m;m.name=$('#eN').value.trim()||'Spot sans nom';m.sh=$('#eSh').value===''?null:+$('#eSh').value;m.lh=$('#eLh').value===''?null:+$('#eLh').value;m.desc=$('#eD').value;if($('#ePub').checked)m.pub=1;else delete m.pub;
   undoPoint('Spot perso enregistré');const i=B.mine.findIndex(x=>x.id===m.id);if(i>=0)B.mine[i]=m;else B.mine.push(m);
   saveB();editing=null;drawLayer.clearLayers();buildAll();renderMarkers();openSpot(m.id);if(tab==='book')renderDrawer();toastU('Spot enregistré dans ton carnet');
 }
@@ -1531,8 +1535,15 @@ function drawerHTML(){
     :`<p class="hint">Pour retrouver ton carnet sur tous tes appareils : crée un <a href="https://github.com/settings/tokens/new?scopes=gist&description=Speedfly%20carte" target="_blank" rel="noopener">jeton GitHub</a> avec uniquement la case « gist » cochée (choisis une expiration longue), puis colle-le ici. Fais la même chose sur chaque appareil avec le même compte. Le carnet est rangé dans un gist privé de ton compte.</p>
     <form class="f" id="ghF"><input id="ghT" type="password" autocomplete="off" placeholder="ghp_…" aria-label="Jeton GitHub"><button class="btn pri">Relier mon carnet</button></form>`}
     <h3>Carnets d'amis</h3>
-    ${S.friends.length?`<ul class="list">${S.friends.map((f,i)=>{const c=FR.get(f.id);return `<li class="frl"><span>${esc(f.name)}<small>${c&&c.book?(c.book.mine||[]).length+' spot(s) perso · '+Object.values(c.book.spots||{}).filter(e=>e&&e.st==='fait').length+' volé(s)':'pas encore chargé'}</small></span><button class="lnk" data-a="frDel" data-i="${i}">Retirer</button></li>`}).join('')}</ul>`:'<p class="hint">Quand un ami te partage son lien, ouvre-le ici : ses spots perso et ses vols apparaîtront sur ta carte.</p>'}
+    ${S.friends.length?`<ul class="list">${S.friends.map((f,i)=>{const c=FR.get(f.id),nf=c&&c.book?friendFixes(f):0;return `<li class="frl"><span>${esc(f.name)}<small>${c&&c.book?(c.book.mine||[]).length+' spot(s) perso · '+Object.values(c.book.spots||{}).filter(e=>e&&e.st==='fait').length+' volé(s)'+(nf?' · '+nf+' fiche(s) corrigée(s)':''):'pas encore chargé'}</small></span>${nf?`<button class="lnk" data-a="frTake" data-i="${i}">Reprendre ses corrections</button>`:''}<button class="lnk" data-a="frDel" data-i="${i}">Retirer</button></li>`}).join('')}</ul>`:'<p class="hint">Quand un ami te partage son lien, ouvre-le ici : ses spots perso et ses vols apparaîtront sur ta carte.</p>'}
     <form class="f" id="frF"><div class="two"><input id="frL" placeholder="Lien ou identifiant" aria-label="Lien du carnet d'un ami"><input id="frN" placeholder="Prénom" aria-label="Prénom de l'ami"></div><button class="btn">Ajouter un carnet d'ami</button></form>
+    <h3>Partager avec tout le monde</h3>
+    ${(()=>{const cur=commCount(COMM),nx=commCount(commOut());return G.pub?`<p class="small">Version en ligne : ${cur.fiches} fiche(s) corrigée(s), ${cur.spots} spot(s) public(s)${COMM.date?', publiée le '+new Date(COMM.date).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}. Ton carnet en publierait ${nx.fiches} et ${nx.spots}.</p>${commMissing()?`<p class="small warnt">${commMissing()} élément(s) de la version en ligne ne sont pas dans ton carnet : publier maintenant les retirerait pour tout le monde. Récupère-les d’abord.</p><div class="row"><button class="btn" data-a="commTake">Récupérer la version en ligne</button></div>`:''}
+    <div class="row"><button class="btn pri" data-a="pubGo">Publier mes corrections</button><button class="btn ghost" data-a="pubOff">Oublier le jeton</button></div>
+    <p class="hint">Sont publiés : corrections de fiches, tracés, zones, dangers, spots masqués et tes spots marqués « public ». Jamais tes notes, vols, favoris ni spots privés. Les autres voient tes publications sous les leurs : leurs propres corrections passent devant.</p>`
+    :`<p class="hint">Tes corrections restent dans ton carnet. Pour les rendre visibles par tous ceux qui utilisent la carte, la personne qui gère le site publie les siennes avec un jeton GitHub qui peut écrire dans le dépôt ${REPO}. Tes amis t’envoient leur lien de carnet, et tu reprends leurs corrections avant de publier.</p>
+    <details><summary class="small">J’ai un jeton de publication</summary><form class="f" id="pubF"><input id="pubT" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Jeton de publication"><button class="btn">Enregistrer le jeton</button></form>
+    <p class="hint">Jeton « fine-grained » limité au dépôt ${REPO}, avec l’autorisation Contents en lecture et écriture : <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">créer le jeton</a>.</p></details>`})()}
     <h3>Sauvegarde fichier</h3>
     <p class="hint">Copie de secours de ton carnet, ou pour le passer à quelqu'un sans GitHub.</p>
     <div class="row"><button class="btn" data-a="export">Exporter mon carnet</button><button class="btn" data-a="import">Importer un carnet</button><button class="btn ghost" data-a="geojson">Toute la base en GeoJSON</button></div>
@@ -1634,6 +1645,42 @@ async function syncNow(manual){
 }
 function scheduleSync(){if(!G.token)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(false),4000)}
 function shareLink(){return location.origin+location.pathname+'#ami='+encodeURIComponent(G.gist)+'&nom='+encodeURIComponent(G.login||'')}
+/* corrections partagées : fichier data/communaute.json du site, publié par l'administrateur de la carte */
+const REPO='Disc0d0g/speedfly-carte',CFILE='data/communaute.json';
+async function loadComm(){try{const r=await fetch(CFILE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||typeof j!=='object'||!j.spots)return;
+  if(canon(j)===canon(COMM))return;COMM=j;store.set(K.comm,COMM);buildAll();refreshIcons();renderMarkers();const c=selId&&byId.get(selId);if(c)renderSpot(c);if(tab==='book')renderDrawer()}catch(e){}}
+const SHARE_KEYS=['ov','lov','zov','hide','lines','dangers'];
+function commOut(){const priv=new Set(B.mine.filter(m=>!m.pub).map(m=>m.id)),spots={};
+  for(const[id,e]of Object.entries(B.spots)){if(!e||priv.has(id))continue;const o={};
+    for(const k of SHARE_KEYS){let v=e[k];if(v==null)continue;if(k==='ov'){v={...v};delete v.gd;if(!Object.keys(v).length)continue}
+      if(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)continue;if(Array.isArray(v)&&!v.length)continue;o[k]=v}
+    if(Object.keys(o).length)spots[id]=o}
+  const mine=B.mine.filter(m=>m.pub).map(m=>{const x={...m};delete x.pub;return x});
+  return{app:'speedfly-map',v:1,date:new Date().toISOString(),by:G.login||'',spots,mine}}
+const commCount=c=>({fiches:Object.keys(c.spots||{}).length,spots:(c.mine||[]).length,masques:Object.values(c.spots||{}).filter(e=>e.hide).length});
+const b64=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function publishComm(){if(!G.pub)return;const out=commOut(),path='/repos/'+REPO+'/contents/'+CFILE;
+  try{let sha;try{const cur=await gh(path+'?ref=gh-pages',{},G.pub);sha=cur.sha}catch(e){if(e.status!==404)throw e}
+    await gh(path,{method:'PUT',body:JSON.stringify({message:'Corrections partagées ('+(G.login||'appli')+')',content:b64(JSON.stringify(out,null,1)),branch:'gh-pages',...(sha?{sha}:{})})},G.pub);
+    COMM=out;store.set(K.comm,COMM);G.pubLast=Date.now();saveG();buildAll();renderMarkers();toast('Publié : visible par tout le monde d’ici quelques minutes',5000)}
+  catch(e){toast(e.status===401||e.status===403?'Jeton de publication refusé : il faut l’accès « Contents » en écriture sur '+REPO:e.status===404?'Dépôt introuvable avec ce jeton':'Publication impossible pour le moment',6000)}
+  if(tab==='book')renderDrawer()}
+function friendFixes(f){const c=FR.get(f.id),bs=c&&c.book&&c.book.spots||{};let n=0;for(const e of Object.values(bs))if(e&&SHARE_KEYS.some(k=>e[k]!=null&&(!Array.isArray(e[k])||e[k].length)))n++;return n}
+function takeFriendFixes(f){const c=FR.get(f.id);undoPoint('Corrections de '+f.name+' reprises');const n=takeFixes(c&&c.book&&c.book.spots||{});
+  saveB();buildAll();renderMarkers();const s=selId&&byId.get(selId);if(s)renderSpot(s);renderDrawer();toastU(n?n+' fiche'+(n>1?'s':'')+' reprise'+(n>1?'s':'')+' de '+f.name:'Rien de nouveau chez '+f.name)}
+/* la version en ligne revient dans le carnet de la personne qui publie : son carnet devient la référence */
+function commMissing(){const my=commOut();return Object.keys(COMM.spots||{}).filter(id=>!my.spots[id]).length+(COMM.mine||[]).filter(m=>m&&!B.mine.some(x=>x.id===m.id)).length}
+function takeComm(){undoPoint('Version en ligne reprise');const mine=new Set(B.mine.map(m=>m.id));let k=0;(COMM.mine||[]).forEach(m=>{if(m&&m.id&&!mine.has(m.id)){B.mine.push({...m,pub:1});k++}});
+  const n=takeFixes(COMM.spots||{},true);saveB();buildAll();renderMarkers();const s=selId&&byId.get(selId);if(s)renderSpot(s);renderDrawer();toastU('Version en ligne reprise dans ton carnet ('+(n+k)+' élément'+(n+k>1?'s':'')+')')}
+function takeFixes(bs,any){let n=0;
+  for(const[id,e]of Object.entries(bs)){if(!e||(!any&&!byId.get(id)))continue;let used=false;const t=()=>{used=true;return bk(id)};
+    if(e.ov&&!bkr(id).ov){const v={...e.ov};delete v.gd;if(Object.keys(v).length)t().ov=v}
+    for(const k of['lov','zov'])if(e[k])for(const[x,p]of Object.entries(e[k])){const b=bkr(id);if(!(b[k]&&b[k][x])){const tb=t();(tb[k]=tb[k]||{})[x]=p}}
+    if(e.hide!=null&&bkr(id).hide==null)t().hide=e.hide?1:0;
+    for(const k of['lines','dangers'])for(const it of(e[k]||[])){if(!it||!it.id)continue;const b=bkr(id);if(!(b[k]||[]).some(x=>x.id===it.id)){const tb=t();(tb[k]=tb[k]||[]).push({...it})}}
+    if(used)n++}
+  return n}
+
 /* carnets d'amis, en lecture seule */
 S.friends=S.friends||[];const FR=new Map(Object.entries(store.get(K.fr,{})));
 async function loadFriends(force){
@@ -1693,6 +1740,10 @@ $('#drawer').addEventListener('click',e=>{
   const a=t.dataset.a;
   if(a==='closeDrawer'){closeDrawer();syncBack()}
   else if(a==='undo'){doUndo()}
+  else if(a==='pubGo'){const t=e.target.closest('button');if(t.dataset.sure){t.disabled=true;t.textContent='Publication…';publishComm()}else{t.dataset.sure=1;t.textContent='Confirmer la publication'}}
+  else if(a==='pubOff'){delete G.pub;saveG();renderDrawer();toast('Jeton de publication oublié')}
+  else if(a==='commTake'){takeComm()}
+  else if(a==='frTake'){const f=S.friends[+e.target.closest('[data-i]').dataset.i];if(f)takeFriendFixes(f)}
   else if(a==='unhideD'){unhide(t.dataset.id)}
   else if(a==='reset'){S.F=JSON.parse(JSON.stringify(DEF.F));saveS();renderMarkers();renderDrawer()}
   else if(a==='wxgo'){t.disabled=true;colorWind().finally(()=>{t.disabled=false})}
@@ -1714,6 +1765,7 @@ $('#drawer').addEventListener('click',e=>{
 });
 $('#drawer').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.id==='ghF')ghConnect($('#ghT').value);
+  if(f.id==='pubF'){const v=$('#pubT').value.trim();if(!v)return;G.pub=v;saveG();renderDrawer();toast('Jeton de publication enregistré')}
   else if(f.id==='frF'){const v=$('#frL').value.trim(),m=v.match(/ami=([0-9a-f]+)/i)||v.match(/gist\.github\.com\/[^/]+\/([0-9a-f]+)/i)||v.match(/^([0-9a-f]{20,})$/i);
     if(!m){toast('Lien de carnet non reconnu');return}const id=m[1];if(!S.friends.some(x=>x.id===id))S.friends.push({id,name:$('#frN').value.trim()||'Ami'});saveS();renderDrawer();loadFriends(true)}
 });
@@ -1822,7 +1874,7 @@ let installEvt=null;
 try{SR=JSON.parse($('#srData').textContent).map(fromSR)}catch(e){SR=[]}
 legend();buildAll();renderMarkers();loadData(false);loadFFVL(false);zsmLoad();
 checkFriendHash();addEventListener('hashchange',checkFriendHash);
-if(G.token)setTimeout(()=>syncNow(false),1500);if(S.friends.length)setTimeout(()=>loadFriends(false),2500);
+setTimeout(loadComm,1200);if(G.token)setTimeout(()=>syncNow(false),1500);if(S.friends.length)setTimeout(()=>loadFriends(false),2500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G.token&&Date.now()-(G.last||0)>6e4)syncNow(false)});
 addEventListener('online',()=>{if(G.token)syncNow(false)});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='book')renderDrawer()});
