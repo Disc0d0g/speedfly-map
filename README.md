@@ -24,7 +24,9 @@ Ouvre l'adresse dans Chrome, puis menu ⋮ et « Installer l'application ».
 - Hiver : carte nationale hiver swisstopo (fond), pistes et remontées OpenSnowMap (© OpenStreetMap, CC-BY-SA), itinéraires de ski de rando swisstopo.
 
 Le carnet (spots volés, notes, vols, spots perso, corrections des fiches et des tracés, décos et atterros perso). Ajouter une pratique à une fiche (ex. speed riding sur un déco parapente) ouvre un guide pour tracer son déco, son atterro et sa ligne. Les zones et dangers se modifient comme les lignes ; un spot peut être masqué ou fusionné dans un voisin (ses lignes, zones et notes y sont copiées). Toute action du carnet peut être annulée.
-- Corrections partagées : `data/communaute.json`, publié depuis l'appli (Carnet, « Partager avec tout le monde ») avec un jeton GitHub limité à ce dépôt (Contents en écriture). Chaque utilisateur voit ces corrections sous les siennes. Jamais de notes, vols, favoris ni spots privés reste dans le navigateur de chaque appareil : rien n'est stocké ici. Il peut se synchroniser entre appareils via un gist privé GitHub (onglet Carnet).
+- Corrections partagées : `data/communaute.json`, publié depuis l'appli (Carnet, « Partager avec tout le monde ») avec un jeton GitHub limité à ce dépôt (Contents en écriture). Chaque utilisateur voit ces corrections sous les siennes. Jamais de notes, vols, favoris ni spots privés.
+- « Modifier ce spot » : gros boutons (infos et description, retracer une ligne, ajouter un déco ou un atterro, tracer une ligne, danger, spot disparu). Chacun peut envoyer ses changements avec un commentaire sous forme de lien (#prop=…) ; la personne qui publie les relit dans Carnet, « Propositions reçues », puis les accepte ou les refuse.
+- Atterros perso sans spot : Carnet, « + Ajouter un atterro » reste dans le navigateur de chaque appareil : rien n'est stocké ici. Il peut se synchroniser entre appareils via un gist privé GitHub (onglet Carnet).
 Infos communautaires sans garantie : tu restes seul juge des conditions et de la sécurité sur place.
 
 ## Mettre à jour

@@ -217,6 +217,11 @@ textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radiu
 #drawbar{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:1200;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;box-shadow:var(--sh);width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box}
 #drawbar span{padding:0 6px;font-weight:500}
 .lnb,.zl{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
+.bigs{display:grid;gap:8px;margin:10px 0 4px}.big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:58px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);font-size:1.05rem;font-weight:700;cursor:pointer}
+.big small{font-weight:500;font-size:.85rem;color:var(--mut)}.big:hover,.big:focus-visible{border-color:var(--acc)}.big.warn{border-color:#f0b35a}
+.btn.xl{min-height:52px;font-size:1.05rem;width:100%}.modbtn{width:100%;margin:12px 0 4px}
+.shbox{border:1.5px dashed var(--acc);border-radius:12px;padding:10px 12px;margin:12px 0}
+.chg{margin:6px 0 10px;padding-left:18px}.chg li{margin:3px 0}
 .ptag{display:inline-block;font-size:.78em;font-weight:600;color:#fff;background:var(--c);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
 .guide{border:1.5px solid var(--c);border-left-width:5px;border-radius:12px;padding:10px 12px;margin:12px 0}
 .guide ol{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.guide li{display:flex;align-items:center;gap:8px;min-height:36px}
@@ -349,7 +354,7 @@ const PORD=['pp','sf','sr','so'],prList=s=>PORD.filter(k=>s.pr&&s.pr.has(k));
 const PAL={vif:{pp:'#2459c4',sf:'#b4408f',sr:'#0e9a8c',so:'#a8650c'},cvd:{pp:'#0072b2',sf:'#cc79a7',sr:'#56b4e9',so:'#d55e00'}};
 const PRAC={pp:['Parapente','#2459c4'],sf:['Speed flying','#b4408f'],sr:['Speed riding','#0e9a8c'],so:['Soaring','#a8650c']},MIXC='#5b6670',ATC='#15803d';
 function applyPal(){const P=PAL[S.cvd?'cvd':'vif'];for(const k in P)PRAC[k][1]=P[k]}
-const prColor=s=>s.src==='ffvl'&&s.kind==='atterro'?ATC:!s.pr||!s.pr.size?'#64748b':s.pr.size>1?MIXC:PRAC[[...s.pr][0]][1];
+const prColor=s=>s.kind==='atterro'?ATC:!s.pr||!s.pr.size?'#64748b':s.pr.size>1?MIXC:PRAC[[...s.pr][0]][1];
 const SC_URL='https://speed-chamonix.com/speedriding/';
 const SC=[
  {id:'sc-brevent',st:'Chamonix',n:'Brévent → Bois du Bouchet',v:3,a:[45.93334,6.83792,2462],b:[45.92945,6.87609,1042],d:"Départ du Brévent, face au Mont-Blanc. Posé au Bois du Bouchet. Spot partagé avec les parapentes : priorité aux pilotes déjà en l'air, au moins 10 m d'écart en finale et au posé. Câbles du téléphérique du Brévent à repérer avant de voler. Posé du Savoy interdit en hiver."},
@@ -610,7 +615,9 @@ function nearFF(s){
   const at=s.kind==='atterro',out=[];
   for(const{s:o,d}of ffAround(s.lat,s.lng,10000,o=>o.id!==s.id&&(at?o.kind!=='atterro'&&o.kind!=='secteur':o.kind==='atterro'))){
     const dh=s.alt!=null&&o.alt!=null?(at?o.alt-s.alt:s.alt-o.alt):null;if(dh!=null&&(dh<50||d/dh>9))continue;out.push({s:o,d,dh,gl:dh>0?d/dh:null})}
-  return s._near=out.slice(0,6);
+  if(!at)for(const o of ALL){if(o.kind!=='atterro'||(o.src!=='perso'&&o.src!=='comm')||o.hidden)continue;const d=hav([s.lat,s.lng],[o.lat,o.lng]);if(d>10000)continue;
+    const dh=s.alt!=null&&o.alt!=null?s.alt-o.alt:null;if(dh!=null&&(dh<50||d/dh>9))continue;out.push({s:o,d,dh,gl:dh>0?d/dh:null})}
+  out.sort((a,b)=>a.d-b.d);return s._near=out.slice(0,6);
 }
 function ffBounds(s){if(s.kind==='secteur'){const ds=decosAround(s,7000);if(ds.length)return L.latLngBounds([[s.lat,s.lng],...ds.map(x=>[x.o.lat,x.o.lng])])}const n=nearFF(s)[0];return n&&n.d<8000?L.latLngBounds([[s.lat,s.lng],[n.s.lat,n.s.lng]]):s.bb}
 const lineDh=s=>{const v=(s.lines||[]).map(l=>l.dh).filter(x=>x!=null);return v.length?Math.max(...v):s.sh!=null&&s.lh!=null?s.sh-s.lh:null};
@@ -629,7 +636,7 @@ function prOf(s){
 function derive(s){
   const b=bkr(s.id),c=commOf(s.id),ov=b.ov||c.ov;
   /* corrections perso (carnet) : nom, orientations, pratiques, accès ; les valeurs d'origine restent en mémoire */
-  if(!s._o0)s._o0={name:s.name,dirs:s.dirs||[],access:s.access||[],dsrc:s.dsrc};const o0=s._o0;
+  if(!s._o0)s._o0={name:s.name,dirs:s.dirs||[],access:s.access||[],dsrc:s.dsrc,desc:s.src==='ffvl'?(s.fdesc||''):[s.lines&&s.lines.length===1?s.lines[0].desc:'',s.desc].filter(Boolean).join('\n\n')};const o0=s._o0;s.udesc=ov&&ov.desc||'';
   s.name=ov&&ov.name||o0.name;s.dirs=ov&&ov.dirs?ov.dirs.slice():o0.dirs;s.access=ov&&ov.access?ov.access.slice():o0.access;
   s.pr=ov&&ov.pr&&ov.pr.length?new Set(ov.pr):prOf(s);
   const lov={...(c.lov||{}),...(b.lov||{})},myL=new Set((b.lines||[]).map(l=>l.id)),ed=l=>l.id&&lov[l.id]?mkLine({...l,pts:lov[l.id],sh:undefined,lh:undefined,loop:false,approx:false,edited:true,_dp:undefined}):l;
@@ -678,7 +685,8 @@ function doUndo(){const u=UNDO.pop();if(!u){toast('Rien à annuler');return}if(d
 function buildAll(){
   const pts=expand(),uf=mergeFF(pts);
   const myIds=new Set(B.mine.map(m=>m.id));
-  ALL=pts.concat(friendSpots(),FF.filter(o=>!uf.has(o)),(COMM.mine||[]).filter(m=>m&&m.id&&!myIds.has(m.id)&&typeof m.lat==='number'&&typeof m.lng==='number').map(m=>({...m,src:'comm',desc:String(m.desc||''),lines:[],dangers:[],dirs:(m.dirs||[]).filter(d=>DEG[d]!=null),launch:m.launch||[],access:m.access||[],prac:m.prac||[]})),B.mine.map(m=>({...m,src:'perso',lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
+  ALL=pts.concat(friendSpots(),FF.filter(o=>!uf.has(o)),(COMM.mine||[]).filter(m=>m&&m.id&&!myIds.has(m.id)&&typeof m.lat==='number'&&typeof m.lng==='number').map(m=>({...m,src:'comm',...(m.kind==='atterro'?{alt:m.sh}:{}),desc:String(m.desc||''),lines:[],dangers:[],dirs:(m.dirs||[]).filter(d=>DEG[d]!=null),launch:m.launch||[],access:m.access||[],prac:m.prac||[]})),B.mine.map(m=>({...m,src:'perso',...(m.kind==='atterro'?{alt:m.sh}:{}),lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
+  FF.forEach(o=>{delete o._near});
   ALL.forEach(derive);byId=new Map(ALL.map(s=>[s.id,s]));migrateBook();buildSites();
 }
 async function loadData(force){
@@ -823,7 +831,7 @@ const Rose=L.CircleMarker.extend({
 });
 function siteStyle(st){const k=wxOn?siteBest(st):null;return{color:st.pr.size===1?PRAC[[...st.pr][0]][1]:MIXC,weight:3,fillColor:k?COL[k]:'#ffffff',fillOpacity:1,opacity:1}}
 function mStyle(s){
-  const b=bkr(s.id),sel=s.id===selId,ff=s.src==='ffvl',at=ff&&s.kind==='atterro',fs=FSTAT[(ff?s:s.ff||{}).status];let fill=at?ATC:'#ffffff';
+  const b=bkr(s.id),sel=s.id===selId,ff=s.src==='ffvl',at=s.kind==='atterro',fs=FSTAT[(ff?s:s.ff||{}).status];let fill=at?ATC:'#ffffff';
   const wr=wxOn&&!at?winStatus(s):null,fade=wr&&(wr.k==='no'||wr.k==='na');
   if(wr)fill=COL[wr.k];
   else if(S.marks&&b.st==='afaire')fill=COL.afaire;
@@ -846,7 +854,8 @@ function iconFor(s){
 function pass(s,ignoreWind){
   const F=S.F,b=bkr(s.id);if(s.hidden)return false;
   if(s.src==='ami'){if(!F.ami)return false}
-  else if(s.src!=='perso'){if(s.src==='ffvl'&&s.kind==='atterro'){if(!F.at)return false}else if(![...s.pr].some(p=>F.pr.includes(p)))return false}
+  else if(s.kind==='atterro'){if(!F.at)return false}
+  else if(s.src!=='perso'){if(false){}else if(![...s.pr].some(p=>F.pr.includes(p)))return false}
   if(F.closed==='hide'){const st=(s.src==='ffvl'?s:s.ff||{}).status;if(st&&st!=='actif')return false}
   if(F.dirs.length&&!s.dirs.some(d=>F.dirs.includes(d)))return false;
   if(F.launch.length&&!F.launch.some(t=>t==='soar'?(s.soar||s.launch.includes('soar')):s.launch.includes(t)))return false;
@@ -1164,7 +1173,7 @@ function srcHTML(s,f){
   if(og.has('sc'))it.push(`${A(SC_URL,'speed-chamonix.com')}, secteurs de speed riding.`);
   const dup=(s.also||[]).concat(...s.lines.map(l=>l.also||[]));if(dup.length)it.push('Doublons regroupés : '+dup.map(a=>'« '+esc(a.name)+' »').join(', ')+'.');
   const cc=commOf(s.id);if(s.src==='comm')it.push('Spot ajouté par la communauté Speedfly map.');else if(!bkr(s.id).ov&&(cc.ov||cc.lov||cc.zov||cc.lines||cc.dangers))it.push('Corrections partagées par la communauté Speedfly map'+(COMM.date?' (publiées le '+new Date(COMM.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+')':'')+'.');
-  const ov=bkr(s.id).ov,cw=[ov&&ov.name&&'nom',ov&&ov.dirs&&'orientations',ov&&ov.pr&&'pratiques',ov&&ov.access&&'accès',s.L.some(l=>l.edited)&&'tracé des lignes'].filter(Boolean);
+  const ov=bkr(s.id).ov,cw=[ov&&ov.desc&&'description',ov&&ov.name&&'nom',ov&&ov.dirs&&'orientations',ov&&ov.pr&&'pratiques',ov&&ov.access&&'accès',s.L.some(l=>l.edited)&&'tracé des lignes'].filter(Boolean);
   if(cw.length)it.push('Corrigé par toi : '+cw.join(', ')+' (dans ton carnet).');
   if(s.src!=='ffvl'&&s.src!=='perso'&&s.src!=='ami'&&!(ov&&ov.dirs))it.push(s.dsrc&&s.dsrc.length?'Orientations : '+esc(s.dsrc.join(', '))+'.':'Orientations : aucune source ne les donne.');
   it.push("Vent : Open-Meteo, indicatif. Zones sensibles : Biodiv'Sports."+(s.L.some(l=>l._dp)?' Pentes : relief Terrarium (AWS Open Data), précision d’environ 30 m.':''));
@@ -1208,6 +1217,7 @@ function renderSpot(s){
   const ff=s.src==='ffvl',f=ff?s:s.ff,nf=f?nearFF(f):[];
   const gl=s.glMin==null?'?':s.glMin.toFixed(1)===s.glMax.toFixed(1)?fmt(s.glMin,1):fmt(s.glMin,1)+' à '+fmt(s.glMax,1);
   const facts=ff&&s.kind==='secteur'?[['Altitude du point',s.alt!=null?fmt(s.alt)+' m':'?'],['Décos autour',String(decosAround(s,7000).length)]]:ff?[['Altitude',s.alt!=null?fmt(s.alt)+' m':'?'],[s.kind==='atterro'?'Déco proche':'Atterro proche',nf[0]?km(nf[0].d):'?'],['Dénivelé',nf[0]&&nf[0].dh!=null?fmt(nf[0].dh)+' m':'?'],['Finesse',nf[0]&&nf[0].gl?fmt(nf[0].gl,1):'?']]
+    :s.kind==='atterro'?[['Altitude',s.sh!=null?fmt(s.sh)+' m':'?'],['Type','Atterrissage']]
     :s.pr.size===1&&s.pr.has('so')?[['Déco',s.sh!=null?fmt(s.sh)+' m':'?'],['Hauteur',s.dh==null?'?':s.dh>=30?fmt(s.dh)+' m':'faible'],['Ligne la plus longue',s.L.length?km(Math.max(...s.L.map(l=>l.dist||0))):'?']]
     :[['Déco',s.sh!=null?fmt(s.sh)+' m':'?'],['Atterro',s.lh!=null?fmt(s.lh)+' m':'?'],['Dénivelé max',s.dh!=null?fmt(s.dh)+' m':'?'],['Finesse',gl]];
   const st=s.L[0]&&s.L[0].pts[0],en=s.L[0]&&s.L[0].pts[s.L[0].pts.length-1],ava=avaUrl(s);
@@ -1223,8 +1233,9 @@ function renderSpot(s){
     ${warns.length?`<p class="tags">${warns.map(t=>`<span class="warn">${t}</span>`).join('')}</p>`:''}
     ${(s.forbid||[]).length?`<div class="desc warnbox">Terrain FFVL voisin classé « pratique interdite » : ${s.forbid.map(n=>'« '+esc(n)+' »').join(', ')}. Renseigne-toi avant de voler ici.</div>`:''}
     <div class="bookb" role="group" aria-label="Carnet"><button data-a="st" data-v="fait" aria-pressed="${b.st==='fait'}">Volé</button><button data-a="st" data-v="afaire" aria-pressed="${b.st==='afaire'}">À faire</button><button data-a="st" data-v="fav" aria-pressed="${!!b.fav}">★ Favori</button></div>
+    ${s.hidden?'<div class="desc warnbox">Tu as masqué ce spot : il n’apparaît plus sur la carte. <button class="lnk" data-a="unhide">Le réafficher</button></div>':''}${guideHTML(s)}<button class="btn pri xl modbtn" data-a="modify">Modifier ce spot</button>${pendingShareHTML(s)}
     ${friendsHTML(s)}
-    ${mdesc?`<div class="desc">${linkify(mdesc)}${trLink(mdesc)}</div>`:''}${!s.multi?(s.alts||[]).map(a=>`<details class="desc"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join(''):''}${s.link?`<p class="small">${linkify(s.link)}</p>`:''}
+    ${s.udesc?`<div class="desc"><b>Description corrigée</b><br>${linkify(s.udesc)}</div>`:''}${mdesc?(s.udesc?`<details class="desc"><summary>Description d’origine</summary>${linkify(mdesc)}</details>`:`<div class="desc">${linkify(mdesc)}${trLink(mdesc)}</div>`):''}${!s.multi?(s.alts||[]).map(a=>`<details class="desc"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join(''):''}${s.link?`<p class="small">${linkify(s.link)}</p>`:''}
     ${s.pdesc?`<details class="desc"><summary>Infos générales du secteur « ${esc(s.station)} »</summary>${linkify(s.pdesc)}</details>`:''}
     ${f?ffvlHTML(f,!!s.ff):''}
     ${f&&f.kind==='secteur'?secteurHTML(f):s.src!=='ffvl'?nearSecteur(s):''}
@@ -1246,7 +1257,7 @@ function renderSpot(s){
     <label class="lab" for="note">Notes perso</label><textarea id="note" rows="3" placeholder="Parking, horaires des remontées, pièges du déco…">${esc(b.note||'')}</textarea>
     <form id="volF" class="f"><div class="two"><input id="volD" type="date" value="${today()}" aria-label="Date du vol"><select id="volL" aria-label="Ligne"><option value="">Ligne ?</option>${lineOpts}</select></div><input id="volC" placeholder="Conditions, ressenti"><button class="btn">Noter un vol</button></form>
     <ul class="vols">${(b.vols||[]).map((v,i)=>`<li><span><b>${esc(dateFR(v.d))}</b> ${esc(v.l||'')} ${v.c?'· '+esc(v.c):''}</span><button data-a="delvol" data-i="${i}" aria-label="Supprimer ce vol">×</button></li>`).join('')}</ul>
-    ${s.hidden?'<div class="desc warnbox">Tu as masqué ce spot : il n’apparaît plus sur la carte. <button class="lnk" data-a="unhide">Le réafficher</button></div>':''}${guideHTML(s)}<div class="links">${s.src!=='perso'?'<button class="lnk" data-a="fix">Corriger cette fiche</button>':''}${s.src!=='perso'&&!s.hidden?'<button class="lnk" data-a="hidesp">Masquer ou fusionner</button>':''}${en?`<a href="https://www.google.com/maps/dir/?api=1&destination=${en[0]},${en[1]}" target="_blank" rel="noopener">Itinéraire vers l'atterro</a>`:''}${st?`<a href="https://www.google.com/maps/dir/?api=1&destination=${st[0]},${st[1]}" target="_blank" rel="noopener">Itinéraire vers le déco</a>`:`<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener">Itinéraire vers ce terrain</a>`}${s.src==='perso'?`<button class="lnk" data-a="edit">Modifier ce spot</button>`:''}</div>
+    <div class="links">${en?`<a href="https://www.google.com/maps/dir/?api=1&destination=${en[0]},${en[1]}" target="_blank" rel="noopener">Itinéraire vers l'atterro</a>`:''}${st?`<a href="https://www.google.com/maps/dir/?api=1&destination=${st[0]},${st[1]}" target="_blank" rel="noopener">Itinéraire vers le déco</a>`:`<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener">Itinéraire vers ce terrain</a>`}</div>
     ${srcHTML(s,f)}
   </div>`;
   const nsb=el.querySelector('.sb');if(nsb)nsb.scrollTop=top;
@@ -1285,6 +1296,101 @@ async function loadDetail(s){
   if(any){const keep=selId;buildAll();renderMarkers();const cur=byId.get(keep);if(cur&&selId===keep){renderSpot(cur);drawSel(cur)}}
 }
 function refreshSpot(id){const s=byId.get(id);if(!s)return;derive(s);updMarker(s);if(selId===id){renderSpot(s);drawSel(s)}renderMarkers();if(tab==='book')renderDrawer()}
+
+
+/* ---------- « Modifier ce spot » : gros boutons, puis proposition à la personne qui publie ---------- */
+const PROP_TO='';
+let PROPS=store.get('sfx.props.v1',[]);const saveProps=()=>store.set('sfx.props.v1',PROPS);
+function shareEntry(id){const e=B.spots[id];if(!e)return {};const o={};for(const k of SHARE_KEYS){let v=e[k];if(v==null)continue;if(k==='ov'){v={...v};delete v.gd;if(!Object.keys(v).length)continue}
+  if(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)continue;if(Array.isArray(v)&&!v.length)continue;o[k]=v}return o}
+function nChanges(id){const e=shareEntry(id);let n=0;if(e.ov)n+=Object.keys(e.ov).length;for(const k of['lov','zov'])if(e[k])n+=Object.keys(e[k]).length;if(e.hide!=null)n++;n+=(e.lines||[]).length+(e.dangers||[]).length;return n}
+function pendingShareHTML(s){if(G.pub)return '';const n=nChanges(s.id)+(s.src==='perso'?1:0);if(!n||s.src==='ami')return '';const sent=(S.sent||{})[s.id];
+  return `<p class="small">${sent?'Proposition envoyée le '+new Date(sent).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'. ':''}Tu as modifié ${s.src==='perso'?'ce spot perso':'ce spot'} : <button class="lnk" data-a="modify" data-share="1">${sent?'renvoyer':'proposer'} tes changements à tout le monde</button></p>`}
+function openModify(s,share){if(!s)return;pushSheet();editing={m:{id:s.id},isNew:false,fix:true};const n=nChanges(s.id),at=s.kind==='atterro',me=s.src==='perso',ls=s.L.filter(l=>l.pts&&l.pts.length>1);
+  const B_=(a,t,sm,x='')=>`<button type="button" class="big${x}" data-a="${a}">${t}${sm?`<small>${sm}</small>`:''}</button>`;
+  $('#spot').hidden=false;$('#spot').innerHTML=`<div class="sh"><div class="st"><h2>Modifier ce spot</h2><p>${esc(s.name)}</p></div><button class="x" data-a="cancelEdit" aria-label="Fermer">×</button></div>
+  <div class="sb f">
+    <p class="hint">Choisis ce que tu veux changer. Le changement s’applique tout de suite chez toi.</p>
+    <div class="bigs">
+      ${me?B_('edit','Infos du spot','Nom, orientations, pratiques, altitudes, description'):B_('fix','Infos du spot','Nom, orientations, pratiques, accès, description')}
+      ${ls.length?B_('mlines','Retracer une ligne',ls.length+' ligne'+(ls.length>1?'s':'')+' : glisse les points pour l’affiner'):''}
+      <div class="mlines" hidden>${ls.map(l=>`<button type="button" class="big" data-a="mledit" data-id="${esc(l.id)}">${esc(l.name||'Ligne')}<small>${l.sh!=null?fmt(l.sh)+' → '+fmt(l.lh)+' m':''}</small></button>`).join('')}</div>
+      ${at?'':B_('mzone','Ajouter un déco','Un point, ou une zone dessinée').replace('data-a="mzone"','data-a="mzone" data-t="start"')}
+      ${B_('mzone','Ajouter un atterro','Un point, ou une zone dessinée').replace('data-a="mzone"','data-a="mzone" data-t="landing"')}
+      ${at?'':B_('mline','Tracer une ligne','Du déco à l’atterro')}
+      ${B_('mdanger','Signaler un danger','Câble, ligne électrique, zone à éviter')}
+      ${me?B_('mdel','Supprimer ce spot','Il disparaît de ton carnet',' warn'):B_('hidesp','Le spot n’existe plus ou est interdit','Le masquer, ou le fusionner avec un voisin',' warn')}
+    </div>
+    ${G.pub?`<div class="shbox"><b>Publier pour tout le monde</b><p class="hint">Tu publies la carte : tes changements partent avec ta prochaine publication.</p><button type="button" class="btn pri xl" data-a="pubNow">Publier maintenant</button></div>`
+    :`<div class="shbox" id="shbox"><b>Proposer à tout le monde</b><p class="hint">Pour que tout le monde voie tes changements, envoie-les à la personne qui gère la carte. Elle les relit, lit ton commentaire, puis les publie.</p>
+      <p class="small">${n||me?(me?'Ce spot perso'+(n?' et '+n+' changement'+(n>1?'s':''):''):n+' changement'+(n>1?'s':'')+' sur ce spot')+' dans ton carnet.':'Pas encore de changement sur ce spot : fais d’abord tes modifications avec les boutons ci-dessus, ou laisse juste un commentaire.'}</p>
+      <label class="lab" for="prC">Ton commentaire</label><textarea id="prC" rows="3" placeholder="Pourquoi ce changement ? Ex : nouvel arrêté, l’atterro a changé, je vole ici chaque hiver…"></textarea>
+      <label class="lab" for="prN">Ton prénom (facultatif)</label><input id="prN" value="${esc(S.myName||G.login||'')}" autocomplete="given-name">
+      <button type="button" class="btn pri xl" data-a="propSend">Envoyer la proposition</button></div>`}
+    <div class="row"><button type="button" class="btn ghost" data-a="cancelEdit">Fermer</button></div>
+  </div>`;const sb=$('#spot .sb');if(sb){sb.scrollTop=0;if(share){const x=$('#shbox');if(x)setTimeout(()=>x.scrollIntoView({block:'center',behavior:'smooth'}),60)}}}
+function backToSpot(s){editing=null;drawLayer.clearLayers();if(s&&selId===s.id){$('#spot').hidden=false;renderSpot(s);drawSel(s)}}
+const b64u=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function packProp(p){const raw=new TextEncoder().encode(JSON.stringify(p));
+  if(typeof CompressionStream==='function'){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z.'+b64u(z)}catch(e){}}return 'j.'+b64u(raw)}
+async function unpackProp(code){const k=code.slice(0,2),u=unb64u(code.slice(2));let raw=u;
+  if(k==='z.')raw=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  const p=JSON.parse(new TextDecoder().decode(raw));if(!p||!p.id||!p.spot)throw new Error('proposition illisible');return p}
+async function sendProp(s){const msg=($('#prC').value||'').trim(),by=($('#prN').value||'').trim();const e=shareEntry(s.id),m=s.src==='perso'&&B.mine.find(x=>x.id===s.id);
+  if(!Object.keys(e).length&&!m&&!msg){toast('Fais d’abord une modification, ou écris un commentaire');$('#prC').focus();return}
+  if(!msg){toast('Ajoute un petit commentaire pour expliquer ta proposition');$('#prC').focus();return}
+  if(by){S.myName=by;saveS()}
+  const p={v:1,id:uid(),at:new Date().toISOString(),by,msg,spot:s.id,name:s.name,ll:[+s.lat.toFixed(5),+s.lng.toFixed(5)],e,...(m?{spot0:(({pub,...x})=>x)(m)}:{})};
+  const url=location.origin+location.pathname+'#prop='+await packProp(p),text='Proposition pour « '+s.name+' » sur Speedfly map'+(by?' (de '+by+')':'')+' : '+msg;
+  (S.sent=S.sent||{})[s.id]=Date.now();saveS();
+  if(PROP_TO){location.href='mailto:'+PROP_TO+'?subject='+encodeURIComponent('Proposition Speedfly map : '+s.name)+'&body='+encodeURIComponent(text+'\n\n'+url);return}
+  if(navigator.share){try{await navigator.share({title:'Proposition Speedfly map',text,url});toast('Proposition envoyée, merci !');backToSpot(s);return}catch(err){if(err&&err.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast('Lien copié : colle-le dans un message à la personne qui gère la carte',6000)}catch(err){prompt('Copie ce lien et envoie-le :',url)}
+  backToSpot(s)}
+/* réception : #prop=… ou lien collé dans le carnet */
+async function receiveProp(code){let p;try{p=await unpackProp(code)}catch(e){toast('Lien de proposition illisible ou incomplet',5000);return}
+  if(!PROPS.some(x=>x.p.id===p.id)){PROPS.unshift({p,st:'new',t:Date.now()});saveProps()}if(tab==='book')renderDrawer();openReview(p.id)}
+function checkPropHash(){const m=location.hash.match(/^#prop=([\w.\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);receiveProp(m[1])}
+function describeProp(p){const s=byId.get(p.spot),e=p.e||{},out=[],o=s&&s._o0||{},lname=id=>{const l=s&&s.L.find(x=>x.id===id);return l?'« '+(l.name||'Ligne')+' »':'une ligne'};
+  if(p.spot0)out.push((p.spot0.kind==='atterro'?'Nouvel atterro':'Nouveau spot')+' « '+esc(p.spot0.name||'sans nom')+' »'+(p.spot0.sh!=null?' à '+fmt(p.spot0.sh)+' m':''));
+  const v=e.ov||{};if(v.name)out.push('Nom : « '+esc(o.name||'')+' » → « '+esc(v.name)+' »');
+  if(v.dirs)out.push('Orientations : '+esc((o.dirs||[]).map(d=>DFR[d]).join(' ')||'aucune')+' → '+esc(v.dirs.map(d=>DFR[d]).join(' ')||'aucune'));
+  if(v.pr)out.push('Pratiques : '+esc(v.pr.map(k=>PRAC[k]?PRAC[k][0]:k).join(', ')));if(v.access)out.push('Accès : '+esc(v.access.map(k=>ACCESS[k]||k).join(', ')));
+  if(v.desc)out.push(`Description modifiée <details><summary class="small">lire</summary><div class="desc">${linkify(v.desc)}</div></details>`);
+  for(const id of Object.keys(e.lov||{}))out.push('Ligne '+lname(id)+' retracée');for(const id of Object.keys(e.zov||{}))out.push('Zone retracée');
+  if(e.hide!=null)out.push(e.hide?'<b>Spot à masquer</b> (n’existe plus ou interdit)':'Spot à réafficher');
+  const mb=s?bkr(s.id):{};for(const l of e.lines||[])out.push(((mb.lines||[]).some(x=>x.id===l.id)?'Ligne modifiée « ':'Nouvelle ligne « ')+esc(l.name||'Ligne')+' »'+(l.pr&&PRAC[l.pr]?' ('+PRAC[l.pr][0].toLowerCase()+')':''));
+  for(const d of e.dangers||[]){const lab=d.type==='start'?'Déco':d.type==='landing'?'Atterro':(DANGER[d.type]||DANGER.custom)[0];out.push(((mb.dangers||[]).some(x=>x.id===d.id)?'Modifié : ':'Ajout : ')+esc(lab)+(d.pr&&PRAC[d.pr]?' '+PRAC[d.pr][0].toLowerCase():'')+(d.comment?' (« '+esc(d.comment)+' »)':''))}
+  return out}
+function drawProp(p){drawLayer.clearLayers();const e=p.e||{},pts=[];const col='#7c3aed';
+  (e.lines||[]).forEach(l=>{if(l.pts&&l.pts.length>1){L.polyline(l.pts.map(q=>[q[0],q[1]]),{color:col,weight:4,dashArray:'8 6'}).addTo(drawLayer);pts.push(...l.pts)}});
+  for(const q of Object.values(e.lov||{})){L.polyline(q.map(x=>[x[0],x[1]]),{color:col,weight:4,dashArray:'8 6'}).addTo(drawLayer);pts.push(...q)}
+  (e.dangers||[]).concat(Object.values(e.zov||{}).map(q=>({type:'zone',pts:q}))).forEach(d=>{if(!d.pts||!d.pts.length)return;const ll=d.pts.map(q=>[q[0],q[1]]);pts.push(...ll);
+    if(ll.length>2)L.polygon(ll,{color:col,weight:2,dashArray:'5 4',fillOpacity:.15}).addTo(drawLayer);else L.circleMarker(ll[0],{radius:8,color:col,weight:3,fillColor:'#fff',fillOpacity:1}).addTo(drawLayer)});
+  if(p.spot0)L.circleMarker([p.spot0.lat,p.spot0.lng],{radius:9,color:col,weight:3,fillColor:'#fff',fillOpacity:1}).addTo(drawLayer),pts.push([p.spot0.lat,p.spot0.lng]);
+  const s=byId.get(p.spot);if(s)pts.push([s.lat,s.lng]);else if(p.ll)pts.push(p.ll);if(pts.length)map.fitBounds(L.latLngBounds(pts.map(q=>[q[0],q[1]])),{...pad(),maxZoom:15})}
+function openReview(pid){const it=PROPS.find(x=>x.p.id===pid);if(!it)return;const p=it.p,s=byId.get(p.spot);if(draw)cancelDraw();pushSheet();editing={m:{id:p.spot},isNew:false,fix:true,review:pid};
+  if(innerWidth<=720&&tab)closeDrawer();
+  const others=PROPS.filter(x=>x!==it&&x.st==='new'&&x.p.spot===p.spot),ch=describeProp(p);
+  $('#spot').hidden=false;$('#spot').innerHTML=`<div class="sh"><div class="st"><h2>Proposition${p.by?' de '+esc(p.by):''}</h2><p>${esc(p.name||(s&&s.name)||'Spot')} · ${new Date(p.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p></div><button class="x" data-a="cancelEdit" aria-label="Fermer">×</button></div>
+  <div class="sb f">
+    ${it.st!=='new'?`<p class="small"><b>${it.st==='ok'?'Acceptée':'Refusée'}</b> le ${new Date(it.t2||it.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}.</p>`:''}
+    <div class="desc"><b>Commentaire</b><br>${p.msg?linkify(p.msg):'<i>aucun</i>'}</div>
+    ${!s&&!p.spot0?'<div class="desc warnbox">Ce spot n’existe plus dans les données de la carte : la proposition ne peut pas s’appliquer.</div>':''}
+    ${others.length?`<div class="desc warnbox"><b>${others.length} autre${others.length>1?'s':''} proposition${others.length>1?'s':''} sur ce spot</b>${others.map(x=>`<br>${esc(x.p.by||'Quelqu’un')} : « ${esc(x.p.msg||'')} » <button class="lnk" data-a="propOpen" data-id="${esc(x.p.id)}">voir</button>`).join('')}</div>`:''}
+    <h3>Changements proposés</h3>${ch.length?`<ul class="chg">${ch.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="hint">Aucun changement : seulement un commentaire.</p>'}
+    <p class="hint">En violet sur la carte : ce qui est proposé.</p>
+    ${it.st==='new'?`<div class="bigs"><button type="button" class="btn pri xl" data-a="propOk">Accepter</button><button type="button" class="btn xl" data-a="propKo">Refuser</button><button type="button" class="btn ghost" data-a="propLater">Plus tard</button></div>
+    <p class="hint">Accepter ajoute ces changements à ton carnet. ${G.pub?'Ils partent pour tout le monde à ta prochaine publication.':'Ils ne sont visibles que chez toi tant qu’ils ne sont pas publiés.'}</p>`
+    :`<div class="row">${it.st==='ok'&&G.pub?'<button type="button" class="btn pri" data-a="pubNow">Publier maintenant</button>':''}<button type="button" class="btn ghost" data-a="cancelEdit">Fermer</button></div>`}
+  </div>`;drawProp(p)}
+function acceptProp(pid){const it=PROPS.find(x=>x.p.id===pid);if(!it)return;const p=it.p,e=p.e||{};undoPoint('Proposition'+(p.by?' de '+p.by:'')+' acceptée');
+  if(p.spot0){const i=B.mine.findIndex(x=>x.id===p.spot0.id),m={...p.spot0,pub:1};if(i>=0)B.mine[i]=m;else B.mine.push(m)}
+  const b=bk(p.spot);if(e.ov){b.ov={...(b.ov||{}),...e.ov}}for(const k of['lov','zov'])if(e[k])b[k]={...(b[k]||{}),...e[k]};if(e.hide!=null)b.hide=e.hide?1:0;
+  for(const k of['lines','dangers'])for(const x of e[k]||[]){const a=b[k]=b[k]||[],i=a.findIndex(y=>y.id===x.id);if(i>=0)a[i]={...x};else a.push({...x})}
+  it.st='ok';it.t2=Date.now();saveProps();saveB();buildAll();renderMarkers();editing=null;drawLayer.clearLayers();
+  const t=byId.get(p.spot);if(t){openSpot(t.id,true)}else{$('#spot').hidden=true}if(tab==='book')renderDrawer();toastU(G.pub?'Acceptée. Publie pour la partager.':'Proposition ajoutée à ton carnet')}
 
 /* ---------- masquer un spot, ou le fusionner dans un spot voisin ---------- */
 function neighbours(s,max=3000){const c=s.wp||[s.lat,s.lng];return ALL.filter(o=>o!==s&&!o.hidden&&o.kind!=='atterro'&&o.kind!=='secteur'&&o.src!=='ami').map(o=>({o,d:hav(c,o.wp||[o.lat,o.lng])})).filter(x=>x.d<=max).sort((a,b)=>a.d-b.d).slice(0,8)}
@@ -1331,31 +1437,34 @@ function fixHTML(s){const o0=s._o0,m=editing.m,ov=bkr(s.id).ov,p0=prList({pr:prO
     <span class="lab">Pratiques</span><div class="chips">${chipsE('prac',Object.fromEntries(Object.entries(PRAC).map(([k,v])=>[k,v[0]])),m.prac)}</div>
     <p class="hint">D'origine : ${esc(p0.map(k=>PRAC[k][0]).join(', ')||'aucune')}.</p>
     <span class="lab">Accès</span><div class="chips">${chipsE('access',ACCESS,m.access)}</div>
+    <label class="lab" for="eDs">Description</label><textarea id="eDs" rows="5" placeholder="Accès, conditions, pièges, règles locales…">${esc(s.udesc||o0.desc||'')}</textarea>
     <p class="hint">Tes corrections restent dans ton carnet (et sur tes appareils synchronisés). Les données d'origine ne changent pas : tu peux y revenir à tout moment.</p>
     <div class="row"><button class="btn pri">Enregistrer</button><button type="button" class="btn ghost" data-a="cancelEdit">Annuler</button>${ov?'<button type="button" class="btn ghost" data-a="unfix">Revenir aux infos d’origine</button>':''}</div>
   </form>`}
 function openFix(s){if(!s)return;pushSheet();editing={m:{id:s.id,name:s.name,dirs:[...s.dirs],prac:prList(s),access:[...(s.access||[])]},isNew:false,fix:true};
   $('#spot').hidden=false;$('#spot').innerHTML=fixHTML(s);const sb=$('#spot .sb');if(sb)sb.scrollTop=0}
-function endFix(){const id=editing&&editing.m.id;editing=null;const s=byId.get(id);if(s&&selId===id){renderSpot(s);drawSel(s)}else{$('#spot').hidden=true;$('#spot').innerHTML=''}}
+function endFix(){const id=editing&&editing.m.id;if(editing&&editing.review)drawLayer.clearLayers();editing=null;const s=byId.get(id);if(s&&selId===id){renderSpot(s);drawSel(s)}else{$('#spot').hidden=true;$('#spot').innerHTML=''}}
 function saveFix(){const m=editing.m,s=byId.get(m.id);if(!s){editing=null;return}
   const o0=s._o0,same=(a,b)=>[...a].sort().join()===[...b].sort().join(),ov={},nm=$('#eN').value.trim();
   if(nm&&nm!==o0.name)ov.name=nm;
   if(!same(m.dirs,o0.dirs))ov.dirs=DIRS.filter(d=>m.dirs.includes(d));
   if(m.prac.length&&!same(m.prac,prList({pr:prOf(s)})))ov.pr=PORD.filter(k=>m.prac.includes(k));
   if(!same(m.access,o0.access))ov.access=Object.keys(ACCESS).filter(k=>m.access.includes(k));
+  const dv=($('#eDs')?$('#eDs').value:'').trim();if(dv&&dv!==String(o0.desc||'').trim())ov.desc=dv;
   undoPoint('Correction de la fiche');const b=bk(s.id);if(b.ov&&b.ov.gd&&ov.pr)ov.gd=1;if(Object.keys(ov).length)b.ov=ov;else delete b.ov;if(!Object.keys(b).length)delete B.spots[s.id];
   saveB();editing=null;refreshSpot(s.id);toastU(Object.keys(ov).length?'Fiche corrigée dans ton carnet':'Aucune correction : infos d’origine');if(guideHTML(s))setTimeout(()=>{const g=$('#spot .guide');if(g)g.scrollIntoView({block:'center',behavior:'smooth'})},80)}
 
 /* ---------- spot perso : édition ---------- */
 function editHTML(m,isNew){
   const ch=(grp,obj,arr)=>Object.entries(obj).map(([k,v])=>`<button type="button" class="chip" data-e="${grp}" data-v="${k}" aria-pressed="${arr.includes(k)}">${esc(v)}</button>`).join('');
-  return `<div class="sh"><div class="st"><h2>${isNew?'Nouveau spot':'Modifier le spot'}</h2><p>Spot perso, gardé dans ton carnet</p></div><button class="x" data-a="cancelEdit" aria-label="Fermer">×</button></div>
+  const at=m.kind==='atterro';
+  return `<div class="sh"><div class="st"><h2>${at?(isNew?'Nouvel atterro':'Modifier l’atterro'):(isNew?'Nouveau spot':'Modifier le spot')}</h2><p>${at?'Atterro perso':'Spot perso'}, gardé dans ton carnet</p></div><button class="x" data-a="cancelEdit" aria-label="Fermer">×</button></div>
   <form id="editF" class="sb f">
     <label class="lab" for="eN">Nom</label><input id="eN" value="${esc(m.name)}" required>
-    <span class="lab">Orientations du déco</span><div class="chips">${ch('dirs',DFR,m.dirs)}</div>
-    <span class="lab">Pratiques</span><div class="chips">${ch('prac',Object.fromEntries(Object.entries(PRAC).map(([k,v])=>[k,v[0]])),m.prac)}</div>
+    ${at?'':`<span class="lab">Orientations du déco</span><div class="chips">${ch('dirs',DFR,m.dirs)}</div>`}
+    <span class="lab">${at?'Pour quelles pratiques':'Pratiques'}</span><div class="chips">${ch('prac',Object.fromEntries(Object.entries(PRAC).map(([k,v])=>[k,v[0]])),m.prac)}</div>
     <span class="lab">Accès</span><div class="chips">${ch('access',ACCESS,m.access)}</div>
-    <div class="two"><label><span class="lab">Altitude déco (m)</span><input id="eSh" type="number" value="${m.sh??''}"></label><label><span class="lab">Altitude atterro (m)</span><input id="eLh" type="number" value="${m.lh??''}"></label></div>
+    ${at?`<label><span class="lab">Altitude (m)</span><input id="eSh" type="number" value="${m.sh??''}"></label>`:`<div class="two"><label><span class="lab">Altitude déco (m)</span><input id="eSh" type="number" value="${m.sh??''}"></label><label><span class="lab">Altitude atterro (m)</span><input id="eLh" type="number" value="${m.lh??''}"></label></div>`}
     <label class="lab" for="eD">Description</label><textarea id="eD" rows="4">${esc(m.desc||'')}</textarea>
     <label class="opt"><input type="checkbox" id="ePub" ${m.pub?'checked':''}><span>Spot public<small>Publié pour tout le monde quand tu publies tes corrections. Sinon il reste privé.</small></span></label>
     <div class="row"><button class="btn pri">Enregistrer</button><button type="button" class="btn ghost" data-a="cancelEdit">Annuler</button>${isNew?'':'<button type="button" class="btn ghost" data-a="delspot">Supprimer ce spot</button>'}</div>
@@ -1368,7 +1477,7 @@ function openEdit(m,isNew){pushSheet();
   if(innerWidth<=720)closeDrawer();
 }
 function saveEdit(){
-  const m=editing.m;m.name=$('#eN').value.trim()||'Spot sans nom';m.sh=$('#eSh').value===''?null:+$('#eSh').value;m.lh=$('#eLh').value===''?null:+$('#eLh').value;m.desc=$('#eD').value;if($('#ePub').checked)m.pub=1;else delete m.pub;
+  const m=editing.m;m.name=$('#eN').value.trim()||'Spot sans nom';m.sh=$('#eSh').value===''?null:+$('#eSh').value;m.lh=!$('#eLh')||$('#eLh').value===''?null:+$('#eLh').value;m.desc=$('#eD').value;if($('#ePub').checked)m.pub=1;else delete m.pub;
   undoPoint('Spot perso enregistré');const i=B.mine.findIndex(x=>x.id===m.id);if(i>=0)B.mine[i]=m;else B.mine.push(m);
   saveB();editing=null;drawLayer.clearLayers();buildAll();renderMarkers();openSpot(m.id);if(tab==='book')renderDrawer();toastU('Spot enregistré dans ton carnet');
 }
@@ -1377,7 +1486,7 @@ function saveEdit(){
 function startDraw(kind,ctx){
   cancelDraw();map.closePopup();draw={kind,ctx,pts:[],pl:L.polyline([],{color:'#e5156b',weight:3,dashArray:'7 6'}).addTo(drawLayer)};
   $('#map').classList.add('drawing');$('#drawbar').hidden=false;map.doubleClickZoom.disable();
-  $('#drawMsg').textContent=kind==='spot'?'Clique sur la carte pour placer le déco':kind==='line'?'Clique les points de la ligne, du déco à l’atterro':kind==='zone'?'Clique un point, ou plusieurs pour dessiner la zone':kind==='ledit'?'Glisse les points pour affiner. Touche un point pour le retirer, un point pointillé pour en ajouter un, la carte pour prolonger.':'Clique un point (câble, zone : plusieurs points)';
+  $('#drawMsg').textContent=kind==='spot'?(ctx&&ctx.kind==='atterro'?'Clique sur la carte pour placer l’atterro':'Clique sur la carte pour placer le déco'):kind==='line'?'Clique les points de la ligne, du déco à l’atterro':kind==='zone'?'Clique un point, ou plusieurs pour dessiner la zone':kind==='ledit'?'Glisse les points pour affiner. Touche un point pour le retirer, un point pointillé pour en ajouter un, la carte pour prolonger.':'Clique un point (câble, zone : plusieurs points)';
   $('#drawbar [data-d=undo]').textContent=kind==='ledit'?'Annuler':'Annuler le point';$('#drawbar [data-d=ok]').textContent=kind==='ledit'?'Enregistrer':'Terminer';
   $('#drawbar [data-d=undo]').hidden=kind==='spot';$('#drawbar [data-d=ok]').hidden=kind==='spot';
   if(innerWidth<=720){closeDrawer();$('#spot').hidden=true}
@@ -1401,7 +1510,7 @@ function renderLedit(){const d=draw;if(!d||d.kind!=='ledit')return;drawLayer.cle
 function addDrawPt(ll){
   if(!draw)return;
   if(draw.kind==='ledit'){draw.hist.push(draw.pts.map(p=>p.slice()));draw.pts.push(ll);renderLedit();return}
-  if(draw.kind==='spot'){const p=ll;cancelDraw();newSpotAt(p);return}
+  if(draw.kind==='spot'){const p=ll,k=draw.ctx&&draw.ctx.kind;cancelDraw();newSpotAt(p,k);return}
   draw.pts.push(ll);draw.pl.setLatLngs(draw.pts);
   L.circleMarker(ll,{radius:4,color:'#e5156b',fillColor:'#fff',fillOpacity:1,weight:2,interactive:false}).addTo(drawLayer);
 }
@@ -1432,9 +1541,9 @@ async function finishDraw(){
   }else{(b.dangers=b.dangers||[]).push({id:uid(),type:d.ctx.type,comment:d.ctx.comment,...(d.ctx.pr?{pr:d.ctx.pr}:{}),pts:pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])})}
   saveB();refreshSpot(id);toastU(zl);
 }
-async function newSpotAt(ll){
+async function newSpotAt(ll,kind){
   let sh=null;try{sh=Math.round((await elevations([ll]))[0])}catch(e){}
-  openEdit({id:uid(),name:'',lat:+ll[0].toFixed(5),lng:+ll[1].toFixed(5),dirs:[],prac:['sf'],launch:['foot'],access:[],sh,lh:null,desc:''},true);
+  openEdit({id:uid(),name:'',...(kind==='atterro'?{kind}:{}),lat:+ll[0].toFixed(5),lng:+ll[1].toFixed(5),dirs:[],prac:kind==='atterro'?[]:['sf'],launch:kind==='atterro'?[]:['foot'],access:[],sh,lh:null,desc:''},true);
 }
 
 /* ---------- marche et vol : zone atteignable en plané ---------- */
@@ -1520,7 +1629,7 @@ function drawerHTML(){
     return `<div class="dh"><div><h2>Mon carnet</h2></div><button class="x" data-a="closeDrawer" aria-label="Fermer">×</button></div><div class="db">
     ${UNDO.length?`<button class="btn sm" data-a="undo">Annuler : ${esc(UNDO[UNDO.length-1].l)}</button>`:''}
     <div class="stat"><div><b>${cnt(v=>v.st==='fait')}</b><span>spots volés</span></div><div><b>${nv}</b><span>vols notés</span></div><div><b>${cnt(v=>v.st==='afaire')}</b><span>à faire</span></div></div>
-    <div class="row"><button class="btn pri" data-a="newspot">+ Ajouter un spot</button></div>
+    <div class="row"><button class="btn pri" data-a="newspot">+ Ajouter un déco</button><button class="btn" data-a="newland">+ Ajouter un atterro</button></div>
     <h3>Favoris</h3>${lst(v=>v.fav,'Ajoute des favoris depuis une fiche spot.')}
     <h3>À faire</h3>${lst(v=>v.st==='afaire','Rien pour l’instant.')}
     <h3>Volés</h3>${lst(v=>v.st==='fait','Marque un spot « Volé » ou note un vol.')}
@@ -1537,6 +1646,8 @@ function drawerHTML(){
     <h3>Carnets d'amis</h3>
     ${S.friends.length?`<ul class="list">${S.friends.map((f,i)=>{const c=FR.get(f.id),nf=c&&c.book?friendFixes(f):0;return `<li class="frl"><span>${esc(f.name)}<small>${c&&c.book?(c.book.mine||[]).length+' spot(s) perso · '+Object.values(c.book.spots||{}).filter(e=>e&&e.st==='fait').length+' volé(s)'+(nf?' · '+nf+' fiche(s) corrigée(s)':''):'pas encore chargé'}</small></span>${nf?`<button class="lnk" data-a="frTake" data-i="${i}">Reprendre ses corrections</button>`:''}<button class="lnk" data-a="frDel" data-i="${i}">Retirer</button></li>`}).join('')}</ul>`:'<p class="hint">Quand un ami te partage son lien, ouvre-le ici : ses spots perso et ses vols apparaîtront sur ta carte.</p>'}
     <form class="f" id="frF"><div class="two"><input id="frL" placeholder="Lien ou identifiant" aria-label="Lien du carnet d'un ami"><input id="frN" placeholder="Prénom" aria-label="Prénom de l'ami"></div><button class="btn">Ajouter un carnet d'ami</button></form>
+    ${(()=>{const nw=PROPS.filter(x=>x.st==='new');return `<h3>Propositions reçues${nw.length?` <small>${nw.length} à relire</small>`:''}</h3>${PROPS.length?`<ul class="list">${PROPS.slice(0,30).map(x=>`<li><button data-a="propOpen" data-id="${esc(x.p.id)}">${esc(x.p.name||'Spot')}${x.st==='new'?' <span class="ptag" style="--c:var(--acc)">à relire</span>':x.st==='ok'?' · acceptée':' · refusée'}<small>${esc(x.p.by||'Quelqu’un')} : « ${esc((x.p.msg||'').slice(0,80))} »</small></button></li>`).join('')}</ul>`:'<p class="hint">Quand quelqu’un t’envoie une proposition, ouvre son lien : elle arrive ici pour que tu la relises.</p>'}
+    <form class="f" id="propF"><input id="propL" placeholder="Coller un lien de proposition" aria-label="Lien de proposition"><button class="btn">Ouvrir</button></form>`})()}
     <h3>Partager avec tout le monde</h3>
     ${(()=>{const cur=commCount(COMM),nx=commCount(commOut());return G.pub?`<p class="small">Version en ligne : ${cur.fiches} fiche(s) corrigée(s), ${cur.spots} spot(s) public(s)${COMM.date?', publiée le '+new Date(COMM.date).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}. Ton carnet en publierait ${nx.fiches} et ${nx.spots}.</p>${commMissing()?`<p class="small warnt">${commMissing()} élément(s) de la version en ligne ne sont pas dans ton carnet : publier maintenant les retirerait pour tout le monde. Récupère-les d’abord.</p><div class="row"><button class="btn" data-a="commTake">Récupérer la version en ligne</button></div>`:''}
     <div class="row"><button class="btn pri" data-a="pubGo">Publier mes corrections</button><button class="btn ghost" data-a="pubOff">Oublier le jeton</button></div>
@@ -1743,6 +1854,8 @@ $('#drawer').addEventListener('click',e=>{
   else if(a==='pubGo'){const t=e.target.closest('button');if(t.dataset.sure){t.disabled=true;t.textContent='Publication…';publishComm()}else{t.dataset.sure=1;t.textContent='Confirmer la publication'}}
   else if(a==='pubOff'){delete G.pub;saveG();renderDrawer();toast('Jeton de publication oublié')}
   else if(a==='commTake'){takeComm()}
+  else if(a==='propOpen'){openReview(t.dataset.id)}
+  else if(a==='newland'){if(innerWidth<=720)closeDrawer();startDraw('spot',{kind:'atterro'})}
   else if(a==='frTake'){const f=S.friends[+e.target.closest('[data-i]').dataset.i];if(f)takeFriendFixes(f)}
   else if(a==='unhideD'){unhide(t.dataset.id)}
   else if(a==='reset'){S.F=JSON.parse(JSON.stringify(DEF.F));saveS();renderMarkers();renderDrawer()}
@@ -1765,6 +1878,7 @@ $('#drawer').addEventListener('click',e=>{
 });
 $('#drawer').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.id==='ghF')ghConnect($('#ghT').value);
+  if(f.id==='propF'){const v=$('#propL').value.trim(),m=v.match(/#prop=([\w.\-]+)/)||v.match(/^([zj]\.[\w\-]+)$/);if(!m){toast('Lien de proposition non reconnu');return}receiveProp(m[1]);return}
   if(f.id==='pubF'){const v=$('#pubT').value.trim();if(!v)return;G.pub=v;saveG();renderDrawer();toast('Jeton de publication enregistré')}
   else if(f.id==='frF'){const v=$('#frL').value.trim(),m=v.match(/ami=([0-9a-f]+)/i)||v.match(/gist\.github\.com\/[^/]+\/([0-9a-f]+)/i)||v.match(/^([0-9a-f]{20,})$/i);
     if(!m){toast('Lien de carnet non reconnu');return}const id=m[1];if(!S.friends.some(x=>x.id===id))S.friends.push({id,name:$('#frN').value.trim()||'Ami'});saveS();renderDrawer();loadFriends(true)}
@@ -1799,6 +1913,11 @@ $('#spot').addEventListener('click',e=>{
   else if(a==='cancelEdit'&&editing&&editing.fix){endFix();return}
   else if(a==='cancelEdit'){const was=editing&&!editing.isNew?editing.m.id:null;editing=null;drawLayer.clearLayers();$('#spot').hidden=true;$('#spot').innerHTML='';if(was)openSpot(was);else syncBack()}
   else if(a==='delspot'){if(t.dataset.sure){undoPoint('Spot supprimé');const id=editing.m.id;B.mine=B.mine.filter(m=>m.id!==id);delete B.spots[id];saveB();editing=null;drawLayer.clearLayers();$('#spot').hidden=true;buildAll();renderMarkers();if(tab==='book')renderDrawer();toastU('Spot supprimé')}else{t.dataset.sure='1';t.textContent='Confirmer la suppression'}}
+  else if(a==='pubNow'){t.disabled=true;t.textContent='Publication…';publishComm().then(()=>{if(editing&&editing.review){const r=editing.review;editing=null;openReview(r)}})}
+  else if(a==='propOk'&&editing&&editing.review){acceptProp(editing.review)}
+  else if(a==='propKo'&&editing&&editing.review){const it=PROPS.find(x=>x.p.id===editing.review);if(it){it.st='ko';it.t2=Date.now();saveProps()}editing=null;drawLayer.clearLayers();$('#spot').hidden=true;if(selId){const c=byId.get(selId);if(c){$('#spot').hidden=false;renderSpot(c)}}if(tab==='book')renderDrawer();toast('Proposition refusée')}
+  else if(a==='propLater'){editing=null;drawLayer.clearLayers();$('#spot').hidden=true;if(selId){const c=byId.get(selId);if(c){$('#spot').hidden=false;renderSpot(c)}}}
+  else if(a==='propOpen'){openReview(t.dataset.id)}
   else if(!s)return;
   else if(a==='go'){openSpot(t.dataset.id)}
   else if(a==='fix'){openFix(byId.get(selId))}
@@ -1812,6 +1931,14 @@ $('#spot').addEventListener('click',e=>{
   else if(a==='zedit'){startShapeEdit(s,t.dataset.id)}
   else if(a==='zreset'){undoPoint('Zone d’origine rétablie');const b=bk(s.id);if(b.zov){delete b.zov[t.dataset.id];if(!Object.keys(b.zov).length)delete b.zov}saveB();refreshSpot(s.id);toastU('Zone d’origine rétablie')}
   else if(a==='hidesp'){openHide(s)}
+  else if(a==='modify'){openModify(s,!!t.dataset.share)}
+  else if(a==='mlines'){const w=$('#spot .mlines');if(w)w.hidden=!w.hidden}
+  else if(a==='mledit'){const i=s.L.findIndex(l=>l.id===t.dataset.id);backToSpot(s);if(i>=0)startLineEdit(s,i)}
+  else if(a==='mzone'){const ty=t.dataset.t;backToSpot(s);startDraw('zone',{spot:s.id,type:ty,comment:'',pr:null});$('#drawMsg').textContent=(ty==='start'?'Déco':'Atterro')+' : clique un point, ou plusieurs pour dessiner la zone'}
+  else if(a==='mline'){backToSpot(s);const f=$('#lineF');if(f){delete f.dataset.edit;f.querySelector('.pri').textContent='Commencer le tracé';f.hidden=false;f.scrollIntoView({block:'center',behavior:'smooth'});$('#lineN').focus()}}
+  else if(a==='mdanger'){backToSpot(s);const f=$('#dangF');if(f){f.hidden=false;f.scrollIntoView({block:'center',behavior:'smooth'});$('#dangT').focus()}}
+  else if(a==='mdel'){const m=B.mine.find(x=>x.id===s.id);if(m){editing=null;openEdit(m,false)}}
+  else if(a==='propSend'){sendProp(s)}
   else if(a==='dohide'&&editing){hideSpot(editing.m.id)}
   else if(a==='domerge'&&editing){mergeInto(editing.m.id,t.dataset.id)}
   else if(a==='unhide'){unhide(s.id)}
@@ -1874,6 +2001,7 @@ let installEvt=null;
 try{SR=JSON.parse($('#srData').textContent).map(fromSR)}catch(e){SR=[]}
 legend();buildAll();renderMarkers();loadData(false);loadFFVL(false);zsmLoad();
 checkFriendHash();addEventListener('hashchange',checkFriendHash);
+setTimeout(checkPropHash,600);addEventListener('hashchange',checkPropHash);
 setTimeout(loadComm,1200);if(G.token)setTimeout(()=>syncNow(false),1500);if(S.friends.length)setTimeout(()=>loadFriends(false),2500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G.token&&Date.now()-(G.last||0)>6e4)syncNow(false)});
 addEventListener('online',()=>{if(G.token)syncNow(false)});
