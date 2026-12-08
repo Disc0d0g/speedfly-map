@@ -644,7 +644,8 @@ function derive(s){
   const lov={...(c.lov||{}),...(b.lov||{})},myL=new Set((b.lines||[]).map(l=>l.id)),ed=l=>l.id&&lov[l.id]?mkLine({...l,pts:lov[l.id],sh:undefined,lh:undefined,loop:false,approx:false,edited:true,_dp:undefined}):l;
   s.L=s.lines.map(ed).concat((c.lines||[]).filter(l=>l&&Array.isArray(l.pts)&&l.pts.length>1&&!myL.has(l.id)).map(l=>ed(mkLine({...l,comm:true}))),(b.lines||[]).map(l=>mkLine({...l,perso:true})));
   const zov={...(c.zov||{}),...(b.zov||{})},myD=new Set((b.dangers||[]).map(d=>d.id));s.hidden=b.hide!=null?!!b.hide:!!c.hide;
-  s.D=s.dangers.map(d=>d.id&&zov[d.id]?{...d,pts:zov[d.id],edited:true}:d).concat((c.dangers||[]).filter(d=>d&&Array.isArray(d.pts)&&!myD.has(d.id)).map(d=>zov[d.id]?{...d,pts:zov[d.id],comm:true,edited:true}:{...d,comm:true}),(b.dangers||[]).map(d=>({...d,perso:true})));
+  const zh={...(c.zhide||{}),...(b.zhide||{})};
+  s.D=s.dangers.filter(d=>!(d.id&&zh[d.id])).map(d=>d.id&&zov[d.id]?{...d,pts:zov[d.id],edited:true}:d).concat((c.dangers||[]).filter(d=>d&&Array.isArray(d.pts)&&!myD.has(d.id)).map(d=>zov[d.id]?{...d,pts:zov[d.id],comm:true,edited:true}:{...d,comm:true}),(b.dangers||[]).map(d=>({...d,perso:true})));
   const dhs=s.L.map(l=>l.dh).filter(v=>v>0);
   s.dh=dhs.length?Math.max(...dhs):(s.sh!=null&&s.lh!=null?s.sh-s.lh:null);
   const gl=s.L.map(l=>l.glide).filter(v=>v>0);
@@ -652,7 +653,7 @@ function derive(s){
   s.diffs=new Set(s.L.length?s.L.map(l=>l.diff||'null'):s.src==='ffvl'?[]:['null']);
   const p0=s.L[0]&&s.L[0].pts[0];
   s.wp=p0?[p0[0],p0[1],s.L[0].sh??s.sh]:[s.lat,s.lng,s.sh];
-  const pts=[[s.lat,s.lng]];s.L.forEach(l=>l.pts.forEach(p=>pts.push([p[0],p[1]])));
+  const pts=[[s.lat,s.lng]];s.L.forEach(l=>l.pts.forEach(p=>pts.push([p[0],p[1]])));if(Array.isArray(s.zone))s.zone.forEach(p=>pts.push([p[0],p[1]]));
   s.bb=L.latLngBounds(pts);
   s.key=nrm(s.name+' '+(s.city||'')+' '+(s.ff?s.ff.name+' '+(s.ff.city||'')+' ':'')+s.L.map(l=>l.name).join(' ')+' '+(s.also||[]).concat(...s.L.map(l=>l.also||[])).map(a=>a.name).join(' '));
 }
@@ -684,7 +685,7 @@ const lowZ=()=>map.getZoom()<=10;
 function doUndo(){const u=UNDO.pop();if(!u){toast('Rien à annuler');return}if(draw)cancelDraw();if(editing){editing=null;drawLayer.clearLayers()}
   const o=JSON.parse(u.d),keep=selId;B.spots=o.spots;B.mine=o.mine;saveB();buildAll();renderMarkers();
   const k=keep&&byId.get(keep);if(k){$('#spot').hidden=false;renderSpot(k);drawSel(k)}else if(keep)closeSpot();if(tab==='book')renderDrawer();toast('Annulé : '+u.l)}
-function buildAll(){
+function buildAll(){PLC=null;
   const pts=expand(),uf=mergeFF(pts);
   const myIds=new Set(B.mine.map(m=>m.id));
   ALL=pts.concat(friendSpots(),FF.filter(o=>!uf.has(o)),(COMM.mine||[]).filter(m=>m&&m.id&&!myIds.has(m.id)&&typeof m.lat==='number'&&typeof m.lng==='number').map(m=>({...m,src:'comm',...(m.kind==='atterro'?{alt:m.sh}:{}),desc:String(m.desc||''),lines:[],dangers:[],dirs:(m.dirs||[]).filter(d=>DEG[d]!=null),launch:m.launch||[],access:m.access||[],prac:m.prac||[]})),B.mine.map(m=>({...m,src:'perso',...(m.kind==='atterro'?{alt:m.sh}:{}),lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
@@ -929,6 +930,7 @@ function drawDanger(d,layer){
 }
 function drawSel(s){
   selLayer.clearLayers();s.D.forEach(d=>drawDanger(d,selLayer));
+  if(Array.isArray(s.zone)&&s.zone.length>2)L.polygon(s.zone,{color:s.kind==='atterro'?ATC:prColor(s),weight:2.5,dashArray:'6 4',fillOpacity:.16,interactive:false}).addTo(selLayer);
   s.L.forEach((l,i)=>{const pl=lineLayers(l,selLayer,{dim:selLine!=null&&selLine!==i});if(pl)pl.on('click',()=>{if(!draw)selectLine(i)})});
   const f=s.src==='ffvl'?s:s.ff;
   if(f&&f.poly)L.polygon(f.poly,{color:f.kind==='atterro'?ATC:FFB,weight:2,dashArray:'5 4',fillOpacity:.12,interactive:false}).addTo(selLayer);
@@ -936,11 +938,12 @@ function drawSel(s){
   if(f&&f.kind!=='secteur')nearFF(f).slice(0,3).forEach(a=>L.polyline([[s.lat,s.lng],[a.s.lat,a.s.lng]],{color:a.s.kind==='atterro'?ATC:FFB,weight:2,dashArray:'4 6',interactive:false}).addTo(selLayer));
 }
 function drawAllLines(){
-  allLinesLayer.clearLayers();if(!S.allLines||map.getZoom()<11)return;
+  allLinesLayer.clearLayers();const z=map.getZoom(),wl=S.allLines&&z>=11,wz=z>=13;if(!wl&&!wz)return;
   const b=map.getBounds().pad(.2);let c=0;
   for(const s of ALL){
-    if(!s.L.length||s.id===selId||!(spotLayer.hasLayer(markers.get(s.id))||ffLayer.hasLayer(markers.get(s.id)))||!s.bb.intersects(b))continue;
-    s.L.forEach((l,i)=>{const pl=lineLayers(l,allLinesLayer,{thin:true});if(pl){pl.bindTooltip(esc(s.name+(l.name?' · '+l.name:'')),{sticky:true});pl.on('click',()=>{if(!draw){openSpot(s.id,true);selectLine(i)}})}});
+    if(!((wl&&s.L.length)||(wz&&s.zone))||s.id===selId||!(spotLayer.hasLayer(markers.get(s.id))||ffLayer.hasLayer(markers.get(s.id)))||!s.bb.intersects(b))continue;
+    if(wz&&Array.isArray(s.zone)&&s.zone.length>2)L.polygon(s.zone,{color:s.kind==='atterro'?ATC:prColor(s),weight:1.5,dashArray:'5 4',fillOpacity:.12}).bindTooltip(esc(s.name),{sticky:true}).on('click',()=>{if(!draw)openSpot(s.id,true)}).addTo(allLinesLayer);
+    if(wl)s.L.forEach((l,i)=>{const pl=lineLayers(l,allLinesLayer,{thin:true});if(pl){pl.bindTooltip(esc(s.name+(l.name?' · '+l.name:'')),{sticky:true});pl.on('click',()=>{if(!draw){openSpot(s.id,true);selectLine(i)}})}});
     if(++c>200)break;
   }
 }
@@ -1143,13 +1146,14 @@ function linesHTML(s){
 ${l._dp&&l._dp.mx>0?`<span class="slp">pente max ≈ ${fmt(l._dp.mx)}°</span>`:''}</div>
     ${l.approx?'<p class="hint">Tracé indicatif : ligne droite du déco au posé.</p>':''}${l.loop?'<p class="hint">Tracé d’origine en boucle (retour vers le déco, sans doute la remontée) : seule la descente jusqu’au point bas est affichée.</p>':''}
     ${profileSVG(l)}${l.desc&&!(hideD&&i===0)?`<p class="small">${linkify(l.desc)}${trLink(l.desc)}</p>`:''}${(l.alts||[]).map(a=>`<details class="small alt"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join('')}${(l.links||[]).map(u=>safeUrl(typeof u==='string'?u:u&&u.url)).filter(Boolean).map(u=>{const y=u.match(/(?:youtube\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);return y?`<a class="ext small" href="https://www.youtube.com/watch?v=${y[1]}" target="_blank" rel="noopener">Vidéo<span aria-hidden="true">↗</span></a>`:`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(shortUrl(u))}</a>`}).join(' ')}
+    ${(()=>{if(s.kind==='atterro'||!l.pts||l.pts.length<2)return '';const a=atterroAt(l.pts[l.pts.length-1]);return a?`<p class="small">Arrive à : ${a.id&&a.id!==s.id?`<button class="lnk" data-a="go" data-id="${esc(a.id)}">${esc(a.name)}</button>`:esc(a.name)}</p>`:`<p class="small">Pas d’atterro connu à l’arrivée. <button class="lnk" data-a="landHere" data-i="${i}">Ajouter un atterro ici</button></p>`})()}
     ${l.pr&&PRAC[l.pr]?`<p class="small"><span class="ptag" style="--c:${PRAC[l.pr][1]};margin-left:0">${esc(plab(l.pr))}</span></p>`:''}${l.edited?'<p class="hint">Tracé corrigé par toi.</p>':''}<div class="lnb">${l.pts.length>1?`<button class="lnk" data-a="ledit" data-i="${i}">Modifier le tracé</button>`:''}${l.edited?`<button class="lnk" data-a="lreset" data-id="${esc(l.id)}">Revenir au tracé d’origine</button>`:''}${l.perso?`<button class="lnk" data-a="linfo" data-id="${esc(l.id)}">Nom et difficulté</button><button class="lnk" data-a="delline" data-id="${esc(l.id)}">Supprimer cette ligne</button>`:''}</div></div>`}).join('')+(s.L.some(l=>l._dp)?'<p class="hint">Profil et pente lus sur le relief, par tronçons d’environ 30 m : orange au-delà de 30°, rouge au-delà de 35°, bordeaux au-delà de 40°.</p>':'');
 }
 const isZone=d=>d.type==='landing'||d.type==='start';
 function zonesHTML(s){const Z=s.D.filter(isZone),ctr=d=>[d.pts.reduce((a,p)=>a+p[0],0)/d.pts.length,d.pts.reduce((a,p)=>a+p[1],0)/d.pts.length];
-  return `<h3>Décos et atterros perso, zones <small>${Z.length||''}</small></h3>${Z.length?`<ul class="dang">${Z.map(d=>{const[lab,col]=DANGER[d.type],c=ctr(d);return `<li><b><i class="dot" style="background:${col}"></i>${esc(d.pts.length>2?lab:d.type==='start'?'Décollage':'Atterrissage')}${d.pr&&PRAC[d.pr]?`<span class="ptag" style="--c:${PRAC[d.pr][1]}">${esc(plab(d.pr))}</span>`:''}${d.perso?' (perso)':d.comm?' (partagé)':''}</b>${d.comment?`<small>${esc(d.comment)}</small>`:''}<span class="zl"><a class="small" href="https://www.google.com/maps/dir/?api=1&destination=${c[0].toFixed(5)},${c[1].toFixed(5)}" target="_blank" rel="noopener">Itinéraire</a>${d.id?`<button class="lnk" data-a="zedit" data-id="${esc(d.id)}">Modifier</button>`:''}${d.edited?`<button class="lnk" data-a="zreset" data-id="${esc(d.id)}">Revenir à l’original</button>`:''}${d.perso?`<button class="lnk" data-a="deldanger" data-id="${esc(d.id)}">Supprimer</button>`:''}</span></li>`}).join('')}</ul>`:''}
-  <button class="btn sm" data-a="addzone">+ Ajouter un déco ou un atterro</button>
-  <form id="zoneF" class="f" hidden><select id="zoneT"><option value="landing">Atterrissage</option><option value="start">Décollage</option></select><select id="zoneP" aria-label="Pratique"><option value="">Toutes les pratiques</option>${prList(s).map(k=>`<option value="${k}">${esc(PRAC[k][0])}</option>`).join('')}</select><input id="zoneC" placeholder="Nom ou commentaire (ex. pré du bas, à éviter en été)"><p class="hint">Un clic sur la carte pour un point, ou plusieurs clics pour dessiner la zone.</p><div class="row"><button class="btn pri">Placer sur la carte</button><button type="button" class="btn ghost" data-a="hide" data-t="zoneF">Annuler</button></div></form>`}
+  if(!Z.length)return '';
+  return `<h3>Zones de déco et d’atterro <small>${Z.length}</small></h3>${Z.length?`<ul class="dang">${Z.map(d=>{const[lab,col]=DANGER[d.type],c=ctr(d);return `<li><b><i class="dot" style="background:${col}"></i>${esc(d.pts.length>2?lab:d.type==='start'?'Décollage':'Atterrissage')}${d.pr&&PRAC[d.pr]?`<span class="ptag" style="--c:${PRAC[d.pr][1]}">${esc(plab(d.pr))}</span>`:''}${d.perso?' (perso)':d.comm?' (partagé)':''}</b>${d.comment?`<small>${esc(d.comment)}</small>`:''}<span class="zl"><a class="small" href="https://www.google.com/maps/dir/?api=1&destination=${c[0].toFixed(5)},${c[1].toFixed(5)}" target="_blank" rel="noopener">Itinéraire</a>${d.id?`<button class="lnk" data-a="zedit" data-id="${esc(d.id)}">Modifier</button>`:''}${d.edited?`<button class="lnk" data-a="zreset" data-id="${esc(d.id)}">Revenir à l’original</button>`:''}${d.id?`<button class="lnk" data-a="zdetach" data-id="${esc(d.id)}">Rendre indépendant</button>`:''}${d.perso?`<button class="lnk" data-a="deldanger" data-id="${esc(d.id)}">Supprimer</button>`:''}</span></li>`}).join('')}</ul>
+  <p class="hint">« Rendre indépendant » en fait un déco ou un atterro à part entière : d’autres runs peuvent s’y relier.</p>`:''}`}
 function dangersHTML(s){
   const D=s.D.filter(d=>!isZone(d));
   if(!D.length)return '<p class="hint">Rien de signalé. Ça ne veut pas dire qu’il n’y a rien : repère les câbles sur place.</p>';
@@ -1251,6 +1255,7 @@ function renderSpot(s){
     ${f&&f.kind==='secteur'?secteurHTML(f):s.src!=='ffvl'?nearSecteur(s):''}
     ${f&&f.restr?`<div class="desc warnbox"><b>Restrictions</b><br>${linkify(f.restr)}</div>`:''}${f&&f.warn?`<div class="desc"><b>Avertissements</b><br>${linkify(f.warn)}</div>`:''}${f&&f.env?`<div class="desc"><b>Environnement</b><br>${linkify(f.env)}</div>`:''}
     ${f&&f.kind!=='secteur'?nearList(f):''}
+    ${s.kind==='atterro'?runsToHTML(s):''}
     <h3>Météo</h3>
     <div class="row wxl"><a class="ext" href="${windyUrl(s)}" target="_blank" rel="noopener">${xlogo('windy')}Windy<span aria-hidden="true">↗</span></a><a class="ext" href="${spotairUrl(s)}" target="_blank" rel="noopener">${xlogo('spotair')}SpotAiR<span aria-hidden="true">↗</span></a>${ava?`<a class="ext" href="${ava[0]}" target="_blank" rel="noopener">${AVAIC}${ava[1]}<span aria-hidden="true">↗</span></a>`:''}</div>
     <button class="btn sm" data-a="windy" aria-expanded="${windyFor===s.id}">${windyFor===s.id?'Masquer Windy':'Afficher Windy dans la fiche'}</button><div id="windyBox">${windyFor===s.id?windyFrame(s):''}</div>
@@ -1308,25 +1313,55 @@ async function loadDetail(s){
 function refreshSpot(id){const s=byId.get(id);if(!s)return;derive(s);updMarker(s);if(selId===id){renderSpot(s);drawSel(s)}renderMarkers();if(tab==='book')renderDrawer()}
 
 
+
+/* ---------- décos et atterros : un seul de chaque, partagés par tous les runs ---------- */
+const ctrPts=p=>[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];
+function inPoly(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
+function placeDist(p,ll,zone){if(Array.isArray(zone)&&zone.length>2){if(inPoly(p,zone))return 0;let m=hav(p,ll);for(const q of zone)m=Math.min(m,hav(p,q));return m}return hav(p,ll)}
+let PLC=null;
+function places(){if(PLC)return PLC;const at=[],dc=[];
+  for(const s of ALL){if(s.hidden)continue;
+    if(s.kind==='atterro'){at.push({name:s.name,id:s.id,ll:[s.lat,s.lng],zone:s.zone||s.poly||null,src:s.src});continue}
+    if(s.kind==='secteur')continue;dc.push({name:s.name,id:s.id,ll:[s.lat,s.lng],zone:s.zone||null,src:s.src});
+    for(const d of s.D||[]){if(!d.pts||!d.pts.length||(d.type!=='landing'&&d.type!=='start'))continue;const z=d.pts.length>2?d.pts:null,o={name:d.comment||(d.type==='landing'?'Atterro':'Déco')+' de '+s.name,id:s.id,ll:z?ctrPts(z):d.pts[0],zone:z,src:'zone',zid:d.id};(d.type==='landing'?at:dc).push(o)}}
+  return PLC={at,dc}}
+function atterroAt(p,R=150){let best=null,bd=R+1;for(const a of places().at){const d=placeDist(p,a.ll,a.zone);if(d<bd){bd=d;best=a}}return best}
+function nearExisting(kind,pts){const L0=kind==='atterro'?places().at:places().dc,R=kind==='atterro'?120:150,c=pts.length>2?ctrPts(pts):pts[0],poly=pts.length>2?pts:null,seen=new Set(),out=[];
+  for(const a of L0){let d=placeDist(c,a.ll,a.zone);if(poly&&inPoly(a.ll,poly))d=0;if(d>R)continue;const k=a.id+'|'+(a.zid||'');if(seen.has(k))continue;seen.add(k);out.push({...a,d})}
+  return out.sort((x,y)=>x.d-y.d).slice(0,5)}
+const srcLab=a=>a.src==='ffvl'?'terrain FFVL':a.src==='perso'?'à toi':a.src==='comm'?'partagé':a.src==='zone'?'zone d’un spot':a.src==='ami'?'d’un ami':'carte';
+function openDup(near,ctx,c,zone){pushSheet();const at=ctx.kind==='atterro';editing={m:{id:null},isNew:false,fix:true,dup:{ctx,c,zone}};
+  $('#spot').hidden=false;$('#spot').innerHTML=`<div class="sh"><div class="st"><h2>${at?'Un atterro existe déjà ici':'Un déco existe déjà ici'}</h2><p>Pour éviter les doublons</p></div><button class="x" data-a="cancelEdit" aria-label="Fermer">×</button></div>
+  <div class="sb f"><p class="hint">Utilise celui qui existe : tes runs s’y relieront tout seuls. S’il est mal placé ou mal dessiné, corrige-le depuis sa fiche.</p>
+    <ul class="list">${near.map((n,i)=>`<li><button data-a="dupOpen" data-id="${esc(n.id)}">${esc(n.name)}<small>${srcLab(n)} · ${n.d<1?'chevauche ta '+(zone?'zone':'position'):'à '+fmt(n.d)+' m'}</small></button>${n.zid?`<button class="lnk" data-a="dupDetach" data-i="${i}">Le rendre indépendant</button>`:''}</li>`).join('')}</ul>
+    <div class="bigs"><button type="button" class="btn xl" data-a="dupForce">Créer quand même</button><button type="button" class="btn ghost" data-a="cancelEdit">Annuler</button></div></div>`;editing.dup.near=near}
+function moveMine(id,c,zone){const m=B.mine.find(x=>x.id===id);if(!m)return;undoPoint('Emplacement modifié');m.lat=+c[0].toFixed(5);m.lng=+c[1].toFixed(5);if(zone)m.zone=zone;else delete m.zone;
+  saveB();buildAll();renderMarkers();openSpot(id,true);toastU('Emplacement modifié');elevations([c]).then(e=>{if(e&&e[0]!=null&&m.kind==='atterro'){m.sh=Math.round(e[0]);saveB();buildAll();renderMarkers();const x=selId&&byId.get(selId);if(x)renderSpot(x)}}).catch(()=>{})}
+function detachZone(s,did){const z=s&&s.D.find(x=>x.id===did);if(!z)return null;const at=z.type==='landing';undoPoint((at?'Atterro':'Déco')+' rendu indépendant');
+  const zone=z.pts.length>2?z.pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]):null,c=zone?ctrPts(zone):z.pts[0];
+  const m={id:uid(),name:z.comment||((at?'Atterro de ':'Déco de ')+s.name),...(at?{kind:'atterro'}:{}),lat:+c[0].toFixed(5),lng:+c[1].toFixed(5),...(zone?{zone}:{}),dirs:at?[]:[...(s.dirs||[])],prac:z.pr?[z.pr]:prList(s),launch:at?[]:[...(s.launch||[])],access:[...(s.access||[])],sh:null,lh:null,desc:''};
+  B.mine.push(m);const b=bk(s.id);if(z.perso){b.dangers=(b.dangers||[]).filter(x=>x.id!==did);if(!b.dangers.length)delete b.dangers}else{(b.zhide=b.zhide||{})[did]=1}
+  saveB();buildAll();renderMarkers();elevations([c]).then(e=>{if(e&&e[0]!=null){m.sh=Math.round(e[0]);saveB();buildAll();renderMarkers();const x=selId&&byId.get(selId);if(x)renderSpot(x)}}).catch(()=>{});return m}
+function runsToHTML(a){const z=a.zone||a.poly||null,out=[];for(const s of ALL){if(s.kind==='atterro'||s.hidden)continue;for(const l of s.L){if(!l.pts||l.pts.length<2)continue;const e=l.pts[l.pts.length-1];if(placeDist([e[0],e[1]],[a.lat,a.lng],z)<=150)out.push({s,l})}if(out.length>=12)break}
+  if(!out.length)return '';return `<h3>Runs qui arrivent ici <small>${out.length}</small></h3><ul class="list">${out.map(({s,l})=>`<li><button data-a="go" data-id="${esc(s.id)}">${esc(s.name)}<small>${esc(l.name||'Ligne')}${l.sh!=null&&l.lh!=null?' · '+fmt(l.sh)+' → '+fmt(l.lh)+' m':''}</small></button></li>`).join('')}</ul>`}
+
 /* ---------- « Modifier ce spot » : gros boutons, puis proposition à la personne qui publie ---------- */
 const PROP_TO='';
 let PROPS=store.get('sfx.props.v1',[]);const saveProps=()=>store.set('sfx.props.v1',PROPS);
 function shareEntry(id){const e=B.spots[id];if(!e)return {};const o={};for(const k of SHARE_KEYS){let v=e[k];if(v==null)continue;if(k==='ov'){v={...v};delete v.gd;if(!Object.keys(v).length)continue}
   if(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)continue;if(Array.isArray(v)&&!v.length)continue;o[k]=v}return o}
-function nChanges(id){const e=shareEntry(id);let n=0;if(e.ov)n+=Object.keys(e.ov).length;for(const k of['lov','zov'])if(e[k])n+=Object.keys(e[k]).length;if(e.hide!=null)n++;n+=(e.lines||[]).length+(e.dangers||[]).length;return n}
+function nChanges(id){const e=shareEntry(id);let n=0;if(e.ov)n+=Object.keys(e.ov).length;for(const k of['lov','zov','zhide'])if(e[k])n+=Object.keys(e[k]).length;if(e.hide!=null)n++;n+=(e.lines||[]).length+(e.dangers||[]).length;return n}
 function pendingShareHTML(s){if(G.pub)return '';const n=nChanges(s.id)+(s.src==='perso'?1:0);if(!n||s.src==='ami')return '';const sent=(S.sent||{})[s.id];
   return `<p class="small">${sent?'Proposition envoyée le '+new Date(sent).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'. ':''}Tu as modifié ${s.src==='perso'?'ce spot perso':'ce spot'} : <button class="lnk" data-a="modify" data-share="1">${sent?'renvoyer':'proposer'} tes changements à tout le monde</button></p>`}
 function openModify(s,share){if(!s)return;pushSheet();editing={m:{id:s.id},isNew:false,fix:true};const n=nChanges(s.id),at=s.kind==='atterro',me=s.src==='perso',ls=s.L.filter(l=>l.pts&&l.pts.length>1);
   const B_=(a,t,sm,x='')=>`<button type="button" class="big${x}" data-a="${a}">${t}${sm?`<small>${sm}</small>`:''}</button>`;
   $('#spot').hidden=false;$('#spot').innerHTML=`<div class="sh"><div class="st"><h2>Modifier ce spot</h2><p>${esc(s.name)}</p></div><button class="x" data-a="cancelEdit" aria-label="Fermer">×</button></div>
   <div class="sb f">
-    <p class="hint">Choisis ce que tu veux changer. Le changement s’applique tout de suite chez toi.</p>
+    <p class="hint">Choisis ce que tu veux changer. Le changement s’applique tout de suite chez toi. Pour un nouveau déco ou atterro, utilise l’épingle en bas à droite de la carte : il servira à tous les runs voisins.</p>
     <div class="bigs">
       ${me?B_('edit','Infos du spot','Nom, orientations, pratiques, altitudes, description'):B_('fix','Infos du spot','Nom, orientations, pratiques, accès, description')}
       ${ls.length?B_('mlines','Retracer une ligne',ls.length+' ligne'+(ls.length>1?'s':'')+' : glisse les points pour l’affiner'):''}
       <div class="mlines" hidden>${ls.map(l=>`<button type="button" class="big" data-a="mledit" data-id="${esc(l.id)}">${esc(l.name||'Ligne')}<small>${l.sh!=null?fmt(l.sh)+' → '+fmt(l.lh)+' m':''}</small></button>`).join('')}</div>
-      ${at?'':B_('mzone','Ajouter un déco','Un point, ou une zone dessinée').replace('data-a="mzone"','data-a="mzone" data-t="start"')}
-      ${B_('mzone','Ajouter un atterro','Un point, ou une zone dessinée').replace('data-a="mzone"','data-a="mzone" data-t="landing"')}
       ${at?'':B_('mline','Tracer une ligne','Du déco à l’atterro')}
       ${B_('mdanger','Signaler un danger','Câble, ligne électrique, zone à éviter')}
       ${me?B_('mdel','Supprimer ce spot','Il disparaît de ton carnet',' warn'):B_('hidesp','Le spot n’existe plus ou est interdit','Le masquer, ou le fusionner avec un voisin',' warn')}
@@ -1368,7 +1403,7 @@ function describeProp(p){const s=byId.get(p.spot),e=p.e||{},out=[],o=s&&s._o0||{
   if(v.dirs)out.push('Orientations : '+esc((o.dirs||[]).map(d=>DFR[d]).join(' ')||'aucune')+' → '+esc(v.dirs.map(d=>DFR[d]).join(' ')||'aucune'));
   if(v.pr)out.push('Pratiques : '+esc(v.pr.map(k=>PRAC[k]?PRAC[k][0]:k).join(', ')));if(v.access)out.push('Accès : '+esc(v.access.map(k=>ACCESS[k]||k).join(', ')));
   if(v.desc)out.push(`Description modifiée <details><summary class="small">lire</summary><div class="desc">${linkify(v.desc)}</div></details>`);
-  for(const id of Object.keys(e.lov||{}))out.push('Ligne '+lname(id)+' retracée');for(const id of Object.keys(e.zov||{}))out.push('Zone retracée');
+  for(const id of Object.keys(e.lov||{}))out.push('Ligne '+lname(id)+' retracée');for(const id of Object.keys(e.zov||{}))out.push('Zone retracée');if(e.zhide&&Object.keys(e.zhide).length)out.push('Déco ou atterro rendu indépendant');
   if(e.hide!=null)out.push(e.hide?'<b>Spot à masquer</b> (n’existe plus ou interdit)':'Spot à réafficher');
   const mb=s?bkr(s.id):{};for(const l of e.lines||[])out.push(((mb.lines||[]).some(x=>x.id===l.id)?'Ligne modifiée « ':'Nouvelle ligne « ')+esc(l.name||'Ligne')+' »'+(l.pr&&PRAC[l.pr]?' ('+PRAC[l.pr][0].toLowerCase()+')':''));
   for(const d of e.dangers||[]){const lab=d.type==='start'?'Déco':d.type==='landing'?'Atterro':(DANGER[d.type]||DANGER.custom)[0];out.push(((mb.dangers||[]).some(x=>x.id===d.id)?'Modifié : ':'Ajout : ')+esc(lab)+(d.pr&&PRAC[d.pr]?' '+PRAC[d.pr][0].toLowerCase():'')+(d.comment?' (« '+esc(d.comment)+' »)':''))}
@@ -1397,7 +1432,7 @@ function openReview(pid){const it=PROPS.find(x=>x.p.id===pid);if(!it)return;cons
   </div>`;drawProp(p)}
 function acceptProp(pid){const it=PROPS.find(x=>x.p.id===pid);if(!it)return;const p=it.p,e=p.e||{};undoPoint('Proposition'+(p.by?' de '+p.by:'')+' acceptée');
   if(p.spot0){const i=B.mine.findIndex(x=>x.id===p.spot0.id),m={...p.spot0,pub:1};if(i>=0)B.mine[i]=m;else B.mine.push(m)}
-  const b=bk(p.spot);if(e.ov){b.ov={...(b.ov||{}),...e.ov}}for(const k of['lov','zov'])if(e[k])b[k]={...(b[k]||{}),...e[k]};if(e.hide!=null)b.hide=e.hide?1:0;
+  const b=bk(p.spot);if(e.ov){b.ov={...(b.ov||{}),...e.ov}}for(const k of['lov','zov','zhide'])if(e[k])b[k]={...(b[k]||{}),...e[k]};if(e.hide!=null)b.hide=e.hide?1:0;
   for(const k of['lines','dangers'])for(const x of e[k]||[]){const a=b[k]=b[k]||[],i=a.findIndex(y=>y.id===x.id);if(i>=0)a[i]={...x};else a.push({...x})}
   it.st='ok';it.t2=Date.now();saveProps();saveB();buildAll();renderMarkers();editing=null;drawLayer.clearLayers();
   const t=byId.get(p.spot);if(t){openSpot(t.id,true)}else{$('#spot').hidden=true}if(tab==='book')renderDrawer();toastU(G.pub?'Acceptée. Publie pour la partager.':'Proposition ajoutée à ton carnet')}
@@ -1427,13 +1462,10 @@ function mergeInto(fromId,toId){const s=byId.get(fromId),t=byId.get(toId);if(!s|
   bk(fromId).hide=1;saveB();editing=null;$('#spot').innerHTML='';buildAll();renderMarkers();openSpot(toId,true);toastU('Fusionné dans « '+t.name+' »')}
 
 /* ---------- guide : nouvelle pratique ajoutée à une fiche existante ---------- */
-function guideHTML(s){const b=bkr(s.id),ov=b.ov;if(!ov||!ov.pr||ov.gd||s.src==='perso')return '';const p0=prOf(s),add=ov.pr.filter(k=>!p0.has(k));if(!add.length)return '';
-  const was=prList({pr:p0}).map(k=>PRAC[k][0].toLowerCase()).join(', ');
-  return add.map(k=>{const nm=PRAC[k][0],Z=(b.dangers||[]).filter(d=>d.pr===k),st=Z.some(d=>d.type==='start'),la=Z.some(d=>d.type==='landing'),ln=(b.lines||[]).some(l=>l.pr===k);if(st&&la&&ln)return '';
-    const step=(ok,lab,a,btn,ty)=>`<li class="${ok?'ok':''}"><span>${ok?'✓':''}</span>${esc(lab)}${ok?`<button class="lnk" style="margin-left:auto" data-a="gdel" data-p="${k}" data-t="${ty}">Supprimer</button>`:`<button class="btn sm" data-a="${a}" data-p="${k}">${btn}</button>`}</li>`;
-    return `<div class="guide" style="--c:${PRAC[k][1]}"><b>${esc(nm)} ajouté à cette fiche</b><p class="hint">Trace ce qui lui est propre${was?`, à côté de ce qui existe déjà pour ${esc(was)}`:''}. Tout reste dans ton carnet.</p>
-      <ol>${step(st,'Déco '+nm.toLowerCase(),'gpl','Placer','start').replace('data-a="gpl"','data-a="gpl" data-t="start"')}${step(la,'Atterro '+nm.toLowerCase(),'gpl','Placer','landing').replace('data-a="gpl"','data-a="gpl" data-t="landing"')}${step(ln,'Ligne du run','gline','Tracer','line')}</ol>
-      <button class="lnk" data-a="gdone">Masquer ce guide</button></div>`}).join('')}
+function guideHTML(s){const b=bkr(s.id),ov=b.ov;if(!ov||!ov.pr||ov.gd||s.src==='perso'||s.kind==='atterro')return '';const p0=prOf(s),add=ov.pr.filter(k=>!p0.has(k));if(!add.length)return '';
+  return add.map(k=>{const nm=PRAC[k][0];if((b.lines||[]).some(l=>l.pr===k))return '';
+    return `<div class="guide" style="--c:${PRAC[k][1]}"><b>${esc(nm)} ajouté à cette fiche</b><p class="hint">S’il part d’ici, trace sa ligne. S’il part d’un autre endroit, ajoute son déco (point ou zone), puis trace la ligne depuis sa fiche : elle se relie toute seule aux atterros existants.</p>
+      <div class="row"><button class="btn sm" data-a="gline" data-p="${k}">Tracer la ligne d’ici</button><button class="btn sm" data-a="gdeco" data-p="${k}">Ajouter un déco ailleurs</button></div><button class="lnk" data-a="gdone">Masquer ce guide</button></div>`}).join('')}
 
 /* ---------- correction d'une fiche (orientations, pratiques…) ---------- */
 const chipsE=(grp,obj,arr)=>Object.entries(obj).map(([k,v])=>`<button type="button" class="chip" data-e="${grp}" data-v="${k}" aria-pressed="${arr.includes(k)}">${esc(v)}</button>`).join('');
@@ -1476,6 +1508,7 @@ function editHTML(m,isNew){
     <span class="lab">Accès</span><div class="chips">${ch('access',ACCESS,m.access)}</div>
     ${at?`<label><span class="lab">Altitude (m)</span><input id="eSh" type="number" value="${m.sh??''}"></label>`:`<div class="two"><label><span class="lab">Altitude déco (m)</span><input id="eSh" type="number" value="${m.sh??''}"></label><label><span class="lab">Altitude atterro (m)</span><input id="eLh" type="number" value="${m.lh??''}"></label></div>`}
     <label class="lab" for="eD">Description</label><textarea id="eD" rows="4">${esc(m.desc||'')}</textarea>
+    ${isNew?'':`<button type="button" class="btn" data-a="mmove">Redessiner l’emplacement (point ou zone)</button>`}
     <label class="opt"><input type="checkbox" id="ePub" ${m.pub?'checked':''}><span>Spot public<small>Publié pour tout le monde quand tu publies tes corrections. Sinon il reste privé.</small></span></label>
     <div class="row"><button class="btn pri">Enregistrer</button><button type="button" class="btn ghost" data-a="cancelEdit">Annuler</button>${isNew?'':'<button type="button" class="btn ghost" data-a="delspot">Supprimer ce spot</button>'}</div>
   </form>`;
@@ -1496,9 +1529,9 @@ function saveEdit(){
 function startDraw(kind,ctx){
   cancelDraw();map.closePopup();draw={kind,ctx,pts:[],pl:L.polyline([],{color:'#e5156b',weight:3,dashArray:'7 6'}).addTo(drawLayer)};
   $('#map').classList.add('drawing');$('#drawbar').hidden=false;map.doubleClickZoom.disable();
-  $('#drawMsg').textContent=kind==='spot'?(ctx&&ctx.kind==='atterro'?'Clique sur la carte pour placer l’atterro':'Clique sur la carte pour placer le déco'):kind==='line'?'Clique les points de la ligne, du déco à l’atterro':kind==='zone'?'Clique un point, ou plusieurs pour dessiner la zone':kind==='ledit'?'Glisse les points pour affiner. Touche un point pour le retirer, un point pointillé pour en ajouter un, la carte pour prolonger.':'Clique un point (câble, zone : plusieurs points)';
+  $('#drawMsg').textContent=kind==='spot'?'Touche la carte pour placer '+(ctx&&ctx.kind==='atterro'?'l’atterro':'le déco')+', ou touche plusieurs points pour dessiner sa zone. Puis Terminer.':kind==='line'?'Clique les points de la ligne, du déco à l’atterro':kind==='zone'?'Clique un point, ou plusieurs pour dessiner la zone':kind==='ledit'?'Glisse les points pour affiner. Touche un point pour le retirer, un point pointillé pour en ajouter un, la carte pour prolonger.':'Clique un point (câble, zone : plusieurs points)';
   $('#drawbar [data-d=undo]').textContent=kind==='ledit'?'Annuler':'Annuler le point';$('#drawbar [data-d=ok]').textContent=kind==='ledit'?'Enregistrer':'Terminer';
-  $('#drawbar [data-d=undo]').hidden=kind==='spot';$('#drawbar [data-d=ok]').hidden=kind==='spot';
+  $('#drawbar [data-d=undo]').hidden=false;$('#drawbar [data-d=ok]').hidden=false;
   if(innerWidth<=720){closeDrawer();$('#spot').hidden=true}
 }
 function startLineEdit(s,i){const l=s.L[i];if(!l||l.pts.length<2)return;
@@ -1520,8 +1553,7 @@ function renderLedit(){const d=draw;if(!d||d.kind!=='ledit')return;drawLayer.cle
 function addDrawPt(ll){
   if(!draw)return;
   if(draw.kind==='ledit'){draw.hist.push(draw.pts.map(p=>p.slice()));draw.pts.push(ll);renderLedit();return}
-  if(draw.kind==='spot'){const p=ll,k=draw.ctx&&draw.ctx.kind;cancelDraw();newSpotAt(p,k);return}
-  draw.pts.push(ll);draw.pl.setLatLngs(draw.pts);
+  draw.pts.push(ll);draw.pl.setLatLngs(draw.kind==='spot'&&draw.pts.length>2?draw.pts.concat([draw.pts[0]]):draw.pts);
   L.circleMarker(ll,{radius:4,color:'#e5156b',fillColor:'#fff',fillOpacity:1,weight:2,interactive:false}).addTo(drawLayer);
 }
 function cancelDraw(){draw=null;drawLayer.clearLayers();map.doubleClickZoom.enable();$('#map').classList.remove('drawing');$('#drawbar').hidden=true;if(selId)$('#spot').hidden=false}
@@ -1532,9 +1564,14 @@ async function elevations(pts){
 }
 async function finishDraw(){
   if(!draw)return;const d=draw,pts=d.pts.filter((p,i,a)=>!i||hav(a[i-1],p)>1);
+  if(d.kind==='spot'){if(!pts.length){toast('Touche la carte pour placer le point');return}if(pts.length===2){toast('Pour une zone, place au moins 3 points (ou un seul pour un point)');return}
+    cancelDraw();const ctx=d.ctx||{},zone=pts.length>2?pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]):null,c=zone?ctrPts(zone):pts[0];
+    if(ctx.move){moveMine(ctx.move,c,zone);return}
+    const near=nearExisting(ctx.kind==='atterro'?'atterro':'deco',zone||[c]);if(near.length){openDup(near,ctx,c,zone);return}
+    newSpotAt(c,ctx.kind,zone,ctx);return}
   if(d.kind==='line'&&pts.length<2){toast('Il faut au moins 2 points');return}
   if(!pts.length){toast('Place au moins un point');return}
-  const zl=d.kind==='zone'?(d.ctx.type==='start'?'Déco':'Atterro')+(d.ctx.pr?' '+PRAC[d.ctx.pr][0].toLowerCase():'')+' ajouté':d.kind==='line'?'Ligne ajoutée':d.kind==='ledit'?'Tracé modifié':'Danger ajouté';
+  let zl=d.kind==='zone'?(d.ctx.type==='start'?'Déco':'Atterro')+(d.ctx.pr?' '+PRAC[d.ctx.pr][0].toLowerCase():'')+' ajouté':d.kind==='line'?'Ligne ajoutée':d.kind==='ledit'?'Tracé modifié':'Danger ajouté';
   if(d.kind==='ledit'&&!d.ctx.zid&&pts.length<2){toast('Il faut au moins 2 points');return}
   cancelDraw();undoPoint(d.ctx.zid?(d.ctx.zone?'Zone modifiée':'Danger modifié'):zl);const id=d.ctx.spot,b=bk(id);
   if(d.kind==='ledit'&&d.ctx.zid){const p2=pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);
@@ -1545,15 +1582,15 @@ async function finishDraw(){
     if(d.ctx.perso){const pl=(b.lines||[]).find(x=>x.id===d.ctx.lid);if(pl)pl.pts=p3}else{(b.lov=b.lov||{})[d.ctx.lid]=p3}
     saveB();refreshSpot(id);toastU('Tracé enregistré dans ton carnet');return}
   if(d.kind==='line'){
-    if(d.ctx.to&&hav(pts[pts.length-1],d.ctx.to)>40)pts.push(d.ctx.to);
+    if(d.ctx.to&&hav(pts[pts.length-1],d.ctx.to)>40)pts.push(d.ctx.to);const arr=atterroAt(pts[pts.length-1]);if(arr)zl='Ligne ajoutée, elle arrive à « '+arr.name+' »';
     let el=[];try{el=await elevations(pts)}catch(e){toast('Altitudes indisponibles, ligne enregistrée sans profil')}
     (b.lines=b.lines||[]).push({id:uid(),name:d.ctx.name,diff:d.ctx.diff==='null'?null:d.ctx.diff,...(d.ctx.pr?{pr:d.ctx.pr}:{}),pts:pts.map((p,i)=>[+p[0].toFixed(5),+p[1].toFixed(5),el[i]??null])});
   }else{(b.dangers=b.dangers||[]).push({id:uid(),type:d.ctx.type,comment:d.ctx.comment,...(d.ctx.pr?{pr:d.ctx.pr}:{}),pts:pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])})}
   saveB();refreshSpot(id);toastU(zl);
 }
-async function newSpotAt(ll,kind){
+async function newSpotAt(ll,kind,zone,ctx){ctx=ctx||{};
   let sh=null;try{sh=Math.round((await elevations([ll]))[0])}catch(e){}
-  openEdit({id:uid(),name:'',...(kind==='atterro'?{kind}:{}),lat:+ll[0].toFixed(5),lng:+ll[1].toFixed(5),dirs:[],prac:kind==='atterro'?[]:['sf'],launch:kind==='atterro'?[]:['foot'],access:[],sh,lh:null,desc:''},true);
+  openEdit({id:uid(),name:ctx.name||'',...(kind==='atterro'?{kind}:{}),lat:+ll[0].toFixed(5),lng:+ll[1].toFixed(5),...(zone?{zone}:{}),dirs:[],prac:ctx.pr?[ctx.pr]:kind==='atterro'?[]:['sf'],launch:kind==='atterro'?[]:ctx.pr==='sr'?['ski']:['foot'],access:[],sh,lh:null,desc:''},true);
 }
 
 /* ---------- marche et vol : zone atteignable en plané ---------- */
@@ -1692,7 +1729,7 @@ function legend(){
   $('#legendBody').innerHTML=(w?`<span><i style="background:${COL.ok}"></i>Bon</span> <span><i style="background:${COL.mid}"></i>Limite</span> <span><i style="background:${COL.no}"></i>Non</span><br><span class="mut">${esc(dl[S.day])}, ${WIN[S.win][2]}. Étiquette : vent moyen en km/h, flèche dans le sens du vent. Spots estompés : non volables.</span>`
     :'')
     +(S.marks?`${w?'<br>':''}<span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8.6" fill="none" stroke="#fff" stroke-width="4.5"/><circle r="8.6" fill="none" stroke="#e5156b" stroke-width="2.4" stroke-dasharray="4.5 2.6"/><circle r="3.4" fill="${COL.afaire}"/></svg>À faire</span><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="6.2" fill="#fff" stroke="#c5ced5" stroke-width="1"/><path d="M-2.6 .1l1.7 1.9 3.5-3.8" fill="none" stroke="#13202a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Volé</span><span class="lg">★ Favori</span>`:'')
-    +`${w||S.marks?'<br>':''}${Object.values(PRAC).map(([t,c])=>legSw(c,t)).join('')}${legMix()}<br><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${MIXC}" stroke-width="2.4"/><text y="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="#13202a">5</text></svg>Station (zoome pour voir ses décos)</span><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${PRAC.sr[1]}" stroke-width="2.2" stroke-dasharray="3 2"/><circle r="2.4" fill="${PRAC.sr[1]}"/></svg>Secteur speed riding FFVL</span><br><span><i style="background:${ATC};border-color:#fff"></i>Atterro FFVL</span> <span><i style="background:#f59e0b;border-color:#13202a"></i>Fermé ou sur autorisation</span><br><span class="mut">Pétales = orientations du déco</span><br>${Object.values(DIFF).map(([t,c])=>`<span><i class="l" style="background:${c}"></i>${t}</span>`).join(' ')}`;
+    +`${w||S.marks?'<br>':''}${Object.values(PRAC).map(([t,c])=>legSw(c,t)).join('')}${legMix()}<br><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${MIXC}" stroke-width="2.4"/><text y="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="#13202a">5</text></svg>Station (zoome pour voir ses décos)</span><span class="lg"><svg viewBox="-11 -11 22 22"><circle r="8" fill="#fff" stroke="${PRAC.sr[1]}" stroke-width="2.2" stroke-dasharray="3 2"/><circle r="2.4" fill="${PRAC.sr[1]}"/></svg>Secteur speed riding FFVL</span><br><span><i style="background:${ATC};border-color:#fff"></i>Atterro</span> <span class="lg"><svg viewBox="-11 -11 22 22"><rect x="-8" y="-6" width="16" height="12" fill="${ATC}" fill-opacity=".18" stroke="${ATC}" stroke-width="1.6" stroke-dasharray="3 2"/></svg>Zone d’atterro</span> <span><i style="background:#f59e0b;border-color:#13202a"></i>Fermé ou sur autorisation</span><br><span class="mut">Pétales = orientations du déco</span><br>${Object.values(DIFF).map(([t,c])=>`<span><i class="l" style="background:${c}"></i>${t}</span>`).join(' ')}`;
 }
 
 /* ---------- export / import ---------- */
@@ -1770,7 +1807,7 @@ function shareLink(){return location.origin+location.pathname+'#ami='+encodeURIC
 const REPO='Disc0d0g/speedfly-carte',CFILE='data/communaute.json';
 async function loadComm(){try{const r=await fetch(CFILE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||typeof j!=='object'||!j.spots)return;
   if(canon(j)===canon(COMM))return;COMM=j;store.set(K.comm,COMM);buildAll();refreshIcons();renderMarkers();const c=selId&&byId.get(selId);if(c)renderSpot(c);if(tab==='book')renderDrawer()}catch(e){}}
-const SHARE_KEYS=['ov','lov','zov','hide','lines','dangers'];
+const SHARE_KEYS=['ov','lov','zov','zhide','hide','lines','dangers'];
 function commOut(){const priv=new Set(B.mine.filter(m=>!m.pub).map(m=>m.id)),spots={};
   for(const[id,e]of Object.entries(B.spots)){if(!e||priv.has(id))continue;const o={};
     for(const k of SHARE_KEYS){let v=e[k];if(v==null)continue;if(k==='ov'){v={...v};delete v.gd;if(!Object.keys(v).length)continue}
@@ -1796,7 +1833,7 @@ function takeComm(){undoPoint('Version en ligne reprise');const mine=new Set(B.m
 function takeFixes(bs,any){let n=0;
   for(const[id,e]of Object.entries(bs)){if(!e||(!any&&!byId.get(id)))continue;let used=false;const t=()=>{used=true;return bk(id)};
     if(e.ov&&!bkr(id).ov){const v={...e.ov};delete v.gd;if(Object.keys(v).length)t().ov=v}
-    for(const k of['lov','zov'])if(e[k])for(const[x,p]of Object.entries(e[k])){const b=bkr(id);if(!(b[k]&&b[k][x])){const tb=t();(tb[k]=tb[k]||{})[x]=p}}
+    for(const k of['lov','zov','zhide'])if(e[k])for(const[x,p]of Object.entries(e[k])){const b=bkr(id);if(!(b[k]&&b[k][x])){const tb=t();(tb[k]=tb[k]||{})[x]=p}}
     if(e.hide!=null&&bkr(id).hide==null)t().hide=e.hide?1:0;
     for(const k of['lines','dangers'])for(const it of(e[k]||[])){if(!it||!it.id)continue;const b=bkr(id);if(!(b[k]||[]).some(x=>x.id===it.id)){const tb=t();(tb[k]=tb[k]||[]).push({...it})}}
     if(used)n++}
@@ -1928,6 +1965,10 @@ $('#spot').addEventListener('click',e=>{
   else if(a==='propKo'&&editing&&editing.review){const it=PROPS.find(x=>x.p.id===editing.review);if(it){it.st='ko';it.t2=Date.now();saveProps()}editing=null;drawLayer.clearLayers();$('#spot').hidden=true;if(selId){const c=byId.get(selId);if(c){$('#spot').hidden=false;renderSpot(c)}}if(tab==='book')renderDrawer();toast('Proposition refusée')}
   else if(a==='propLater'){editing=null;drawLayer.clearLayers();$('#spot').hidden=true;if(selId){const c=byId.get(selId);if(c){$('#spot').hidden=false;renderSpot(c)}}}
   else if(a==='propOpen'){openReview(t.dataset.id)}
+  else if(a==='dupOpen'){const id=t.dataset.id;editing=null;$('#spot').innerHTML='';openSpot(id,true)}
+  else if(a==='dupForce'&&editing&&editing.dup){const d=editing.dup;editing=null;newSpotAt(d.c,d.ctx.kind,d.zone,d.ctx)}
+  else if(a==='dupDetach'&&editing&&editing.dup){const n=editing.dup.near[+t.dataset.i],sp=n&&byId.get(n.id);editing=null;const m=sp&&detachZone(sp,n.zid);if(m){openSpot(m.id,true);toastU((m.kind==='atterro'?'Atterro':'Déco')+' rendu indépendant')}}
+  else if(a==='mmove'&&editing&&editing.m&&editing.m.id){const m=B.mine.find(x=>x.id===editing.m.id);editing=null;drawLayer.clearLayers();if(m)startDraw('spot',{kind:m.kind,move:m.id})}
   else if(!s)return;
   else if(a==='go'){openSpot(t.dataset.id)}
   else if(a==='fix'){openFix(byId.get(selId))}
@@ -1941,6 +1982,9 @@ $('#spot').addEventListener('click',e=>{
   else if(a==='zedit'){startShapeEdit(s,t.dataset.id)}
   else if(a==='zreset'){undoPoint('Zone d’origine rétablie');const b=bk(s.id);if(b.zov){delete b.zov[t.dataset.id];if(!Object.keys(b.zov).length)delete b.zov}saveB();refreshSpot(s.id);toastU('Zone d’origine rétablie')}
   else if(a==='hidesp'){openHide(s)}
+  else if(a==='zdetach'){const m=detachZone(s,t.dataset.id);if(m){openSpot(m.id,true);toastU((m.kind==='atterro'?'Atterro':'Déco')+' rendu indépendant')}}
+  else if(a==='landHere'){const l=s.L[+t.dataset.i];if(l){const e=l.pts[l.pts.length-1];startDraw('spot',{kind:'atterro'});addDrawPt([e[0],e[1]])}}
+  else if(a==='gdeco'){const k=t.dataset.p;startDraw('spot',{pr:k,name:s.name+' · '+PRAC[k][0].toLowerCase()})}
   else if(a==='modify'){openModify(s,!!t.dataset.share)}
   else if(a==='mlines'){const w=$('#spot .mlines');if(w)w.hidden=!w.hidden}
   else if(a==='mledit'){const i=s.L.findIndex(l=>l.id===t.dataset.id);backToSpot(s);if(i>=0)startLineEdit(s,i)}
@@ -1979,8 +2023,8 @@ $('#spot').addEventListener('submit',e=>{
   else if(f.id==='lineF'&&f.dataset.edit){const b=bk(s.id),l=(b.lines||[]).find(x=>x.id===f.dataset.edit);delete f.dataset.edit;if(!l)return;undoPoint('Ligne modifiée');
     l.name=$('#lineN').value.trim()||l.name;const dv=$('#lineD').value;l.diff=dv==='null'?null:dv;const p=$('#lineP').value;if(p)l.pr=p;else delete l.pr;saveB();refreshSpot(s.id);toastU('Ligne modifiée')}
   else if(f.id==='lineF'){const p=$('#lineP').value||null,Z=s.D.filter(d=>d.perso&&d.pr===p&&p),ce=d=>d&&[d.pts.reduce((a,q)=>a+q[0],0)/d.pts.length,d.pts.reduce((a,q)=>a+q[1],0)/d.pts.length];
-    const fr=ce(Z.find(d=>d.type==='start')),to=ce(Z.find(d=>d.type==='landing'));startDraw('line',{spot:s.id,name:$('#lineN').value.trim()||'Ligne perso',diff:$('#lineD').value,pr:p,to});
-    if(fr){addDrawPt(fr);$('#drawMsg').textContent='Le départ est sur ton déco. Clique les points du run'+(to?', puis Terminer : la ligne finit à ton atterro.':'.')}}
+    const fr=ce(Z.find(d=>d.type==='start'))||(s.kind!=='atterro'&&s.kind!=='secteur'?[s.lat,s.lng]:null),to=ce(Z.find(d=>d.type==='landing'));startDraw('line',{spot:s.id,name:$('#lineN').value.trim()||'Ligne perso',diff:$('#lineD').value,pr:p,to});
+    if(fr){addDrawPt(fr);$('#drawMsg').textContent='Le départ est sur le déco. Touche les points du run jusqu’à l’atterro, puis Terminer'+(to?' : la ligne finit à ton atterro.':'. Elle se relie toute seule à un atterro existant.')}}
   else if(f.id==='dangF'){startDraw('danger',{spot:s.id,type:$('#dangT').value,comment:$('#dangC').value.trim()})}
   else if(f.id==='zoneF'){startDraw('zone',{spot:s.id,type:$('#zoneT').value,comment:$('#zoneC').value.trim(),pr:$('#zoneP').value||null})}
 });
