@@ -420,7 +420,39 @@ const nameFix=t=>{t=String(t??'').replace(/\s+/g,' ').trim();if(!t)return t;if(t
   t=t.replace(/\b\p{Lu}{3,}\b/gu,w=>ACR.has(w)||!/[AEIOUYÀÂÉÈÊËÎÏÔÛÙ]/.test(w)?w:w.charAt(0)+w.slice(1).toLowerCase());return /^\p{Ll}/u.test(t)?t.charAt(0).toUpperCase()+t.slice(1):t};
 function tcase(t){t=String(t||'');if(!t||t!==t.toUpperCase()||!/\p{Lu}/u.test(t))return t;
   return t.toLowerCase().split(/(\s+-\s+)/).map(seg=>{let first=true;return seg.replace(/[\p{L}\d]+/gu,w=>{const keep=!first&&SMALLW.has(w);first=false;return keep?w:w.charAt(0).toUpperCase()+w.slice(1)})}).join('')}
-const cleanDesc=t=>{const lead=[];t=tidy(t).replace(/^\s*((?:https?:\/\/\S+\s*)+)/,m=>{lead.push(m.trim());return ''}).replace(/^\s*[123]\s*\/\s*3\s+(?=\S)/,'');t=t.replace(/descriptifs?\s+en\s+cours\s*\.*/gi,'').replace(/\bdescription\.\s*Durée rotation\s*:\s*\?/gi,'').replace(/Durée rotation\s*:\s*\?/gi,'').replace(/\s*:\s*\?\s*minutes?/gi,'').replace(/^\s*\(?\s*niveau\s*:?\s*[123xX?]\s*\/\s*3\s*\??\s*\)?\s*[:.\-–]?\s*(?=[A-Za-zÀ-ÿ0-9"«]|$)/i,'').replace(/\n{3,}/g,'\n\n').trim();t=t.charAt(0).toUpperCase()+t.slice(1);const m=t.match(/^\(?\s*niveau\s*:?\s*([123xX?])\s*\/\s*3\s*\??\s*\)?\s*:?$/i);if(m||/^[\s.:?]*$/.test(t))t='';return [t,...lead].filter(Boolean).join('\n')};
+const cleanDesc=t=>{const lead=[];t=tidy(t).replace(/^\s*((?:https?:\/\/\S+\s*)+)/,m=>{lead.push(m.trim());return ''}).replace(/^\s*[123]\s*\/\s*3\s+(?=\S)/,'');t=t.replace(/descriptifs?\s+en\s+cours\s*\.*/gi,'').replace(/\bdescription\.\s*Durée rotation\s*:\s*\?/gi,'').replace(/Durée (?:de (?:la )?)?rotation\s*:\s*\?/gi,'').replace(/\s*:\s*\?\s*minutes?/gi,'').replace(/^\s*\(?\s*niveau\s*:?\s*[123xX?]\s*\/\s*3\s*\??\s*\)?\s*[:.\-–]?\s*(?=[A-Za-zÀ-ÿ0-9"«]|$)/i,'').replace(/\n{3,}/g,'\n\n').trim();t=t.charAt(0).toUpperCase()+t.slice(1);const m=t.match(/^\(?\s*niveau\s*:?\s*([123xX?])\s*\/\s*3\s*\??\s*\)?\s*:?$/i);if(m||/^[\s.:?]*$/.test(t))t='';return [t,...lead].filter(Boolean).join('\n')};
+
+/* ---------- doublons : une même phrase n'apparaît qu'une fois par fiche ---------- */
+const dkey=t=>nrm(t).replace(/[^a-z0-9]+/g,' ').trim();
+/* mots qui changent le sens : une phrase n'est un doublon approché que si elle les reprend tous (speed flying / speed riding, nord / sud…) */
+const DUPK=new Set('flying riding speed parapente delta deltaplane treuil biplace biplaces monoplace nord sud est ouest ne pas non sans interdit interdite interdits interdites autorise autorisee autorises sauf jamais seuls seulement gauche droite haut haute bas basse amont aval rouge bleue verte noire active inactive ouvert ouverte ferme fermee matin soir ete hiver webcam balise meteo deco decollage atterro atterrissage'.split(' '));
+const bigr=w=>new Set(w.slice(1).map((x,i)=>w[i]+' '+x));
+function dedupTexts(texts){const seen=[];
+  const isDup=k=>{if(k.length<20)return false;const w=k.split(' ');if(w.length<4)return false;
+    for(const x of seen)if(x.k===k||(' '+x.k+' ').includes(' '+k+' '))return true;
+    if(w.length<6||/\b(?:https?|www)\b/.test(k))return false;
+    const T=new Set(w),B=bigr(w);
+    for(const x of seen){if(x.w.length<6)continue;let c=0;for(const t of T)if(x.T.has(t))c++;if(c/T.size<.9)continue;
+      let b=0;for(const t of B)if(x.B.has(t))b++;if(b/B.size<.85)continue;
+      let ok=true;for(const t of T)if((DUPK.has(t)||/\d/.test(t))&&!x.T.has(t)){ok=false;break}if(ok)return true}
+    return false};
+  return texts.map(t=>{if(!t)return t;
+    return String(t).split('\n').map(line=>line.replace(/([.!?…]["»)]*)\s+/g,'$1\u0001').split('\u0001').filter(sg=>{const k=dkey(sg);if(!k)return true;if(isDup(k))return false;
+      if(k.length>=20){const w=k.split(' ');seen.push({k,w,T:new Set(w),B:bigr(w)})}return true}).join(' ').trimEnd()).join('\n').replace(/\n{3,}/g,'\n\n').trim()})}
+/* textes FFVL rédigés en trois langues : on garde le français, l'anglais et l'allemand en sont la traduction */
+const LDE=/ (?:der|die|das|und|nicht|ist|sie|bei|mit|von|auf|fur|den|dem|ein|eine|einen|wird|werden|bitte|danke|sehr|sicherheit|gefahr|gefahren|landen|landung|startplatz|uber|zu|im) /g,
+  LEN=/ (?:the|and|is|are|of|with|please|landing|takeoff|this|area|be|to|at|it|you|for|very|thank|high|tide|beware|careful|other|from|only|during) /g,
+  LFR=/ (?:le|la|les|des|du|de|et|est|pas|en|au|aux|un|une|pour|sur|par|ne|vous|il|ce|merci|attention|tres|dans|avec) /g;
+function langOf(p){const w=' '+dkey(p).replace(/ /g,'  ')+' ',c=r=>(w.match(r)||[]).length,fr=c(LFR),en=c(LEN),de=c(LDE)+(/[äöüß]/i.test(p)?2:0);
+  if((de>=2||(de&&!fr))&&de>fr&&de>=en)return 'de';if((en>=2||(en&&!fr))&&en>fr&&en>de)return 'en';return fr?'fr':'?'}
+function dropTrans(t){if(!t||!/\n/.test(t))return t;const ls=t.split('\n'),L=ls.map(x=>!x.trim()?'':/^\s*\{CREDITS\}/.test(x)?'c':langOf(x)),wc=x=>dkey(x).split(' ').filter(Boolean).length,W={fr:0,en:0,de:0};
+  ls.forEach((x,i)=>{if(W[L[i]]!=null)W[L[i]]+=wc(x)});
+  /* une langue n'est retirée que si elle double un texte français de taille comparable (sinon c'est la seule info, on la garde) */
+  const drop=new Set(['en','de'].filter(l=>W.fr>=6&&W[l]>=4&&W[l]>=.4*W.fr));if(!drop.size)return t;
+  let fo=false,first=true;return ls.filter((x,i)=>{const l=L[i];if(!l)return true;const f0=first;first=false;if(drop.has(l)&&!f0){fo=true;return false}if(l!=='?'){fo=false;return true}return !fo}).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+/* mention de reprise FFVL (« {CREDITS} => données initalement issues de PGE… ») : une ligne courte suffit */
+const CRED={PGE:'Paragliding Earth',DHV:'DHV',C2C:'Camptocamp'};
+const credFix=t=>t&&String(t).replace(/\{CREDITS\}\s*=>\s*(?:donn[ée]es\s+initi?alement\s+issues\s+de\s+(?:RENEWED_)?(?:FFVL_)?([A-Z0-9]+)\b)?[^\n]*/g,(m,src)=>src?'Infos reprises de '+(CRED[src]||src)+' par la FFVL.':'Infos reprises par la FFVL.');
 /* erreurs de saisie repérées dans les données FFVL (position comparée au relief) */
 const FF_FIX={1112:{lng:6.8829,fix:'Position corrigée : la FFVL indique une longitude de 6.8289, en fond de vallée, au lieu de 6.8829.'},5018:{alt:2370,fix:"Altitude corrigée : la FFVL indique 1030 m, le relief donne environ 2370 m au point du déco."}};
 const SO_TX=/soaring|vol de pente|vol de falaise|vol dynamique|site dynamique|\bdunes?\b|cordon dunaire/i,SO_STRONG=/site (?:de |à |a )?soaring|soaring en bord de mer|soaring de proximit/i;
@@ -440,8 +472,10 @@ function fromFF(a){
   if(kind==='deco'&&pr0.includes('pp')){const low=alt!=null&&alt<=150&&(soTx||/falaise/i.test(tx));
     /* déco bas (bord de mer, dune, petite falaise) : on n'y fait que du soaring */
     if(low)pr0.splice(pr0.indexOf('pp'),1,'so');else if(SO_STRONG.test(tx))pr0.push('so')}
+  /* une phrase répétée d'un champ à l'autre reste dans le plus précis : alerte, restrictions, avertissements, environnement, règles, conditions, accès, description */
+  const[tAl,tRs,tWn,tEv,tRu,tId,tAc,tHk,tDs]=dedupTexts([alert,restr,warn,env,rules,ideal,acc,hike,dsc].map(t=>credFix(dropTrans(clean(t))))).map(clean);
   return{id:'ffvl-'+suid,suid,src:'ffvl',kind,pr0,name:nameFix(tcase(String(name||'').trim()))||'Terrain FFVL',desc:'',lat,lng,alt,launch:[],dirs,access:[],sh:kind==='atterro'?null:alt,lh:kind==='atterro'?alt:null,
-    usages:String(us||'').split(';').filter(Boolean),status:st||'',restr:clean(restr),warn:clean(warn),env:clean(env),walk,city:tcase(city||''),conv:conv||'',fix:fx?fx.fix:'',fdesc:clean(dsc),access2:clean(acc),ideal:clean(ideal),rules:clean(rules),hike:clean(hike),level:/^ippi\d$/i.test(lvl||'')?'IPPI '+String(lvl).slice(4):'',nok:ddir(nok),alert:clean(alert),soTx,poly:pg.length>=3?pg:null,author:'FFVL',lines:[],dangers:[]};
+    usages:String(us||'').split(';').filter(Boolean),status:st||'',restr:tRs,warn:tWn,env:tEv,walk,city:tcase(city||''),conv:conv||'',fix:fx?fx.fix:'',fdesc:tDs,access2:tAc,ideal:tId,rules:tRu,hike:tHk,level:/^ippi\d$/i.test(lvl||'')?'IPPI '+String(lvl).slice(4):'',nok:ddir(nok),alert:tAl,soTx,poly:pg.length>=3?pg:null,author:'FFVL',lines:[],dangers:[]};
 }
 function setFF(items){const all=items.map(fromFF);FFX=all.filter(o=>o.status==='interdit');FF=all.filter(o=>o.status!=='interdit'&&o.pr0.length);FFS=FF.slice().sort((a,b)=>a.lat-b.lat)}
 function ffAround(lat,lng,r,f){const out=[];let lo=0,hi=FFS.length;const dl=r/111000;while(lo<hi){const m=(lo+hi)>>1;if(FFS[m].lat<lat-dl)lo=m+1;else hi=m}
@@ -1236,7 +1270,9 @@ function renderSpot(s){
     :[['Déco',s.sh!=null?fmt(s.sh)+' m':'?'],['Atterro',s.lh!=null?fmt(s.lh)+' m':'?'],['Dénivelé max',s.dh!=null?fmt(s.dh)+' m':'?'],['Finesse',gl]];
   const st=s.L[0]&&s.L[0].pts[0],en=s.L[0]&&s.L[0].pts[s.L[0].pts.length-1],ava=avaUrl(s);
   const lineOpts=s.L.map(l=>`<option>${esc(l.name||'')}</option>`).join('');
-  const one=s.lines.length===1,mdesc=[one?s.lines[0].desc:'',s.desc].filter(Boolean).join('\n\n');
+  const one=s.lines.length===1,alts=!s.multi?(s.alts||[]):[];
+  const dd=dedupTexts([f&&f.alert,f&&f.restr,f&&f.warn,f&&f.env,f&&f.rules,f&&f.ideal,f&&f.access2,f&&f.hike,[one?s.lines[0].desc:'',s.desc].filter(Boolean).join('\n\n'),f&&f.fdesc,s.pdesc,...alts.map(a=>a.desc)]);
+  const mdesc=dd[8],pdesc=dd[10],altsD=alts.map((a,i)=>({...a,desc:dd[11+i]})).filter(a=>a.desc),fv=f?{...f,alert:dd[0],restr:dd[1],warn:dd[2],env:dd[3],rules:dd[4],ideal:dd[5],access2:dd[6],hike:dd[7],fdesc:dd[9]}:null;
   const warns=[...(s.D.some(d=>d.type==='cable')?['Câbles signalés']:[]),...(s.D.some(d=>d.type==='nogo'||d.type==='wild')?['Zone interdite ou faune']:[])];
   el.innerHTML=`<div class="sh" data-a="sheet">
     <div class="st"><h2>${esc(s.name)}</h2></div>
@@ -1249,11 +1285,11 @@ function renderSpot(s){
     <div class="bookb" role="group" aria-label="Carnet"><button data-a="st" data-v="fait" aria-pressed="${b.st==='fait'}">Volé</button><button data-a="st" data-v="afaire" aria-pressed="${b.st==='afaire'}">À faire</button><button data-a="st" data-v="fav" aria-pressed="${!!b.fav}">★ Favori</button></div>
     ${s.hidden?'<div class="desc warnbox">Tu as masqué ce spot : il n’apparaît plus sur la carte. <button class="lnk" data-a="unhide">Le réafficher</button></div>':''}${guideHTML(s)}<button class="btn pri xl modbtn" data-a="modify">Modifier ce spot</button>${pendingShareHTML(s)}
     ${friendsHTML(s)}
-    ${s.udesc?`<div class="desc"><b>Description corrigée</b><br>${linkify(s.udesc)}</div>`:''}${mdesc?(s.udesc?`<details class="desc"><summary>Description d’origine</summary>${linkify(mdesc)}</details>`:`<div class="desc">${linkify(mdesc)}${trLink(mdesc)}</div>`):''}${!s.multi?(s.alts||[]).map(a=>`<details class="desc"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join(''):''}${s.link?`<p class="small">${linkify(s.link)}</p>`:''}
-    ${s.pdesc?`<details class="desc"><summary>Infos générales du secteur « ${esc(s.station)} »</summary>${linkify(s.pdesc)}</details>`:''}
-    ${f?ffvlHTML(f,!!s.ff):''}
+    ${s.udesc?`<div class="desc"><b>Description corrigée</b><br>${linkify(s.udesc)}</div>`:''}${mdesc?(s.udesc?`<details class="desc"><summary>Description d’origine</summary>${linkify(mdesc)}</details>`:`<div class="desc">${linkify(mdesc)}${trLink(mdesc)}</div>`):''}${altsD.map(a=>`<details class="desc"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join('')}${s.link?`<p class="small">${linkify(s.link)}</p>`:''}
+    ${pdesc?`<details class="desc"><summary>Infos générales du secteur « ${esc(s.station)} »</summary>${linkify(pdesc)}</details>`:''}
+    ${fv?ffvlHTML(fv,!!s.ff):''}
     ${f&&f.kind==='secteur'?secteurHTML(f):s.src!=='ffvl'?nearSecteur(s):''}
-    ${f&&f.restr?`<div class="desc warnbox"><b>Restrictions</b><br>${linkify(f.restr)}</div>`:''}${f&&f.warn?`<div class="desc"><b>Avertissements</b><br>${linkify(f.warn)}</div>`:''}${f&&f.env?`<div class="desc"><b>Environnement</b><br>${linkify(f.env)}</div>`:''}
+    ${fv&&fv.restr?`<div class="desc warnbox"><b>Restrictions</b><br>${linkify(fv.restr)}</div>`:''}${fv&&fv.warn?`<div class="desc"><b>Avertissements</b><br>${linkify(fv.warn)}</div>`:''}${fv&&fv.env?`<div class="desc"><b>Environnement</b><br>${linkify(fv.env)}</div>`:''}
     ${f&&f.kind!=='secteur'?nearList(f):''}
     ${s.kind==='atterro'?runsToHTML(s):''}
     <h3>Météo</h3>
