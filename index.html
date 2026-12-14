@@ -470,6 +470,7 @@ function dropTrans(t){if(!t||!/\n/.test(t))return t;const ls=t.split('\n'),L=ls.
 /* mention de reprise FFVL (« {CREDITS} => données initalement issues de PGE… ») : une ligne courte suffit */
 const CRED={PGE:'Paragliding Earth',DHV:'DHV',C2C:'Camptocamp'};
 const credFix=t=>t&&String(t).replace(/\{CREDITS\}\s*=>\s*(?:donn[ée]es\s+initi?alement\s+issues\s+de\s+(?:RENEWED_)?(?:FFVL_)?([A-Z0-9]+)\b)?[^\n]*/g,(m,src)=>src?'Infos reprises de '+(CRED[src]||src)+' par la FFVL.':'Infos reprises par la FFVL.');
+const LVL0={deb:1,int:1,conf:1,exp:1};
 /* erreurs de saisie repérées dans les données FFVL (position comparée au relief) */
 const FF_FIX={1112:{lng:6.8829,fix:'Position corrigée : la FFVL indique une longitude de 6.8289, en fond de vallée, au lieu de 6.8829.'},5018:{alt:2370,fix:"Altitude corrigée : la FFVL indique 1030 m, le relief donne environ 2370 m au point du déco."}};
 const SO_TX=/soaring|vol de pente|vol de falaise|vol dynamique|site dynamique|\bdunes?\b|cordon dunaire/i,SO_STRONG=/site (?:de |à |a )?soaring|soaring en bord de mer|soaring de proximit/i;
@@ -692,6 +693,7 @@ function derive(s){
   if(!s._o0)s._o0={name:s.name,dirs:s.dirs||[],access:s.access||[],dsrc:s.dsrc,desc:s.src==='ffvl'?(s.fdesc||''):[s.lines&&s.lines.length===1?s.lines[0].desc:'',s.desc].filter(Boolean).join('\n\n')};const o0=s._o0;s.udesc=ov&&ov.desc||'';
   s.name=ov&&ov.name||o0.name;s.dirs=ov&&ov.dirs?ov.dirs.slice():o0.dirs;s.access=ov&&ov.access?ov.access.slice():o0.access;
   s.pr=ov&&ov.pr&&ov.pr.length?new Set(ov.pr):prOf(s);
+  if(s.lvl0===undefined)s.lvl0=LVL0[s.lvl]?s.lvl:null;s.lvl=ov&&LVL0[ov.lvl]?ov.lvl:s.lvl0;
   const lov={...(c.lov||{}),...(b.lov||{})},myL=new Set((b.lines||[]).map(l=>l.id)),ed=l=>l.id&&lov[l.id]?mkLine({...l,pts:lov[l.id],sh:undefined,lh:undefined,loop:false,approx:false,edited:true,_dp:undefined}):l;
   s.L=s.lines.map(ed).concat((c.lines||[]).filter(l=>l&&Array.isArray(l.pts)&&l.pts.length>1&&!myL.has(l.id)).map(l=>ed(mkLine({...l,comm:true}))),(b.lines||[]).map(l=>mkLine({...l,perso:true})));
   const zov={...(c.zov||{}),...(b.zov||{})},myD=new Set((b.dangers||[]).map(d=>d.id));s.hidden=b.hide!=null?!!b.hide:!!c.hide;
@@ -1243,7 +1245,7 @@ function srcHTML(s,f){
   if(og.has('sc'))it.push(`${A(SC_URL,'speed-chamonix.com')}, secteurs de speed riding.`);
   const dup=(s.also||[]).concat(...s.lines.map(l=>l.also||[]));if(dup.length)it.push('Doublons regroupés : '+dup.map(a=>'« '+esc(a.name)+' »').join(', ')+'.');
   const cc=commOf(s.id);if(s.src==='comm')it.push('Spot ajouté par la communauté Speedfly map.');else if(!bkr(s.id).ov&&(cc.ov||cc.lov||cc.zov||cc.lines||cc.dangers))it.push('Corrections partagées par la communauté Speedfly map'+(COMM.date?' (publiées le '+new Date(COMM.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+')':'')+'.');
-  const ov=bkr(s.id).ov,cw=[ov&&ov.desc&&'description',ov&&ov.name&&'nom',ov&&ov.dirs&&'orientations',ov&&ov.pr&&'pratiques',ov&&ov.access&&'accès',s.L.some(l=>l.edited)&&'tracé des lignes'].filter(Boolean);
+  const ov=bkr(s.id).ov,cw=[ov&&ov.desc&&'description',ov&&ov.name&&'nom',ov&&ov.dirs&&'orientations',ov&&ov.pr&&'pratiques',ov&&ov.access&&'accès',ov&&ov.lvl&&'niveau conseillé',s.L.some(l=>l.edited)&&'tracé des lignes'].filter(Boolean);
   if(cw.length)it.push('Corrigé par toi : '+cw.join(', ')+' (dans ton carnet).');
   if(s.src!=='ffvl'&&s.src!=='perso'&&s.src!=='ami'&&!(ov&&ov.dirs))it.push(s.dsrc&&s.dsrc.length?'Orientations : '+esc(s.dsrc.join(', '))+'.':'Orientations : aucune source ne les donne.');
   it.push("Vent : Open-Meteo, indicatif. Zones sensibles : Biodiv'Sports."+(s.L.some(l=>l._dp)?' Pentes : relief Terrarium (AWS Open Data), précision d’environ 30 m.':''));
@@ -1261,7 +1263,8 @@ function catsHTML(s,f){
   const dv=[...new Set(s.L.map(l=>l.diff).filter(Boolean))].map(k=>`<span class="cv">${dot(dif(k)[1])}${dif(k)[0]}</span>`);
   if(dv.length)rows.push(['Niveau',dv.join('')]);
   rows.push(['Orientations',(s.dirs.length?esc(s.dirs.map(d=>DFR[d]).join(' ')):'<span class="mut">non renseignées</span>')+(f&&f.nok&&f.nok.length?` <span class="mut">· à éviter : ${esc(f.nok.map(d=>DFR[d]).join(' '))}</span>`:'')]);
-  if(f&&f.level)rows.push(['Niveau conseillé',esc(f.level)+' <span class="mut">(FFVL)</span>']);
+  if(s.lvl&&LVL[s.lvl]){const lo=bkr(s.id).ov,cm=commOf(s.id).ov,by=lo&&lo.lvl?' · corrigé par toi':cm&&cm.lvl?' · corrigé par la communauté':'';rows.push(['Niveau conseillé',`<b>${LVL[s.lvl][0]}</b> <span class="mut">${esc(LVL[s.lvl][1])}${f&&f.level?' · FFVL : '+esc(f.level):''}${by}</span>`])}
+  else if(f&&f.level)rows.push(['Niveau conseillé',esc(f.level)+' <span class="mut">(FFVL)</span>']);
   if(f){const fs=FSTAT[f.status];rows.push(['Statut',`${fs?`<span class="pill ${fs[1]}">${fs[0]}</span> `:''}${esc(CONV[f.conv]||'')}`])}
   return `<dl class="cats">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }
@@ -1417,7 +1420,7 @@ function openModify(s,share){if(!s)return;pushSheet();editing={m:{id:s.id},isNew
   <div class="sb f">
     <p class="hint">Choisis ce que tu veux changer. Le changement s’applique tout de suite chez toi. Pour un nouveau déco ou atterro, utilise l’épingle en bas à droite de la carte : il servira à tous les runs voisins.</p>
     <div class="bigs">
-      ${me?B_('edit','Infos du spot','Nom, orientations, pratiques, altitudes, description'):B_('fix','Infos du spot','Nom, orientations, pratiques, accès, description')}
+      ${me?B_('edit','Infos du spot','Nom, orientations, pratiques, altitudes, description'):B_('fix','Infos du spot','Nom, orientations, pratiques, accès, niveau conseillé, description')}
       ${ls.length?B_('mlines','Retracer une ligne',ls.length+' ligne'+(ls.length>1?'s':'')+' : glisse les points pour l’affiner'):''}
       <div class="mlines" hidden>${ls.map(l=>`<button type="button" class="big" data-a="mledit" data-id="${esc(l.id)}">${esc(l.name||'Ligne')}<small>${l.sh!=null?fmt(l.sh)+' → '+fmt(l.lh)+' m':''}</small></button>`).join('')}</div>
       ${at?'':B_('mline','Tracer une ligne','Du déco à l’atterro')}
@@ -1459,7 +1462,7 @@ function describeProp(p){const s=byId.get(p.spot),e=p.e||{},out=[],o=s&&s._o0||{
   if(p.spot0)out.push((p.spot0.kind==='atterro'?'Nouvel atterro':'Nouveau spot')+' « '+esc(p.spot0.name||'sans nom')+' »'+(p.spot0.sh!=null?' à '+fmt(p.spot0.sh)+' m':''));
   const v=e.ov||{};if(v.name)out.push('Nom : « '+esc(o.name||'')+' » → « '+esc(v.name)+' »');
   if(v.dirs)out.push('Orientations : '+esc((o.dirs||[]).map(d=>DFR[d]).join(' ')||'aucune')+' → '+esc(v.dirs.map(d=>DFR[d]).join(' ')||'aucune'));
-  if(v.pr)out.push('Pratiques : '+esc(v.pr.map(k=>PRAC[k]?PRAC[k][0]:k).join(', ')));if(v.access)out.push('Accès : '+esc(v.access.map(k=>ACCESS[k]||k).join(', ')));
+  if(v.pr)out.push('Pratiques : '+esc(v.pr.map(k=>PRAC[k]?PRAC[k][0]:k).join(', ')));if(v.access)out.push('Accès : '+esc(v.access.map(k=>ACCESS[k]||k).join(', ')));if(v.lvl&&LVL[v.lvl])out.push('Niveau conseillé : '+(s&&s.lvl0&&LVL[s.lvl0]?esc(LVL[s.lvl0][0])+' → ':'')+esc(LVL[v.lvl][0]));
   if(v.desc)out.push(`Description modifiée <details><summary class="small">lire</summary><div class="desc">${linkify(v.desc)}</div></details>`);
   for(const id of Object.keys(e.lov||{}))out.push('Ligne '+lname(id)+' retracée');for(const id of Object.keys(e.zov||{}))out.push('Zone retracée');if(e.zhide&&Object.keys(e.zhide).length)out.push('Déco ou atterro rendu indépendant');
   if(e.hide!=null)out.push(e.hide?'<b>Spot à masquer</b> (n’existe plus ou interdit)':'Spot à réafficher');
@@ -1527,6 +1530,8 @@ function guideHTML(s){const b=bkr(s.id),ov=b.ov;if(!ov||!ov.pr||ov.gd||s.src==='
 
 /* ---------- correction d'une fiche (orientations, pratiques…) ---------- */
 const chipsE=(grp,obj,arr)=>Object.entries(obj).map(([k,v])=>`<button type="button" class="chip" data-e="${grp}" data-v="${k}" aria-pressed="${arr.includes(k)}">${esc(v)}</button>`).join('');
+const LVL={deb:['Débutant','premiers vols ou premiers runs, beaucoup de marge'],int:['Intermédiaire','pilote autonome, sans grosse difficulté'],conf:['Confirmé','bon niveau en vol et à ski, quelques passages engagés'],exp:['Expert','engagé, peu de marge d’erreur']};
+const lvlSel=(id,v,none)=>`<select id="${id}"><option value="">${none}</option>${Object.entries(LVL).map(([k,[t,d]])=>`<option value="${k}" ${v===k?'selected':''}>${t} : ${d}</option>`).join('')}</select>`;
 function fixHTML(s){const o0=s._o0,m=editing.m,ov=bkr(s.id).ov,p0=prList({pr:prOf(s)});
   const was=(a,f)=>a&&a.length?a.map(f).join(' '):'non renseignées';
   return `<div class="sh"><div class="st"><h2>Corriger la fiche</h2><p>${esc(o0.name)} · gardé dans ton carnet</p></div><button class="x" data-a="cancelEdit" aria-label="Fermer">×</button></div>
@@ -1537,6 +1542,8 @@ function fixHTML(s){const o0=s._o0,m=editing.m,ov=bkr(s.id).ov,p0=prList({pr:prO
     <span class="lab">Pratiques</span><div class="chips">${chipsE('prac',Object.fromEntries(Object.entries(PRAC).map(([k,v])=>[k,v[0]])),m.prac)}</div>
     <p class="hint">D'origine : ${esc(p0.map(k=>PRAC[k][0]).join(', ')||'aucune')}.</p>
     <span class="lab">Accès</span><div class="chips">${chipsE('access',ACCESS,m.access)}</div>
+    <label class="lab" for="eLv">Niveau conseillé</label>${lvlSel('eLv',ov&&ov.lvl||'',s.lvl0&&LVL[s.lvl0]?'Comme à l’origine ('+LVL[s.lvl0][0]+')':'Non renseigné')}
+    <p class="hint">${s.ff||s.src==='ffvl'?(()=>{const f=s.ff||s;return f.level?'FFVL : '+esc(f.level)+'. ':''})():''}Pour l’ensemble du spot. La difficulté de chaque run se règle dans la ligne.</p>
     <label class="lab" for="eDs">Description</label><textarea id="eDs" rows="5" placeholder="Accès, conditions, pièges, règles locales…">${esc(s.udesc||o0.desc||'')}</textarea>
     <p class="hint">Tes corrections restent dans ton carnet (et sur tes appareils synchronisés). Les données d'origine ne changent pas : tu peux y revenir à tout moment.</p>
     <div class="row"><button class="btn pri">Enregistrer</button><button type="button" class="btn ghost" data-a="cancelEdit">Annuler</button>${ov?'<button type="button" class="btn ghost" data-a="unfix">Revenir aux infos d’origine</button>':''}</div>
@@ -1551,6 +1558,7 @@ function saveFix(){const m=editing.m,s=byId.get(m.id);if(!s){editing=null;return
   if(m.prac.length&&!same(m.prac,prList({pr:prOf(s)})))ov.pr=PORD.filter(k=>m.prac.includes(k));
   if(!same(m.access,o0.access))ov.access=Object.keys(ACCESS).filter(k=>m.access.includes(k));
   const dv=($('#eDs')?$('#eDs').value:'').trim();if(dv&&dv!==String(o0.desc||'').trim())ov.desc=dv;
+  const lv=$('#eLv')?$('#eLv').value:'';if(lv&&lv!==s.lvl0)ov.lvl=lv;
   undoPoint('Correction de la fiche');const b=bk(s.id);if(b.ov&&b.ov.gd&&ov.pr)ov.gd=1;if(Object.keys(ov).length)b.ov=ov;else delete b.ov;if(!Object.keys(b).length)delete B.spots[s.id];
   saveB();editing=null;refreshSpot(s.id);toastU(Object.keys(ov).length?'Fiche corrigée dans ton carnet':'Aucune correction : infos d’origine');if(guideHTML(s))setTimeout(()=>{const g=$('#spot .guide');if(g)g.scrollIntoView({block:'center',behavior:'smooth'})},80)}
 
@@ -1565,6 +1573,7 @@ function editHTML(m,isNew){
     <span class="lab">${at?'Pour quelles pratiques':'Pratiques'}</span><div class="chips">${ch('prac',Object.fromEntries(Object.entries(PRAC).map(([k,v])=>[k,v[0]])),m.prac)}</div>
     <span class="lab">Accès</span><div class="chips">${ch('access',ACCESS,m.access)}</div>
     ${at?`<label><span class="lab">Altitude (m)</span><input id="eSh" type="number" value="${m.sh??''}"></label>`:`<div class="two"><label><span class="lab">Altitude déco (m)</span><input id="eSh" type="number" value="${m.sh??''}"></label><label><span class="lab">Altitude atterro (m)</span><input id="eLh" type="number" value="${m.lh??''}"></label></div>`}
+    ${at?'':`<label class="lab" for="eLv">Niveau conseillé</label>${lvlSel('eLv',m.lvl||'','Non renseigné')}`}
     <label class="lab" for="eD">Description</label><textarea id="eD" rows="4">${esc(m.desc||'')}</textarea>
     ${isNew?'':`<button type="button" class="btn" data-a="mmove">Redessiner l’emplacement (point ou zone)</button>`}
     <label class="opt"><input type="checkbox" id="ePub" ${m.pub?'checked':''}><span>Spot public<small>Publié pour tout le monde quand tu publies tes corrections. Sinon il reste privé.</small></span></label>
@@ -1578,7 +1587,7 @@ function openEdit(m,isNew){pushSheet();
   if(innerWidth<=720)closeDrawer();
 }
 function saveEdit(){
-  const m=editing.m;m.name=$('#eN').value.trim()||'Spot sans nom';m.sh=$('#eSh').value===''?null:+$('#eSh').value;m.lh=!$('#eLh')||$('#eLh').value===''?null:+$('#eLh').value;m.desc=$('#eD').value;if($('#ePub').checked)m.pub=1;else delete m.pub;
+  const m=editing.m;m.name=$('#eN').value.trim()||'Spot sans nom';m.sh=$('#eSh').value===''?null:+$('#eSh').value;m.lh=!$('#eLh')||$('#eLh').value===''?null:+$('#eLh').value;m.desc=$('#eD').value;if($('#eLv')&&$('#eLv').value)m.lvl=$('#eLv').value;else delete m.lvl;if($('#ePub').checked)m.pub=1;else delete m.pub;
   undoPoint('Spot perso enregistré');const i=B.mine.findIndex(x=>x.id===m.id);if(i>=0)B.mine[i]=m;else B.mine.push(m);
   saveB();editing=null;drawLayer.clearLayers();buildAll();renderMarkers();openSpot(m.id);if(tab==='book')renderDrawer();toastU('Spot enregistré dans ton carnet');
 }
