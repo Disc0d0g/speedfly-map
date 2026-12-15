@@ -92,6 +92,9 @@ button{cursor:pointer}
 .drawer,.spot{position:fixed;top:56px;bottom:0;background:var(--bg);box-shadow:var(--sh);z-index:1050;display:flex;flex-direction:column}
 .drawer{left:0;width:340px}
 .spot{right:0;width:400px}
+.pk{display:none;align-items:center;gap:10px;padding:8px 16px 12px;font-size:14px}.pk .pkt{flex:1;min-width:0}.pk .pkt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk .pkt span{color:var(--mut)}.pk i{flex:none;width:12px;height:12px;border-radius:50%}
+.rd{display:none;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.rd svg{width:18px;height:18px;transition:transform .15s}
+.ln .runsh{display:none}.ln.on .runsh{display:inline-flex}
 .dh,.sh{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 .dh h2,.sh h2{margin:0;font:700 26px/1.05 'Barlow Condensed',sans-serif;text-wrap:balance}
 .sh p{margin:4px 0 0;color:var(--mut);font-size:14px}
@@ -267,12 +270,16 @@ textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radiu
 .db,.sb{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 @media (min-width:721px){body.so .leaflet-bottom.leaflet-right{right:400px}body.do .leaflet-bottom.leaflet-left,body.do #legend{left:350px}}
 @media (max-width:720px){body.so .leaflet-bottom.leaflet-right,body.do .leaflet-bottom.leaflet-right{bottom:58vh}}
+@media (max-width:720px){body.so.pkm .leaflet-bottom.leaflet-right{bottom:calc(var(--sph,150px) + 4px)}body.so.pkm #legend{display:none}}
 @media (max-width:720px){
   .brand{display:none}
   .tool{padding:0 9px;font-size:15px}
   #top{gap:6px;padding:0 6px}
   .drawer,.spot{top:auto;left:0;right:0;width:auto;height:58vh;border-radius:16px 16px 0 0}
   .spot.full,.drawer.full{height:calc(100vh - 64px)}
+  .spot.peek{height:auto}.spot.peek .sb{display:none}.spot.peek .pk{display:flex}
+  .spot.peek .st h2{font-size:17px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rd{display:flex}.spot.peek .rd svg{transform:rotate(180deg)}
   .drawer{z-index:1060}
   .sh{cursor:ns-resize}
   #legend{bottom:28px;left:6px}
@@ -763,7 +770,8 @@ async function loadData(force){
   }
   $('#load').hidden=true;if(tab==='book')renderDrawer();
 }
-function openFromHash(){const m=location.hash.match(/^#s=(.+)$/);if(m){let id=decodeURIComponent(m[1]);if(!byId.get(id)){const k=ALL.find(s=>s.parent===id||(s.parents||[]).includes(id)||(s.merged||[]).includes(id));if(k)id=k.id}if(byId.get(id))openSpot(id)}}
+function openFromHash(){const m=location.hash.match(/^#s=([^&]+)(?:&l=([^&]+))?$/);if(m){let id=decodeURIComponent(m[1]);if(!byId.get(id)){const k=ALL.find(s=>s.parent===id||(s.parents||[]).includes(id)||(s.merged||[]).includes(id));if(k)id=k.id}const s=byId.get(id);if(!s)return;
+  const li=m[2]!=null?findLine(s,decodeURIComponent(m[2])):null;if(li!=null)openRun(id,li,true);else openSpot(id)}}
 
 /* ---------- carte ---------- */
 const v0=store.get(K.view,null);
@@ -989,7 +997,7 @@ function drawDanger(d,layer){
 function drawSel(s){
   selLayer.clearLayers();s.D.forEach(d=>drawDanger(d,selLayer));
   if(Array.isArray(s.zone)&&s.zone.length>2)L.polygon(s.zone,{color:s.kind==='atterro'?ATC:prColor(s),weight:2.5,dashArray:'6 4',fillOpacity:.16,interactive:false}).addTo(selLayer);
-  s.L.forEach((l,i)=>{const pl=lineLayers(l,selLayer,{dim:selLine!=null&&selLine!==i});if(pl)pl.on('click',()=>{if(!draw)selectLine(i)})});
+  s.L.forEach((l,i)=>{const pl=lineLayers(l,selLayer,{dim:selLine!=null&&selLine!==i});if(pl)pl.on('click',()=>{if(draw)return;if(isM()&&selLine!==i)$('#spot').classList.add('peek');selectLine(i)})});
   const f=s.src==='ffvl'?s:s.ff;
   if(f&&f.poly)L.polygon(f.poly,{color:f.kind==='atterro'?ATC:FFB,weight:2,dashArray:'5 4',fillOpacity:.12,interactive:false}).addTo(selLayer);
   if(f&&f.kind==='secteur')decosAround(f,7000).forEach(({o})=>L.polyline([[f.lat,f.lng],[o.lat,o.lng]],{color:PRAC.sr[1],weight:2,dashArray:'4 6',interactive:false}).addTo(selLayer));
@@ -1001,7 +1009,7 @@ function drawAllLines(){
   for(const s of ALL){
     if(!((wl&&s.L.length)||(wz&&s.zone))||s.id===selId||!(spotLayer.hasLayer(markers.get(s.id))||ffLayer.hasLayer(markers.get(s.id)))||!s.bb.intersects(b))continue;
     if(wz&&Array.isArray(s.zone)&&s.zone.length>2)L.polygon(s.zone,{color:s.kind==='atterro'?ATC:prColor(s),weight:1.5,dashArray:'5 4',fillOpacity:.12}).bindTooltip(esc(s.name),{sticky:true}).on('click',()=>{if(!draw)openSpot(s.id,true)}).addTo(allLinesLayer);
-    if(wl)s.L.forEach((l,i)=>{const pl=lineLayers(l,allLinesLayer,{thin:true});if(pl){pl.bindTooltip(esc(s.name+(l.name?' · '+l.name:'')),{sticky:true});pl.on('click',()=>{if(!draw){openSpot(s.id,true);selectLine(i)}})}});
+    if(wl)s.L.forEach((l,i)=>{const pl=lineLayers(l,allLinesLayer,{thin:true});if(pl){pl.bindTooltip(esc(s.name+(l.name?' · '+l.name:'')),{sticky:true});pl.on('click',()=>{if(!draw)openRun(s.id,i)})}});
     if(++c>200)break;
   }
 }
@@ -1203,6 +1211,7 @@ function linesHTML(s){
     <div class="lnf"><span>${fmt(l.sh)} → ${fmt(l.lh)} m</span><span>${l.dh==null?'dénivelé ?':l.dh>=30?fmt(l.dh)+' m de dénivelé':'dénivelé ≈ 0'}</span><span>${km(l.dist)}</span>${l.glide?`<span>finesse ${fmt(l.glide,1)}</span>`:''}
 ${l._dp&&l._dp.mx>0?`<span class="slp">pente max ≈ ${fmt(l._dp.mx)}°</span>`:''}</div>
     ${l.approx?'<p class="hint">Tracé indicatif : ligne droite du déco au posé.</p>':''}${l.loop?'<p class="hint">Tracé d’origine en boucle (retour vers le déco, sans doute la remontée) : seule la descente jusqu’au point bas est affichée.</p>':''}
+    <button class="btn sm runsh" data-a="shareRun" data-i="${i}">Partager ce run</button>
     ${profileSVG(l)}${l.desc&&!(hideD&&i===0)?`<p class="small">${linkify(l.desc)}${trLink(l.desc)}</p>`:''}${(l.alts||[]).map(a=>`<details class="small alt"><summary>Autre description (« ${esc(a.name)} »)</summary>${linkify(a.desc)}${trLink(a.desc)}</details>`).join('')}${(l.links||[]).map(u=>safeUrl(typeof u==='string'?u:u&&u.url)).filter(Boolean).map(u=>{const y=u.match(/(?:youtube\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);return y?`<a class="ext small" href="https://www.youtube.com/watch?v=${y[1]}" target="_blank" rel="noopener">Vidéo<span aria-hidden="true">↗</span></a>`:`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(shortUrl(u))}</a>`}).join(' ')}
     ${(()=>{if(s.kind==='atterro'||!l.pts||l.pts.length<2)return '';const a=atterroAt(l.pts[l.pts.length-1]);return a?`<p class="small">Arrive à : ${a.id&&a.id!==s.id?`<button class="lnk" data-a="go" data-id="${esc(a.id)}">${esc(a.name)}</button>`:esc(a.name)}</p>`:`<p class="small">Pas d’atterro connu à l’arrivée. <button class="lnk" data-a="landHere" data-i="${i}">Ajouter un atterro ici</button></p>`})()}
     ${l.pr&&PRAC[l.pr]?`<p class="small"><span class="ptag" style="--c:${PRAC[l.pr][1]};margin-left:0">${esc(plab(l.pr))}</span></p>`:''}${l.edited?'<p class="hint">Tracé corrigé par toi.</p>':''}<div class="lnb">${l.pts.length>1?`<button class="lnk" data-a="ledit" data-i="${i}">Modifier le tracé</button>`:''}${l.edited?`<button class="lnk" data-a="lreset" data-id="${esc(l.id)}">Revenir au tracé d’origine</button>`:''}${l.perso?`<button class="lnk" data-a="linfo" data-id="${esc(l.id)}">Nom et difficulté</button><button class="lnk" data-a="delline" data-id="${esc(l.id)}">Supprimer cette ligne</button>`:''}</div></div>`}).join('')+(s.L.some(l=>l._dp)?'<p class="hint">Profil et pente lus sur le relief, par tronçons d’environ 30 m : orange au-delà de 30°, rouge au-delà de 35°, bordeaux au-delà de 40°.</p>':'');
@@ -1301,7 +1310,9 @@ function renderSpot(s){
   const warns=[...(s.D.some(d=>d.type==='cable')?['Câbles signalés']:[]),...(s.D.some(d=>d.type==='nogo'||d.type==='wild')?['Zone interdite ou faune']:[])];
   el.innerHTML=`<div class="sh" data-a="sheet">
     <div class="st"><h2>${esc(s.name)}</h2></div>
+    <button class="rd" data-a="peek" aria-label="Réduire ou agrandir la fiche"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <button class="x" data-a="close" aria-label="Fermer la fiche">×</button></div>
+  <div class="pk">${pkHTML(s)}</div>
   <div class="sb">
     <div class="sum"><div id="roseBox">${roseSVG(s.dirs,null,f&&f.nok)}</div><dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
     ${catsHTML(s,f)}
@@ -1340,8 +1351,8 @@ function renderSpot(s){
   if(wx.get(s.id))fillWx(s);if(nearCache.get(s.id))fillNear(s,nearCache.get(s.id));
   loadProfiles(s);
 }
-function openSpot(id,fromMap){
-  const s=byId.get(id);if(!s)return;
+function openSpot(id,fromMap,peek){
+  const s=byId.get(id);if(!s)return;$('#spot').classList.toggle('peek',!!peek&&isM());
   if(innerWidth<=720)closeDrawer();
   const prev=selId;selId=id;if(prev!==id){selLine=null;windyFor=null}editing=null;
   if(prev&&prev!==id)updMarker(byId.get(prev));updMarker(s);
@@ -1352,13 +1363,27 @@ function openSpot(id,fromMap){
 function closeSpot(){
   if(!selId&&!editing){$('#spot').hidden=true;return}
   const id=selId;selId=null;selLine=null;editing=null;selLayer.clearLayers();nearLayer.clearLayers();drawLayer.clearLayers();
-  $('#spot').hidden=true;$('#spot').classList.remove('full');$('#spot').innerHTML='';
+  $('#spot').hidden=true;$('#spot').classList.remove('full','peek');$('#spot').innerHTML='';
   updMarker(byId.get(id));if(lowZ())renderMarkers();
   try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}
   drawAllLines();legend();
 }
+const isM=()=>innerWidth<=720;
+const lineKey=(l,i)=>l&&l.id?String(l.id):String(i);
+function findLine(s,k){if(k==null||!s)return null;const i=s.L.findIndex(l=>l.id!=null&&String(l.id)===k);return i>=0?i:/^\d+$/.test(k)&&s.L[+k]?+k:null}
+function runHash(s){return '#s='+encodeURIComponent(s.id)+(selLine!=null&&s.L[selLine]?'&l='+encodeURIComponent(lineKey(s.L[selLine],selLine)):'')}
+function pkHTML(s){const l=selLine!=null?s.L[selLine]:null;if(l){const[dt,dc]=dif(l.diff);return `<i style="background:${dc}"></i><div class="pkt"><b>${esc(l.name||'Ligne '+(selLine+1))}</b><span>${dt} · ${fmt(l.sh)} → ${fmt(l.lh)} m${l.dist?' · '+km(l.dist):''}</span></div><button class="btn sm" data-a="peek">Voir la fiche</button>`}
+  return `<div class="pkt"><span>${s.L.length?s.L.length+' run'+(s.L.length>1?'s':'')+' : touche une ligne sur la carte':'Fiche réduite'}</span></div><button class="btn sm" data-a="peek">Voir la fiche</button>`}
+/* fiche réduite sur téléphone : la carte reste visible, le run sélectionné au centre */
+function setPeek(on){const el=$('#spot');on=!!on&&isM();el.classList.toggle('peek',on);if(on)el.classList.remove('full');refitSel()}
+function refitSel(zoom){const s=byId.get(selId);if(!s)return;setTimeout(()=>{const l=selLine!=null?s.L[selLine]:null;if(l&&l.pts.length>1){const lb=L.latLngBounds(l.pts.map(p=>[p[0],p[1]]));if(zoom||!inFree(lb,pad()))map.fitBounds(lb,{...pad(),maxZoom:zoom?16:Math.max(map.getZoom(),13)})}else reveal([s.lat,s.lng])},40)}
+function openRun(id,i,zoom){openSpot(id,true,isM());selLine=null;selectLine(i);if(zoom)refitSel(true)}
+async function shareRun(s,i){const l=s.L[i];if(!l)return;const url=APP_URL+'#s='+encodeURIComponent(s.id)+'&l='+encodeURIComponent(lineKey(l,i)),data={title:s.name+' · '+(l.name||'Ligne '+(i+1)),text:'Run « '+(l.name||'Ligne '+(i+1))+' » sur Speedfly map',url};
+  if(navigator.share){try{await navigator.share(data);return}catch(err){if(err&&err.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);toast('Lien du run copié')}catch(err){prompt('Lien du run',url)}}
 function selectLine(i){
   const s=byId.get(selId);if(!s)return;selLine=selLine===i?null:i;drawSel(s);
+  const pk=$('#spot .pk');if(pk)pk.innerHTML=pkHTML(s);try{history.replaceState(history.state,'',runHash(s))}catch(e){}
   document.querySelectorAll('#lnBox .ln').forEach(n=>{const on=+n.dataset.i===selLine;n.classList.toggle('on',on);n.setAttribute('aria-pressed',on);if(on)setTimeout(()=>n.scrollIntoView({block:'nearest',behavior:'smooth'}),60)});
   if(selLine!=null){const l=s.L[i];if(l.pts.length>1){const lb=L.latLngBounds(l.pts.map(p=>[p[0],p[1]]));if(S.zoomClick)fitTo(lb,16);else if(!inFree(lb,pad()))map.fitBounds(lb,{...pad(),maxZoom:map.getZoom()})}}
 }
@@ -1959,7 +1984,7 @@ let sheetPushed=false,ignorePop=false;
 function pushSheet(){if(innerWidth<=720&&!sheetPushed){try{history.pushState({sheet:1},'',location.href);sheetPushed=true}catch(e){}}}
 function syncBack(){if(sheetPushed&&!tab&&!selId&&!editing&&!draw&&!glide){sheetPushed=false;ignorePop=true;history.back()}}
 addEventListener('popstate',()=>{
-  if(ignorePop){ignorePop=false;return}
+  if(ignorePop){ignorePop=false;if(!selId&&/^#s=/.test(location.hash)){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}}return}
   if(!sheetPushed)return;sheetPushed=false;
   if(draw)cancelDraw();else if(glide)closeGlide();else if(tab)closeDrawer();else if(editing&&editing.fix)endFix();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true;$('#spot').innerHTML=''}else if(selId)closeSpot();
   if(tab||selId||editing||glide)pushSheet();
@@ -2034,7 +2059,9 @@ $('#spot').addEventListener('click',e=>{
   const t=e.target.closest('[data-a],[data-e]');if(!t)return;
   if(t.dataset.e&&editing){const g=t.dataset.e,v=t.dataset.v,a=editing.m[g];editing.m[g]=a.includes(v)?a.filter(x=>x!==v):a.concat(v);t.setAttribute('aria-pressed',editing.m[g].includes(v));return}
   const a=t.dataset.a,s=byId.get(selId);
-  if(a==='sheet'){if(innerWidth<=720&&e.target===t||e.target.closest('.st'))$('#spot').classList.toggle('full');return}
+  if(a==='peek'){e.stopPropagation();setPeek(!$('#spot').classList.contains('peek'));return}
+  if(a==='sheet'){if(Date.now()-swT<450)return;if(innerWidth<=720&&e.target===t||e.target.closest('.st')){const el=$('#spot');if(el.classList.contains('peek'))setPeek(false);else el.classList.toggle('full')}return}
+  if(a==='shareRun'){e.stopPropagation();const s3=byId.get(selId);if(s3)shareRun(s3,+t.dataset.i);return}
   if(a==='windy'){const s2=byId.get(selId);if(!s2)return;windyFor=windyFor===s2.id?null:s2.id;$('#windyBox').innerHTML=windyFor?windyFrame(s2):'';t.textContent=windyFor?'Masquer Windy':'Afficher Windy dans la fiche';t.setAttribute('aria-expanded',!!windyFor);if(windyFor)$('#windyBox').scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(a==='close'){closeSpot();syncBack()}
   else if(a==='cancelEdit'&&editing&&editing.fix){endFix();return}
@@ -2122,10 +2149,16 @@ let zBand=map.getZoom()>=9,sBand=lowZ();map.on('zoomend',()=>{$('#map').classLis
 $('#toast').addEventListener('click',e=>{if(e.target.closest('[data-undo]')){$('#toast').classList.remove('on','act');doUndo()}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.matches('input,textarea,select')&&UNDO.length){e.preventDefault();doUndo()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.matches('input,textarea,select'))return;setTimeout(syncBack,0);if(draw)cancelDraw();else if(glide)closeGlide();else if(tab)closeDrawer();else if(editing&&editing.fix)endFix();else if(editing){editing=null;drawLayer.clearLayers();$('#spot').hidden=true}else if(selId)closeSpot()});
-addEventListener('hashchange',()=>{const m=location.hash.match(/^#s=(.+)$/);if(m&&decodeURIComponent(m[1])!==selId)openFromHash()});
+let swY=null,swT=0;
+$('#spot').addEventListener('touchstart',e=>{swY=e.target.closest('.sh,.pk')&&!e.target.closest('button')?e.touches[0].clientY:null},{passive:true});
+$('#spot').addEventListener('touchend',e=>{if(swY==null||!isM())return;const dy=e.changedTouches[0].clientY-swY;swY=null;if(Math.abs(dy)<40)return;swT=Date.now();const el=$('#spot');
+  if(dy>0){if(el.classList.contains('full'))el.classList.remove('full');else setPeek(true)}else{if(el.classList.contains('peek'))setPeek(false);else el.classList.add('full')}},{passive:true});
+addEventListener('hashchange',()=>{const m=location.hash.match(/^#s=([^&]+)(?:&l=([^&]+))?$/);if(!m)return;const s=selId&&byId.get(selId);if(decodeURIComponent(m[1])!==selId||(m[2]!=null&&s&&findLine(s,decodeURIComponent(m[2]))!==selLine))openFromHash()});
 
 /* ---------- démarrage ---------- */
 new MutationObserver(()=>document.body.classList.toggle('so',!$('#spot').hidden)).observe($('#spot'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>document.body.classList.toggle('pkm',$('#spot').classList.contains('peek'))).observe($('#spot'),{attributes:true,attributeFilter:['class']});
+if(window.ResizeObserver)new ResizeObserver(()=>document.body.style.setProperty('--sph',$('#spot').offsetHeight+'px')).observe($('#spot'));
 new MutationObserver(()=>document.body.classList.toggle('do',!$('#drawer').hidden)).observe($('#drawer'),{attributes:true,attributeFilter:['hidden']});
 map.doubleClickZoom.enable();
 setBase(S.base);S.ov.slice().forEach(k=>{if(OV[k])setOv(k,true)});
