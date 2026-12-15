@@ -402,7 +402,7 @@ if(!S.soMig){if(Array.isArray(S.F.pr)&&!S.F.pr.includes('so'))S.F.pr.push('so');
 const saveS=()=>store.set(K.set,S);
 applyPal();
 const B=store.get(K.book,{});B.spots=B.spots||{};B.mine=B.mine||[];
-let COMM=store.get(K.comm,{spots:{},mine:[]});const commOf=id=>(COMM.spots&&COMM.spots[id])||{};
+let COMM=store.get(K.comm,{spots:{},mine:[]}),CV=COMM,PT=null;const commOf=id=>(CV.spots&&CV.spots[id])||{};
 /* chaque entrée du carnet garde l'heure de sa dernière modification, pour fusionner sans perte entre appareils */
 let snap=null;
 function bookKeys(b){const m=new Map();for(const[id,e]of Object.entries(b.spots||{}))if(e&&typeof e==='object')m.set('s:'+id,e);(b.mine||[]).forEach(x=>x&&x.id&&m.set('m:'+x.id,x));return m}
@@ -411,7 +411,7 @@ function stamp(){B.ts=B.ts||{};const cur=bookKeys(B),now=Date.now();
   for(const[k,v]of cur){const j=JSON.stringify(v);if(snap.get(k)!==j){B.ts[k]=now;snap.set(k,j)}}
   for(const k of[...snap.keys()])if(!cur.has(k)){B.ts[k]=now;snap.delete(k)}}
 stamp();
-const saveB=()=>{stamp();if(!store.set(K.book,B))toast('Carnet non enregistré : le stockage du navigateur est plein ou désactivé');scheduleSync()};
+const saveB=()=>{stamp();pubStamp();if(!store.set(K.book,B))toast('Carnet non enregistré : le stockage du navigateur est plein ou désactivé');scheduleSync()};
 const bkr=id=>B.spots[id]||{};
 const bk=id=>B.spots[id]||(B.spots[id]={});
 let SFM=[],FF=[],FFX=[],FFS=[],SR=[],ffTime=0,ALL=[],byId=new Map(),dataTime=0,selId=null,selLine=null,wxOn=false,draw=null,editing=null,tab=null;
@@ -748,7 +748,7 @@ function doUndo(){const u=UNDO.pop();if(!u){toast('Rien à annuler');return}if(d
 function buildAll(){PLC=null;
   const pts=expand(),uf=mergeFF(pts);
   const myIds=new Set(B.mine.map(m=>m.id));
-  ALL=pts.concat(friendSpots(),FF.filter(o=>!uf.has(o)),(COMM.mine||[]).filter(m=>m&&m.id&&!myIds.has(m.id)&&typeof m.lat==='number'&&typeof m.lng==='number').map(m=>({...m,src:'comm',...(m.kind==='atterro'?{alt:m.sh}:{}),desc:String(m.desc||''),lines:[],dangers:[],dirs:(m.dirs||[]).filter(d=>DEG[d]!=null),launch:m.launch||[],access:m.access||[],prac:m.prac||[]})),B.mine.map(m=>({...m,src:'perso',...(m.kind==='atterro'?{alt:m.sh}:{}),lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
+  ALL=pts.concat(friendSpots(),FF.filter(o=>!uf.has(o)),(CV.mine||[]).filter(m=>m&&m.id&&!myIds.has(m.id)&&typeof m.lat==='number'&&typeof m.lng==='number').map(m=>({...m,src:'comm',...(m.kind==='atterro'?{alt:m.sh}:{}),desc:String(m.desc||''),lines:[],dangers:[],dirs:(m.dirs||[]).filter(d=>DEG[d]!=null),launch:m.launch||[],access:m.access||[],prac:m.prac||[]})),B.mine.map(m=>({...m,src:'perso',...(m.kind==='atterro'?{alt:m.sh}:{}),lines:[],dangers:[],dirs:m.dirs||[],launch:m.launch||[],access:m.access||[]})));
   FF.forEach(o=>{delete o._near});
   ALL.forEach(derive);byId=new Map(ALL.map(s=>[s.id,s]));migrateBook();buildSites();
 }
@@ -1791,7 +1791,7 @@ function drawerHTML(){
     ${G.token?`<p class="small">Relié au compte GitHub <b>${esc(G.login||'?')}</b>. ${G.err?`<span class="warnt">Dernière synchro en échec : ${esc(G.err)}.</span>`:G.last?'Dernière synchro le '+new Date(G.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</p>
     <div class="row"><button class="btn" data-a="sync">Synchroniser maintenant</button><button class="btn" data-a="share">Partager en lecture</button><button class="btn ghost" data-a="ghOff">Déconnecter</button></div>
     <p class="hint">Le carnet se synchronise tout seul quelques secondes après chaque modification et à l'ouverture de l'appli. Le lien de partage donne accès en lecture à tout ton carnet, notes comprises.</p>`
-    :`<p class="hint">Pour retrouver ton carnet sur tous tes appareils : crée un <a href="https://github.com/settings/tokens/new?scopes=gist&description=Speedfly%20carte" target="_blank" rel="noopener">jeton GitHub</a> avec uniquement la case « gist » cochée (choisis une expiration longue), puis colle-le ici. Fais la même chose sur chaque appareil avec le même compte. Le carnet est rangé dans un gist privé de ton compte.</p>
+    :`<p class="hint">Pour retrouver ton carnet sur tous tes appareils : crée un <a href="https://github.com/settings/tokens/new?scopes=gist&description=Speedfly%20carte" target="_blank" rel="noopener">jeton GitHub</a> avec uniquement la case « gist » cochée (choisis une expiration longue), puis colle-le ici. Fais la même chose sur chaque appareil avec le même compte. Le carnet est rangé dans un gist secret de ton compte : il n’apparaît nulle part et ne se trouve pas par recherche, mais quelqu’un qui a son lien peut le lire. C’est ce lien que tu donnes à tes amis.</p>
     <form class="f" id="ghF"><input id="ghT" type="password" autocomplete="off" placeholder="ghp_…" aria-label="Jeton GitHub"><button class="btn pri">Relier mon carnet</button></form>`}
     <h3>Carnets d'amis</h3>
     ${S.friends.length?`<ul class="list">${S.friends.map((f,i)=>{const c=FR.get(f.id),nf=c&&c.book?friendFixes(f):0;return `<li class="frl"><span>${esc(f.name)}<small>${c&&c.book?(c.book.mine||[]).length+' spot(s) perso · '+Object.values(c.book.spots||{}).filter(e=>e&&e.st==='fait').length+' volé(s)'+(nf?' · '+nf+' fiche(s) corrigée(s)':''):'pas encore chargé'}</small></span>${nf?`<button class="lnk" data-a="frTake" data-i="${i}">Reprendre ses corrections</button>`:''}<button class="lnk" data-a="frDel" data-i="${i}">Retirer</button></li>`}).join('')}</ul>`:'<p class="hint">Quand un ami te partage son lien, ouvre-le ici : ses spots perso et ses vols apparaîtront sur ta carte.</p>'}
@@ -1799,8 +1799,9 @@ function drawerHTML(){
     ${(()=>{const nw=PROPS.filter(x=>x.st==='new');return `<h3>Propositions reçues${nw.length?` <small>${nw.length} à relire</small>`:''}</h3>${PROPS.length?`<ul class="list">${PROPS.slice(0,30).map(x=>`<li><button data-a="propOpen" data-id="${esc(x.p.id)}">${esc(x.p.name||'Spot')}${x.st==='new'?' <span class="ptag" style="--c:var(--acc)">à relire</span>':x.st==='ok'?' · acceptée':' · refusée'}<small>${esc(x.p.by||'Quelqu’un')} : « ${esc((x.p.msg||'').slice(0,80))} »</small></button></li>`).join('')}</ul>`:'<p class="hint">Quand quelqu’un t’envoie une proposition, ouvre son lien : elle arrive ici pour que tu la relises.</p>'}
     <form class="f" id="propF"><input id="propL" placeholder="Coller un lien de proposition" aria-label="Lien de proposition"><button class="btn">Ouvrir</button></form>`})()}
     <h3>Partager avec tout le monde</h3>
-    ${(()=>{const cur=commCount(COMM),nx=commCount(commOut());return G.pub?`<p class="small">Version en ligne : ${cur.fiches} fiche(s) corrigée(s), ${cur.spots} spot(s) public(s)${COMM.date?', publiée le '+new Date(COMM.date).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}. Ton carnet en publierait ${nx.fiches} et ${nx.spots}.</p>${commMissing()?`<p class="small warnt">${commMissing()} élément(s) de la version en ligne ne sont pas dans ton carnet : publier maintenant les retirerait pour tout le monde. Récupère-les d’abord.</p><div class="row"><button class="btn" data-a="commTake">Récupérer la version en ligne</button></div>`:''}
+    ${(()=>{const cur=commCount(COMM),nx=commCount(commOut());return G.pub?`<p class="small">Version en ligne : ${cur.fiches} fiche(s) corrigée(s), ${cur.spots} spot(s) public(s)${COMM.date?', publiée le '+new Date(COMM.date).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}. </p><p class="small${pendingPub()?' warnt':''}">${pendingPub()?pendingPub()+' changement(s) de cet appareil pas encore publié(s).':'Rien de nouveau à publier depuis cet appareil.'}</p>
     <div class="row"><button class="btn pri" data-a="pubGo">Publier mes corrections</button><button class="btn ghost" data-a="pubOff">Oublier le jeton</button></div>
+    <p class="hint">Tu peux publier depuis plusieurs appareils : juste avant l’envoi, la version en ligne est relue et fusionnée avec ton carnet. Rien de ce qui a été publié ailleurs n’est perdu, et pour un même élément c’est la modification la plus récente qui gagne. Pour retirer quelque chose pour tout le monde, retire-le de la fiche puis publie.</p>
     <p class="hint">Sont publiés : corrections de fiches, tracés, zones, dangers, spots masqués et tes spots marqués « public ». Jamais tes notes, vols, favoris ni spots privés. Les autres voient tes publications sous les leurs : leurs propres corrections passent devant.</p>`
     :`${nx.fiches+nx.spots?`<p class="small warnt">En attente de publication : ${nx.fiches} fiche(s) corrigée(s) et ${nx.spots} spot(s) public(s). Pour l'instant, toi seul les vois.</p>`:''}<p class="hint">Tes corrections restent dans ton carnet. Pour les rendre visibles par tous ceux qui utilisent la carte, la personne qui gère le site publie les siennes avec un jeton GitHub qui peut écrire dans le dépôt ${REPO}. Tes amis t’envoient leur lien de carnet, et tu reprends leurs corrections avant de publier.</p>
     <details><summary class="small">J’ai un jeton de publication</summary><form class="f" id="pubF"><input id="pubT" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Jeton de publication"><button class="btn">Enregistrer le jeton</button></form>
@@ -1862,7 +1863,7 @@ function importBook(file){
   }).catch(()=>toast('Fichier de carnet illisible'));
 }
 
-/* ---------- synchro du carnet : gist GitHub privé ---------- */
+/* ---------- synchro du carnet : gist GitHub secret ---------- */
 const GH='https://api.github.com',GFILE='speedfly-carnet.json';
 let G=store.get(K.gh,{}),syncing=false,syncT=null;const saveG=()=>store.set(K.gh,G);
 function canon(v){if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v)}
@@ -1895,7 +1896,7 @@ async function syncNow(manual){
   try{
     const r=await gistBook(G.gist),rb=r&&r.book,before=canon({s:B.spots,m:B.mine});
     const m=rb?mergeBook(B,rb):{spots:B.spots,mine:B.mine,ts:B.ts||{}};
-    B.spots=m.spots;B.mine=m.mine;B.ts=m.ts;snap=null;stamp();store.set(K.book,B);
+    B.spots=m.spots;B.mine=m.mine;B.ts=m.ts;snap=null;stamp();pubStamp();store.set(K.book,B);
     if(!rb||canon({s:rb.spots||{},m:rb.mine||[],t:rb.ts||{}})!==canon({s:B.spots,m:B.mine,t:B.ts}))
       await gh('/gists/'+G.gist,{method:'PATCH',body:JSON.stringify({files:{[GFILE]:{content:bookOut()}}})});
     G.last=Date.now();G.err='';saveG();
@@ -1909,7 +1910,7 @@ function shareLink(){return location.origin+location.pathname+'#ami='+encodeURIC
 /* corrections partagées : fichier data/communaute.json du site, publié par l'administrateur de la carte */
 const REPO='Disc0d0g/speedfly-carte',CFILE='data/communaute.json';
 async function loadComm(){try{const r=await fetch(CFILE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||typeof j!=='object'||!j.spots)return;
-  if(canon(j)===canon(COMM))return;COMM=j;store.set(K.comm,COMM);buildAll();refreshIcons();renderMarkers();const c=selId&&byId.get(selId);if(c)renderSpot(c);if(tab==='book')renderDrawer()}catch(e){}}
+  if(canon(j)===canon(COMM))return;if(COMM.date&&j.date&&Date.parse(j.date)<Date.parse(COMM.date))return;COMM=j;store.set(K.comm,COMM);absorb(COMM);commView();buildAll();refreshIcons();renderMarkers();const c=selId&&byId.get(selId);if(c)renderSpot(c);if(tab==='book')renderDrawer()}catch(e){}}
 const SHARE_KEYS=['ov','lov','zov','zhide','hide','lines','dangers'];
 function commOut(){const priv=new Set(B.mine.filter(m=>!m.pub).map(m=>m.id)),spots={};
   for(const[id,e]of Object.entries(B.spots)){if(!e||priv.has(id))continue;const o={};
@@ -1920,19 +1921,82 @@ function commOut(){const priv=new Set(B.mine.filter(m=>!m.pub).map(m=>m.id)),spo
   return{app:'speedfly-map',v:1,date:new Date().toISOString(),by:G.login||'',spots,mine}}
 const commCount=c=>({fiches:Object.keys(c.spots||{}).length,spots:(c.mine||[]).length,masques:Object.values(c.spots||{}).filter(e=>e.hide).length});
 const b64=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
-async function publishComm(){if(!G.pub)return;const out=commOut(),path='/repos/'+REPO+'/contents/'+CFILE;
-  try{let sha;try{const cur=await gh(path+'?ref=gh-pages',{},G.pub);sha=cur.sha}catch(e){if(e.status!==404)throw e}
-    await gh(path,{method:'PUT',body:JSON.stringify({message:'Corrections partagées ('+(G.login||'appli')+')',content:b64(JSON.stringify(out,null,1)),branch:'gh-pages',...(sha?{sha}:{})})},G.pub);
-    COMM=out;store.set(K.comm,COMM);G.pubLast=Date.now();saveG();buildAll();renderMarkers();toast('Publié : visible par tout le monde d’ici quelques minutes',5000)}
-  catch(e){toast(e.status===401||e.status===403?'Jeton de publication refusé : il faut l’accès « Contents » en écriture sur '+REPO:e.status===404?'Dépôt introuvable avec ce jeton':'Publication impossible pour le moment',6000)}
+/* publication sans perte : chaque élément partagé (infos d'une fiche, tracé retouché, zone, ligne, danger, spot public)
+   garde l'heure de sa dernière modification sur cet appareil. Avant d'envoyer, la version en ligne est relue sur GitHub
+   et fusionnée élément par élément : la modification la plus récente gagne, une suppression aussi. */
+const PUBK='sfx.pubts.v1';
+function pubOn(){try{return !!G.pub}catch(e){return false}}
+function hstr(t){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+function uh(v){return hstr(canon(v))}
+function itemKey(it){return it&&it.id!=null?String(it.id):'#'+uh(it)}
+function unitsOf(c){const u=new Map();
+  for(const[id,e]of Object.entries(c&&c.spots||{})){if(!e||typeof e!=='object')continue;
+    if(e.ov&&typeof e.ov==='object'){const v={...e.ov};delete v.gd;if(Object.keys(v).length)u.set('ov|'+id,{k:'ov',id,v})}
+    if(e.hide!=null)u.set('hide|'+id,{k:'hide',id,v:e.hide});
+    for(const k of['lov','zov','zhide'])if(e[k]&&typeof e[k]==='object')for(const[x,v]of Object.entries(e[k]))if(v!=null)u.set(k+'|'+id+'|'+x,{k,id,x,v});
+    for(const k of['lines','dangers'])if(Array.isArray(e[k]))for(const it of e[k])if(it){const x=itemKey(it);u.set(k+'|'+id+'|'+x,{k,id,x,v:it})}}
+  for(const m of(c&&c.mine||[]))if(m&&m.id){const v={...m};delete v.pub;u.set('m|'+m.id,{k:'m',id:m.id,v})}
+  return u}
+function pubStamp(){if(!pubOn())return false;const cur=unitsOf(commOut()),now=Date.now(),ct=COMM.t||{},cu=unitsOf(COMM),init=!PT;let ch=init;
+  if(init)PT=store.get(PUBK,null)||{};
+  for(const[k,u]of cur){const h=uh(u.v),p=PT[k];if(p&&p.h===h)continue;const c=cu.get(k);
+    PT[k]={h,t:c&&uh(c.v)===h?(ct[k]||0):!p&&init?((B.ts||{})[(u.k==='m'?'m:':'s:')+u.id]||0):now};ch=true}
+  for(const[k,p]of Object.entries(PT))if(p.h&&!cur.has(k)){PT[k]={h:null,t:now};ch=true}
+  if(ch)store.set(PUBK,PT);commView();return ch}
+function dropIn(st,u,keepMine){
+  if(u.k==='m'){if(keepMine){const m=st.mine.find(x=>x.id===u.id);if(m)delete m.pub}else st.mine=st.mine.filter(x=>!(x&&x.id===u.id));return}
+  const b=st.spots[u.id];if(!b)return;
+  if(u.k==='ov'){if(b.ov&&b.ov.gd!=null)b.ov={gd:b.ov.gd};else delete b.ov}
+  else if(u.k==='hide')delete b.hide;
+  else if(u.k==='lov'||u.k==='zov'||u.k==='zhide'){if(b[u.k]){delete b[u.k][u.x];if(!Object.keys(b[u.k]).length)delete b[u.k]}}
+  else if(Array.isArray(b[u.k])){b[u.k]=b[u.k].filter(it=>!(it&&itemKey(it)===u.x));if(!b[u.k].length)delete b[u.k]}
+  if(!Object.keys(b).length)delete st.spots[u.id]}
+function putIn(u){
+  if(u.k==='m'){const i=B.mine.findIndex(x=>x.id===u.id),m={...u.v,pub:1};if(i>=0)B.mine[i]=m;else B.mine.push(m);return}
+  const b=bk(u.id);
+  if(u.k==='ov')b.ov={...u.v,...(b.ov&&b.ov.gd!=null?{gd:b.ov.gd}:{})};
+  else if(u.k==='hide')b.hide=u.v;
+  else if(u.k==='lov'||u.k==='zov'||u.k==='zhide')(b[u.k]=b[u.k]||{})[u.x]=u.v;
+  else{const a=b[u.k]=b[u.k]||[],i=a.findIndex(it=>it&&itemKey(it)===u.x);if(i>=0)a[i]=u.v;else a.push(u.v)}}
+/* reprend dans le carnet ce que la version R a de plus récent (valeurs et suppressions), sans rien perdre de ce qui est plus récent ici */
+function absorb(R){if(!pubOn()||!R||typeof R!=='object')return 0;pubStamp();
+  const ru=unitsOf(R),rt=R.t||{},lu=unitsOf(commOut());let n=0,ch=false;
+  for(const k of new Set([...ru.keys(),...Object.keys(rt)])){const r=ru.get(k),tr=rt[k]||0,p=PT[k];
+    if(p&&p.t>=tr)continue;const l=lu.get(k);ch=true;
+    if(r){const h=uh(r.v);if(!(l&&uh(l.v)===h)){putIn(r);n++}PT[k]={h,t:tr}}
+    else{if(l){dropIn(B,l,true);n++}PT[k]={h:null,t:tr}}}
+  if(ch)store.set(PUBK,PT);
+  if(n){saveB();buildAll();refreshIcons();renderMarkers();const c=selId&&byId.get(selId);if(c)renderSpot(c);if(tab==='book')renderDrawer()}else commView();
+  return n}
+/* ce que l'appareil qui publie a retiré n'apparaît plus, même avant la publication */
+function commView(){if(!pubOn()||!PT){CV=COMM;return}const ct=COMM.t||{},drop=[];
+  for(const[k,u]of unitsOf(COMM)){const p=PT[k];if(p&&p.h===null&&p.t>=(ct[k]||0))drop.push(u)}
+  if(!drop.length){CV=COMM;return}const c=JSON.parse(JSON.stringify(COMM));c.spots=c.spots||{};c.mine=c.mine||[];drop.forEach(u=>dropIn(c,u,false));CV=c}
+function pendingPub(){if(!PT)return 0;const cu=unitsOf(COMM);let n=0;for(const[k,p]of Object.entries(PT)){const c=cu.get(k);if(p.h?!c||uh(c.v)!==p.h:!!c)n++}return n}
+const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(String(t||'').replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function readComm(){const path='/repos/'+REPO+'/contents/'+CFILE+'?ref=gh-pages';
+  let cur;try{cur=await gh(path,{},G.pub)}catch(e){if(e.status===404)return{sha:null,R:{}};throw e}
+  let txt=cur.content&&cur.encoding==='base64'?unb64(cur.content):'';
+  if(!txt&&cur.sha&&cur.size){const bl=await gh('/repos/'+REPO+'/git/blobs/'+cur.sha,{},G.pub);txt=unb64(bl.content)}
+  let j={};try{j=JSON.parse(txt||'{}')}catch(e){const er=new Error('bad json');er.status=-1;throw er}
+  return{sha:cur.sha,R:j&&typeof j==='object'?j:{}}}
+async function publishComm(){if(!G.pub)return;const path='/repos/'+REPO+'/contents/'+CFILE;let got=0;
+  try{for(let a=0;;a++){
+    const{sha,R}=await readComm();got+=absorb(R);pubStamp();
+    const out=commOut(),known=new Set([...unitsOf(R).keys(),...Object.keys(R.t||{})]),old=Date.now()-365*864e5,t={};
+    for(const[k,p]of Object.entries(PT))if(p.h||(known.has(k)&&p.t>old))t[k]=p.t;
+    out.v=2;out.t=t;
+    try{await gh(path,{method:'PUT',body:JSON.stringify({message:'Corrections partagées ('+(G.login||'appli')+')',content:b64(JSON.stringify(out,null,1)),branch:'gh-pages',...(sha?{sha}:{})})},G.pub)}
+    catch(e){if((e.status===409||e.status===422)&&a<2)continue;throw e}
+    COMM=out;store.set(K.comm,COMM);commView();G.pubLast=Date.now();saveG();buildAll();renderMarkers();
+    toast('Publié : visible par tout le monde d’ici quelques minutes'+(got?'. '+got+' changement'+(got>1?'s':'')+' venu'+(got>1?'s':'')+' d’un autre appareil repris dans ton carnet':''),6000);break}}
+  catch(e){toast(e.status===401||e.status===403?'Jeton de publication refusé : il faut l’accès « Contents » en écriture sur '+REPO:e.status===404?'Dépôt introuvable avec ce jeton':e.status===-1?'La version en ligne est illisible : publication annulée pour ne rien écraser':'Publication impossible pour le moment',6000)}
   if(tab==='book')renderDrawer()}
 function friendFixes(f){const c=FR.get(f.id),bs=c&&c.book&&c.book.spots||{};let n=0;for(const e of Object.values(bs))if(e&&SHARE_KEYS.some(k=>e[k]!=null&&(!Array.isArray(e[k])||e[k].length)))n++;return n}
 function takeFriendFixes(f){const c=FR.get(f.id);undoPoint('Corrections de '+f.name+' reprises');const n=takeFixes(c&&c.book&&c.book.spots||{});
   saveB();buildAll();renderMarkers();const s=selId&&byId.get(selId);if(s)renderSpot(s);renderDrawer();toastU(n?n+' fiche'+(n>1?'s':'')+' reprise'+(n>1?'s':'')+' de '+f.name:'Rien de nouveau chez '+f.name)}
 /* la version en ligne revient dans le carnet de la personne qui publie : son carnet devient la référence */
-function commMissing(){const my=commOut();return Object.keys(COMM.spots||{}).filter(id=>!my.spots[id]).length+(COMM.mine||[]).filter(m=>m&&!B.mine.some(x=>x.id===m.id)).length}
-function takeComm(){undoPoint('Version en ligne reprise');const mine=new Set(B.mine.map(m=>m.id));let k=0;(COMM.mine||[]).forEach(m=>{if(m&&m.id&&!mine.has(m.id)){B.mine.push({...m,pub:1});k++}});
-  const n=takeFixes(COMM.spots||{},true);saveB();buildAll();renderMarkers();const s=selId&&byId.get(selId);if(s)renderSpot(s);renderDrawer();toastU('Version en ligne reprise dans ton carnet ('+(n+k)+' élément'+(n+k>1?'s':'')+')')}
 function takeFixes(bs,any){let n=0;
   for(const[id,e]of Object.entries(bs)){if(!e||(!any&&!byId.get(id)))continue;let used=false;const t=()=>{used=true;return bk(id)};
     if(e.ov&&!bkr(id).ov){const v={...e.ov};delete v.gd;if(Object.keys(v).length)t().ov=v}
@@ -2004,8 +2068,7 @@ $('#drawer').addEventListener('click',e=>{
   else if(a==='shareApp'){shareApp()}
   else if(a==='copyApp'){navigator.clipboard&&navigator.clipboard.writeText(APP_URL).then(()=>toast('Lien de la carte copié'),()=>prompt('Lien de la carte',APP_URL))||prompt('Lien de la carte',APP_URL)}
   else if(a==='pubGo'){const t=e.target.closest('button');if(t.dataset.sure){t.disabled=true;t.textContent='Publication…';publishComm()}else{t.dataset.sure=1;t.textContent='Confirmer la publication'}}
-  else if(a==='pubOff'){delete G.pub;saveG();renderDrawer();toast('Jeton de publication oublié')}
-  else if(a==='commTake'){takeComm()}
+  else if(a==='pubOff'){delete G.pub;saveG();commView();buildAll();renderMarkers();renderDrawer();toast('Jeton de publication oublié')}
   else if(a==='propOpen'){openReview(t.dataset.id)}
   else if(a==='newland'){if(innerWidth<=720)closeDrawer();startDraw('spot',{kind:'atterro'})}
   else if(a==='frTake'){const f=S.friends[+e.target.closest('[data-i]').dataset.i];if(f)takeFriendFixes(f)}
@@ -2031,7 +2094,7 @@ $('#drawer').addEventListener('click',e=>{
 $('#drawer').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.id==='ghF')ghConnect($('#ghT').value);
   if(f.id==='propF'){const v=$('#propL').value.trim(),m=v.match(/#prop=([\w.\-]+)/)||v.match(/^([zj]\.[\w\-]+)$/);if(!m){toast('Lien de proposition non reconnu');return}receiveProp(m[1]);return}
-  if(f.id==='pubF'){const v=$('#pubT').value.trim();if(!v)return;G.pub=v;saveG();renderDrawer();toast('Jeton de publication enregistré')}
+  if(f.id==='pubF'){const v=$('#pubT').value.trim();if(!v)return;G.pub=v;saveG();pubStamp();absorb(COMM);renderDrawer();toast('Jeton de publication enregistré')}
   else if(f.id==='frF'){const v=$('#frL').value.trim(),m=v.match(/ami=([0-9a-f]+)/i)||v.match(/gist\.github\.com\/[^/]+\/([0-9a-f]+)/i)||v.match(/^([0-9a-f]{20,})$/i);
     if(!m){toast('Lien de carnet non reconnu');return}const id=m[1];if(!S.friends.some(x=>x.id===id))S.friends.push({id,name:$('#frN').value.trim()||'Ami'});saveS();renderDrawer();loadFriends(true)}
 });
@@ -2166,6 +2229,7 @@ $('#map').classList.toggle('lbl',map.getZoom()>=12);
 if(innerWidth<=720)$('#legend').open=false;else $('#legend').open=true;
 let installEvt=null;
 try{SR=JSON.parse($('#srData').textContent).map(fromSR)}catch(e){SR=[]}
+if(G.pub){pubStamp();absorb(COMM)}
 legend();buildAll();renderMarkers();loadData(false);loadFFVL(false);zsmLoad();
 checkFriendHash();addEventListener('hashchange',checkFriendHash);
 setTimeout(checkPropHash,600);addEventListener('hashchange',checkPropHash);
