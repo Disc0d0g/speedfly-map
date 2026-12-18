@@ -2,7 +2,7 @@
 
 Carte perso des spots de speedflying et de parapente, installable sur Android.
 
-Adresse de l'appli : https://disc0d0g.github.io/speedfly-carte/
+Adresse de l'appli : https://speedflymap.fr/
 
 ## Installer sur Android
 Ouvre l'adresse dans Chrome, puis menu ⋮ et « Installer l'application ».

@@ -3,7 +3,7 @@
   "short_name": "Speedfly map",
   "description": "Carte perso des spots speedflying et parapente : vent prévu, zones faune, carnet de vol.",
   "lang": "fr",
-  "id": "/speedfly-carte/",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
