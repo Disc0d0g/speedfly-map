@@ -1,8 +1,8 @@
 {
  "app": "speedfly-map",
  "v": 2,
- "date": "2026-12-18T14:04:04.391Z",
- "by": "",
+ "date": "2026-12-18T23:29:51.424Z",
+ "by": "Disc0d0g",
  "spots": {
   "sr-74-chamonix~2": {
    "ov": {
@@ -34,6 +34,14 @@
    }
   },
   "sc-flegere": {
+   "ov": {
+    "dirs": [
+     "E",
+     "SE",
+     "S",
+     "SW"
+    ]
+   },
    "lov": {
     "sc-flegere": [
      [
@@ -47,8 +55,8 @@
       1059
      ],
      [
-      45.94241,
-      6.88491,
+      45.94219,
+      6.88467,
       1061
      ]
     ]
@@ -100,8 +108,9 @@
  "t": {
   "ov|sr-74-chamonix~2": 1796729972664,
   "lov|sr-74-chamonix~2|sr-74-chamonix-2": 1796729972664,
-  "lov|sc-flegere|sc-flegere": 1796471408015,
+  "lov|sc-flegere|sc-flegere": 1797625966929,
   "lov|sr-74-la-clusaz~3|sr-74-la-clusaz-3": 1797243885354,
-  "ov|sr-74-la-clusaz~2": 1797244074378
+  "ov|sr-74-la-clusaz~2": 1797244074378,
+  "ov|sc-flegere": 1797628309342
  }
 }
