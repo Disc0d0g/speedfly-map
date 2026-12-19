@@ -478,8 +478,6 @@ body:has(#map.drawing) .prc{display:none}
   .sh,.dh{padding-top:18px}
   .spot.peek .pk{display:block}
   .spot.peek .st h2{font-size:24px;line-height:1.1;-webkit-line-clamp:2}
-  .spot.peek .rf{display:inline-flex}
-  .spot.peek .rd{display:none}
   .spot.peek .sub .prn{display:none}
   #legend{bottom:calc(var(--tb) + 26px)}
   #legend:not([open]){border-radius:50%;width:44px;height:44px}
@@ -495,6 +493,22 @@ body:has(#map.drawing) .prc{display:none}
   #drawbar,#glidebar{top:66px}
   .leaflet-control-zoom{display:none}
   .leaflet-control-attribution{font-size:9.5px;line-height:1.3;max-width:calc(100vw - 70px)}
+}
+/* v39 : barre réduite */
+.mrun{display:none}
+.pkb .btn.sq{flex:none;width:48px;padding:0}
+.spot.full .rd svg,.spot.peek .rd svg{transform:none}
+.spot.mini .rd svg{transform:rotate(180deg)}
+@media (max-width:720px){
+  .spot.mini{height:auto}
+  .spot.mini .pk,.spot.mini .sb{display:none}
+  .spot.mini .sh{padding:16px 12px 10px 16px;cursor:pointer}
+  .spot.mini::before{top:6px}
+  .spot.mini .st h2{font-size:19px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .spot.mini .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .spot.mini .mrun{display:block}
+  .spot.mini .st:has(.mrun:not(:empty)) .sub:not(.mrun){display:none}
+  .spot.mini .sub .prn{display:none}
 }
 </style>
 </head>
@@ -1678,8 +1692,7 @@ function renderSpot(s){
   const nearS=!f?'':f.kind==='secteur'?decosAround(f,7000).length+' à moins de 7 km':nf.length?nf.length+' à moins de 10 km':'Aucun terrain FFVL cohérent';
   const og=orgsOf(s),srcS=esc([f?'FFVL':'',sfmIds(s).length?'speedflyingmap.ch':'',og.has('gmap')?'Google My Maps':'',og.has('sc')?'speed-chamonix.com':'',s.src==='perso'?'ton carnet':'',s.src==='ami'?'carnet d’un ami':'','Open-Meteo'].filter(Boolean).join(' · '));
   el.innerHTML=`<div class="sh" data-a="sheet">
-    <div class="st"><h2 translate="no">${esc(s.name)}</h2>${pl||prn?`<p class="sub">${pl?nmS(pl):''}${prn?`<span class="prn">${pl?' · ':''}${esc(prn)}</span>`:''}</p>`:''}</div>
-    <button class="rf" data-a="st" data-v="fav" aria-pressed="${!!b.fav}" aria-label="Favori" title="Favori">${STAR}</button>
+    <div class="st"><h2 translate="no">${esc(s.name)}</h2>${pl||prn?`<p class="sub">${pl?nmS(pl):''}${prn?`<span class="prn">${pl?' · ':''}${esc(prn)}</span>`:''}</p>`:''}<p class="sub mrun" id="mrun">${mrunHTML(s)}</p></div>
     <button class="rd" data-a="peek" aria-label="Réduire ou agrandir la fiche"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <button class="x" data-a="close" aria-label="Fermer la fiche">×</button></div>
   <div class="pk">${pkHTML(s)}</div>
@@ -1712,7 +1725,7 @@ function renderSpot(s){
   loadProfiles(s);
 }
 function openSpot(id,fromMap,peek){
-  const s=byId.get(id);if(!s)return;tipOff();$('#spot').classList.toggle('peek',!!peek&&isM());$('#spot').classList.remove('full');
+  const s=byId.get(id);if(!s)return;tipOff();$('#spot').classList.toggle('peek',!!peek&&isM());$('#spot').classList.remove('full','mini');
   if(innerWidth<=720)closeDrawer();
   const prev=selId;selId=id;if(prev!==id){selLine=null;windyFor=null}editing=null;
   if(prev&&prev!==id)updMarker(byId.get(prev));updMarker(s);if(lowZ())renderMarkers();
@@ -1735,7 +1748,7 @@ function runHash(s){return '#s='+encodeURIComponent(s.id)+(selLine!=null&&s.L[se
 function pkHTML(s){const l=selLine!=null?s.L[selLine]:null,fs=factsOf(s);
   const T=l?[['Déco',l.sh!=null?fmt(l.sh)+' m':'?'],['Dénivelé',l.dh!=null&&l.dh>=30?fmt(l.dh)+' m':'?'],['Finesse',l.glide?fmt(l.glide,1):'?']]:fs.length===4?[fs[0],fs[2],fs[3]]:fs.slice(0,3);
   const dl=l?dif(l.diff):null,tg=prList(s).map(k=>`<span class="tg"><i class="dot" style="background:${PRAC[k][1]}"></i>${esc(PRAC[k][0])}</span>`).join('')+(dl?`<span class="tg"><i class="dot sq2" style="background:${dl[1]}"></i>${dl[0]}</span>`:'');
-  return `${l?`<p class="pkrun"><b>${nmS(l.name||'Ligne '+(selLine+1))}</b>${l.sh!=null&&l.lh!=null?' · '+fmt(l.sh)+' → '+fmt(l.lh)+' m':''}${l.dist?' · '+km(l.dist):''}</p>`:''}${tg?`<div class="tags pktg">${tg}</div>`:''}<dl class="tiles t3">${T.map(([k,v])=>`<div class="tile"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div id="pkWx" class="wxs na"><i></i><b>Vent prévu : chargement…</b></div><div class="pkb"><button class="btn pri" data-a="peekOpen">Voir le spot</button><a class="btn" href="${itinUrl(s)}" target="_blank" rel="noopener">Itinéraire</a></div>`}
+  return `${l?`<p class="pkrun"><b>${nmS(l.name||'Ligne '+(selLine+1))}</b>${l.sh!=null&&l.lh!=null?' · '+fmt(l.sh)+' → '+fmt(l.lh)+' m':''}${l.dist?' · '+km(l.dist):''}</p>`:''}${tg?`<div class="tags pktg">${tg}</div>`:''}<dl class="tiles t3">${T.map(([k,v])=>`<div class="tile"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div id="pkWx" class="wxs na"><i></i><b>Vent prévu : chargement…</b></div><div class="pkb"><button class="btn pri" data-a="peekOpen">Voir le spot</button><a class="btn" href="${itinUrl(s)}" target="_blank" rel="noopener">Itinéraire</a><button class="btn sq" data-a="st" data-v="fav" aria-pressed="${!!bkr(s.id).fav}" aria-label="Favori" title="Favori">${STAR}</button></div>`}
 /* vent du jour choisi (onglet Vent), pour l'aperçu et les cartes de la fiche */
 function dayInfo(s,d){const w=wx.get(s.id);if(!w)return null;const r=winStatus(s,d),[a,b]=WIN[S.win];let f=-1,l=-1;if(r.k!=='na')for(let x=a;x<b;x++){if(hourSt(s,w,d*24+x).k==='ok'){if(f<0)f=x;l=x}}return{...r,f,l}}
 function fillPkWx(s){const el=$('#pkWx');if(!el)return;const r=dayInfo(s,S.day);if(!r)return;const dl=dayLabels()[S.day];
@@ -1744,7 +1757,9 @@ function fillPkWx(s){const el=$('#pkWx');if(!el)return;const r=dayInfo(s,S.day);
 function fillDays(s){const el=$('#wxDays');if(!el||!wx.get(s.id))return;const L2={ok:'Bon',mid:'Limite',no:'Non',na:'?'},ds=['Auj.','Demain',new Date(Date.now()+2*864e5).toLocaleDateString(LOC,{weekday:'short'}).replace(/^./,c=>c.toUpperCase())];
   el.innerHTML=`<div class="days">${[0,1,2].map(d=>{const r=dayInfo(s,d);return `<div class="day ${r.k}${d===S.day?' cur':''}"><b>${esc(ds[d])}</b><span>${L2[r.k]}${r.k==='ok'?` <i>${r.f}-${r.l+1} h</i>`:''}</span><small>${r.ws!=null?compass(r.wd)+' '+fmt(r.ws)+' km/h':'?'}</small></div>`}).join('')}</div><p class="hint">Créneau ${esc(WIN[S.win][2])}. Jour, créneau et seuils se règlent dans l’onglet Vent.</p>`}
 /* fiche réduite sur téléphone : la carte reste visible, le run sélectionné au centre */
-function setPeek(on){const el=$('#spot');on=!!on&&isM();el.classList.toggle('peek',on);if(on)el.classList.remove('full');refitSel()}
+function setPeek(on){const el=$('#spot');on=!!on&&isM();el.classList.toggle('peek',on);if(on)el.classList.remove('full','mini');else el.classList.remove('mini');refitSel()}
+function setMini(on){const el=$('#spot');on=!!on&&isM();el.classList.toggle('mini',on);if(on)el.classList.remove('peek','full');refitSel()}
+function mrunHTML(s){const l=selLine!=null?s.L[selLine]:null;return l?`${nmS(l.name||'Ligne '+(selLine+1))} · ${dif(l.diff)[0]}${l.dh!=null&&l.dh>=30?' · '+fmt(l.dh)+' m':''}${l.dist?' · '+km(l.dist):''}`:''}
 function refitSel(zoom){const s=byId.get(selId);if(!s)return;setTimeout(()=>{const l=selLine!=null?s.L[selLine]:null;if(l&&l.pts.length>1){const lb=L.latLngBounds(l.pts.map(p=>[p[0],p[1]]));if(zoom||!inFree(lb,pad()))map.fitBounds(lb,{...pad(),maxZoom:zoom?16:Math.max(map.getZoom(),13)})}else reveal([s.lat,s.lng])},40)}
 function openRun(id,i,zoom){openSpot(id,true,isM());selLine=null;selectLine(i);if(zoom)refitSel(true)}
 async function shareRun(s,i){const l=s.L[i];if(!l)return;const url=APP_URL+'#s='+encodeURIComponent(s.id)+'&l='+encodeURIComponent(lineKey(l,i)),data={title:s.name+' · '+(l.name||'Ligne '+(i+1)),text:'Run « '+(l.name||'Ligne '+(i+1))+' » sur Speedfly map',url};
@@ -1752,7 +1767,7 @@ async function shareRun(s,i){const l=s.L[i];if(!l)return;const url=APP_URL+'#s='
   try{await navigator.clipboard.writeText(url);toast('Lien du run copié')}catch(err){prompt('Lien du run',url)}}
 function selectLine(i){
   const s=byId.get(selId);if(!s)return;selLine=selLine===i?null:i;drawSel(s);
-  const pk=$('#spot .pk');if(pk){pk.innerHTML=pkHTML(s);fillPkWx(s)}try{history.replaceState(history.state,'',runHash(s))}catch(e){}
+  const pk=$('#spot .pk');if(pk){pk.innerHTML=pkHTML(s);fillPkWx(s)}const mr=$('#mrun');if(mr)mr.innerHTML=mrunHTML(s);try{history.replaceState(history.state,'',runHash(s))}catch(e){}
   document.querySelectorAll('#lnBox .ln').forEach(n=>{const on=+n.dataset.i===selLine;n.classList.toggle('on',on);n.setAttribute('aria-pressed',on);if(on)setTimeout(()=>n.scrollIntoView({block:'nearest',behavior:'smooth'}),60)});
   if(selLine!=null){const l=s.L[i];if(l.pts.length>1){const lb=L.latLngBounds(l.pts.map(p=>[p[0],p[1]]));if(S.zoomClick)fitTo(lb,16);else if(!inFree(lb,pad()))map.fitBounds(lb,{...pad(),maxZoom:map.getZoom()})}}
 }
@@ -2510,9 +2525,9 @@ $('#spot').addEventListener('click',e=>{
   const t=e.target.closest('[data-a],[data-e]');if(!t)return;
   if(t.dataset.e&&editing){const g=t.dataset.e,v=t.dataset.v,a=editing.m[g];editing.m[g]=a.includes(v)?a.filter(x=>x!==v):a.concat(v);t.setAttribute('aria-pressed',editing.m[g].includes(v));return}
   const a=t.dataset.a,s=byId.get(selId);
-  if(a==='peek'){e.stopPropagation();setPeek(!$('#spot').classList.contains('peek'));return}
+  if(a==='peek'){e.stopPropagation();const c=$('#spot').classList;if(c.contains('mini'))setPeek(true);else if(c.contains('peek'))setMini(true);else setPeek(true);return}
   if(a==='peekOpen'){e.stopPropagation();setPeek(false);if(isM())$('#spot').classList.add('full');return}
-  if(a==='sheet'){if(Date.now()-swT<450)return;if(innerWidth<=720&&e.target===t||e.target.closest('.st')){const el=$('#spot');if(el.classList.contains('peek'))setPeek(false);else el.classList.toggle('full')}return}
+  if(a==='sheet'){if(Date.now()-swT<450)return;if(innerWidth<=720&&e.target===t||e.target.closest('.st')){const el=$('#spot');if(el.classList.contains('mini'))setPeek(true);else if(el.classList.contains('peek'))setPeek(false);else el.classList.toggle('full')}return}
   if(a==='shareRun'){e.stopPropagation();const s3=byId.get(selId);if(s3)shareRun(s3,+t.dataset.i);return}
   if(a==='windy'){const s2=byId.get(selId);if(!s2)return;windyFor=windyFor===s2.id?null:s2.id;$('#windyBox').innerHTML=windyFor?windyFrame(s2):'';t.textContent=windyFor?'Masquer Windy':'Afficher Windy dans la fiche';t.setAttribute('aria-expanded',!!windyFor);if(windyFor)$('#windyBox').scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(a==='close'){closeSpot();syncBack()}
@@ -2605,12 +2620,12 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.matches('i
 let swY=null,swT=0;
 $('#spot').addEventListener('touchstart',e=>{swY=e.target.closest('.sh,.pk')&&!e.target.closest('button')?e.touches[0].clientY:null},{passive:true});
 $('#spot').addEventListener('touchend',e=>{if(swY==null||!isM())return;const dy=e.changedTouches[0].clientY-swY;swY=null;if(Math.abs(dy)<40)return;swT=Date.now();const el=$('#spot');
-  if(dy>0){if(el.classList.contains('full'))el.classList.remove('full');else setPeek(true)}else{if(el.classList.contains('peek'))setPeek(false);else el.classList.add('full')}},{passive:true});
+  if(dy>0){if(el.classList.contains('full'))el.classList.remove('full');else if(el.classList.contains('peek'))setMini(true);else if(!el.classList.contains('mini'))setPeek(true)}else{if(el.classList.contains('mini'))setPeek(true);else if(el.classList.contains('peek'))setPeek(false);else el.classList.add('full')}},{passive:true});
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#s=([^&]+)(?:&l=([^&]+))?$/);if(!m)return;const s=selId&&byId.get(selId);if(decodeURIComponent(m[1])!==selId||(m[2]!=null&&s&&findLine(s,decodeURIComponent(m[2]))!==selLine))openFromHash()});
 
 /* ---------- démarrage ---------- */
 new MutationObserver(()=>document.body.classList.toggle('so',!$('#spot').hidden)).observe($('#spot'),{attributes:true,attributeFilter:['hidden']});
-new MutationObserver(()=>document.body.classList.toggle('pkm',$('#spot').classList.contains('peek'))).observe($('#spot'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{const c=$('#spot').classList;document.body.classList.toggle('pkm',c.contains('peek')||c.contains('mini'))}).observe($('#spot'),{attributes:true,attributeFilter:['class']});
 if(window.ResizeObserver)new ResizeObserver(()=>document.body.style.setProperty('--sph',$('#spot').offsetHeight+'px')).observe($('#spot'));
 new MutationObserver(()=>document.body.classList.toggle('do',!$('#drawer').hidden)).observe($('#drawer'),{attributes:true,attributeFilter:['hidden']});
 map.doubleClickZoom.enable();
