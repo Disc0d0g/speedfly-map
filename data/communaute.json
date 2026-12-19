@@ -1,7 +1,7 @@
 {
  "app": "speedfly-map",
  "v": 2,
- "date": "2026-12-18T23:29:51.424Z",
+ "date": "2026-12-19T11:35:59.897Z",
  "by": "Disc0d0g",
  "spots": {
   "sr-74-chamonix~2": {
@@ -104,13 +104,54 @@
    }
   }
  },
- "mine": [],
+ "mine": [
+  {
+   "id": "u-kn6qv2mxubv9mq",
+   "name": "Golf des Praz",
+   "kind": "atterro",
+   "lat": 45.94215,
+   "lng": 6.88466,
+   "zone": [
+    [
+     45.94196,
+     6.88467
+    ],
+    [
+     45.94209,
+     6.88433
+    ],
+    [
+     45.94236,
+     6.88469
+    ],
+    [
+     45.94217,
+     6.88494
+    ]
+   ],
+   "dirs": [],
+   "prac": [
+    "sr",
+    "sf"
+   ],
+   "launch": [],
+   "access": [
+    "hike",
+    "car",
+    "bus"
+   ],
+   "sh": 1061,
+   "lh": null,
+   "desc": "Atterrissage hivernal sur le golf des Praz-de-Chamonix. Atterrissage à pied sans restriction, à ski interdit sur gazon gelé. Balisage autour de la zone. Pas de passage sur les greens (gazon autour des trous)."
+  }
+ ],
  "t": {
   "ov|sr-74-chamonix~2": 1796729972664,
   "lov|sr-74-chamonix~2|sr-74-chamonix-2": 1796729972664,
   "lov|sc-flegere|sc-flegere": 1797625966929,
   "lov|sr-74-la-clusaz~3|sr-74-la-clusaz-3": 1797243885354,
   "ov|sr-74-la-clusaz~2": 1797244074378,
-  "ov|sc-flegere": 1797628309342
+  "ov|sc-flegere": 1797628309342,
+  "m|u-kn6qv2mxubv9mq": 1797679623177
  }
 }
