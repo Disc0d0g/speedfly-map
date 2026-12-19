@@ -1,6 +1,7 @@
 /* Speedfly map : cache de l'appli et des fonds de carte déjà vus */
-const APP = 'sfx-app-v40';
+const APP = 'sfx-app-v41';
 const TILES = 'sfx-tiles-v1';
+const OFF = 'sfx-off-v1'; // zones gardées hors ligne depuis l'appli : jamais purgées ici
 const MAX_TILES = 3000;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
@@ -13,7 +14,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== APP && k !== TILES).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k !== APP && k !== TILES && k !== OFF).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -37,9 +38,11 @@ self.addEventListener('fetch', e => {
 
   // Fonds de carte et couches : cache d'abord, puis réseau (on ne garde que les réponses lisibles)
   if (isTileHost(u.hostname) && !/GetCapabilities/i.test(u.search)) {
+    // téléchargement d'une zone hors ligne par l'appli : elle range elle-même les tuiles
+    if (req.cache === 'no-store' || req.destination === '') return;
     e.respondWith((async () => {
       const c = await caches.open(TILES);
-      const hit = await c.match(req.url);
+      const hit = await c.match(req.url) || await (await caches.open(OFF)).match(req.url);
       if (hit) return hit;
       try {
         const r = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
