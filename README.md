@@ -46,7 +46,7 @@ Tout le monde peut le faire, sans compte. Le changement s'applique tout de suite
 
 1. **Modifier** : dans la fiche du spot, bouton « Modifier » (infos, tracé d'un run, nouvelle ligne, danger, spot disparu). Pour un nouveau déco ou atterro, utilise l'épingle en bas à droite de la carte.
 2. **Confirmer** : si la fiche est juste, « J'y suis allé : c'est juste » ajoute la date de vérification.
-3. **Proposer** : « Modifier », puis « Proposer à tout le monde ». Écris un petit commentaire et touche « Envoyer par mail » : le message est déjà rempli, avec un lien vers tes changements. Il part à [contact@speedflymap.fr](mailto:contact@speedflymap.fr).
+3. **Proposer** : « Modifier », puis « Proposer à tout le monde ». Écris un petit commentaire et touche « Envoyer la proposition ». Sans réseau, elle partira toute seule plus tard. Si l'envoi ne marche pas, écris à [contact@speedflymap.fr](mailto:contact@speedflymap.fr).
 
 Chaque proposition est relue avant d'être publiée.
 
@@ -54,6 +54,7 @@ Chaque proposition est relue avant d'être publiée.
 
 - Le carnet (notes, vols, favoris, spots privés) reste sur ton appareil. Si tu le demandes, il se synchronise entre tes appareils par un gist secret de ton propre compte GitHub.
 - Ne sont publiés que les corrections et les spots que tu proposes et qui ont été acceptés.
+- En attendant d'être relue, une proposition est gardée chez Cloudflare, avec ton prénom et ton commentaire si tu les as écrits. Elle y est effacée dès qu'elle est acceptée ou refusée. Le code de ce service est dans [boite-reception](https://github.com/Disc0d0g/speedfly-map/tree/main/boite-reception).
 - Les visites sont comptées avec [GoatCounter](https://www.goatcounter.com/privacy), sans cookie. Ni le carnet, ni la position, ni les spots ouverts ne sont transmis. Le comptage se coupe dans Couches, Confidentialité.
 
 ## D'où viennent les données
@@ -90,5 +91,5 @@ Comment elles sont assemblées :
 
 - **Open or install it**: [speedflymap.fr/?lang=en](https://speedflymap.fr/?lang=en). The app is available in French and English.
 - **Read the guide**: [speedflymap.fr/notice/en](https://speedflymap.fr/notice/en/).
-- **Fix or add something**: "Edit" on a spot page, then suggest it to everyone and send it by email to [contact@speedflymap.fr](mailto:contact@speedflymap.fr). Each suggestion is reviewed before it goes live.
+- **Fix or add something**: "Edit" on a spot page, then suggest it to everyone. If sending does not work, write to [contact@speedflymap.fr](mailto:contact@speedflymap.fr). Each suggestion is reviewed before it goes live.
 - **Safety**: community information comes without any guarantee. You alone judge the conditions on site.
