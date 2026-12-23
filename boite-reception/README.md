@@ -7,10 +7,12 @@ Un petit service qui reçoit les propositions des pilotes et les garde jusqu'à 
 ## Installer
 
 1. Dans l'appli, sur un appareil qui a le jeton de publication : Carnet, Gestion de la carte, « Relier la boîte de réception », puis « Créer la clé ». Elle est copiée.
-2. Clique sur le bouton ci-dessus et connecte-toi à Cloudflare et à GitHub.
-3. Colle la clé dans `CLE_RECEPTION`. Laisse les autres champs tels quels, puis déploie.
-4. Ouvre l'adresse donnée à la fin (`https://speedfly-boite.….workers.dev`). Elle doit répondre `"ok":true` et `"cle":true`.
-5. Sur tes autres appareils, colle la même clé dans « Relier la boîte de réception ».
+2. Crée ton compte Cloudflare ou connecte-toi **avant** de continuer, puis reviens ici et clique sur le bouton ci-dessus.
+3. Vérifie que tu es sur le bon écran : le nom proposé est `speedfly-boite`. S'il affiche `speedfly-map` et un champ « Path », c'est l'import de tout le dépôt : reviens en arrière et reclique sur le bouton.
+4. Si un champ `CLE_RECEPTION` est affiché, colle la clé dedans. Laisse le reste tel quel, puis déploie.
+5. Si ce champ n'était pas là : dans Cloudflare, ouvre `speedfly-boite`, Settings, Variables and Secrets, ajoute une variable de type **Secret** nommée `CLE_RECEPTION`, colle la clé et déploie. Les « Build variables » ne conviennent pas : le service ne peut pas les lire.
+6. Ouvre l'adresse du service (`https://speedfly-boite.….workers.dev`). Elle doit répondre `"ok":true` et `"cle":true`.
+7. Sur tes autres appareils, colle la même clé dans « Relier la boîte de réception ».
 
 La clé ne doit être donnée à personne : elle permet de lire et d'effacer les propositions en attente. L'adresse du service, elle, est publique.
 
