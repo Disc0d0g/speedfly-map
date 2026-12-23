@@ -46,7 +46,7 @@ Tout le monde peut le faire, sans compte. Le changement s'applique tout de suite
 
 1. **Modifier** : dans la fiche du spot, bouton « Modifier » (infos, tracé d'un run, nouvelle ligne, danger, spot disparu). Pour un nouveau déco ou atterro, utilise l'épingle en bas à droite de la carte.
 2. **Confirmer** : si la fiche est juste, « J'y suis allé : c'est juste » ajoute la date de vérification.
-3. **Proposer** : « Modifier », puis « Proposer à tout le monde ». Écris un petit commentaire et touche « Envoyer par mail » : le message est déjà rempli, avec un lien vers tes changements. Il part à [contact@speedflymap.fr](mailto:contact@speedflymap.fr). Tu peux aussi l'envoyer par WhatsApp ou SMS à la personne qui gère la carte.
+3. **Proposer** : « Modifier », puis « Proposer à tout le monde ». Écris un petit commentaire et touche « Envoyer par mail » : le message est déjà rempli, avec un lien vers tes changements. Il part à [contact@speedflymap.fr](mailto:contact@speedflymap.fr).
 
 Chaque proposition est relue avant d'être publiée.
 
@@ -80,7 +80,7 @@ Comment elles sont assemblées :
 ## Côté technique
 
 - Une seule page web (HTML, CSS, JavaScript et [Leaflet](https://leafletjs.com)), sans serveur, hébergée sur GitHub Pages.
-- Branche `gh-pages` : le site en ligne. Branche `main` : cette notice.
+- Branche `gh-pages` : le site en ligne. Branche `main` : cette notice et `boite-reception/`, le service qui recevra les propositions directement dans l'appli (pas encore branché).
 - `index.html` : l'appli. `notice/` : la notice en ligne. `sw.js` : mise en cache et mode hors ligne. `data/communaute.json` : corrections publiées pour tout le monde. `brand/` : logo, QR code et visuels.
 - La publication se fait depuis l'appli, avec un jeton GitHub limité à ce dépôt, gardé sur l'appareil de la personne qui gère la carte.
 
