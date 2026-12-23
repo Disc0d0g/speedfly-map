@@ -1,7 +1,7 @@
 {
   "name": "Speedfly map",
   "short_name": "Speedfly map",
-  "description": "Carte perso des spots speedflying et parapente : vent prévu, zones faune, carnet de vol.",
+  "description": "Les spots de speed flying, speed riding, parapente et soaring, partagés par les pilotes : décos, runs, atterros, vent prévu et carnet de vol.",
   "lang": "fr",
   "id": "/",
   "start_url": "./",
