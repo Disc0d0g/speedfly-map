@@ -2,7 +2,7 @@
 
 **La carte des spots de speed flying, speed riding, parapente et soaring, partagée par les pilotes.** Gratuite, sans compte, sans publicité, installable sur téléphone.
 
-➡️ **[speedflymap.fr](https://speedflymap.fr)** · *[English summary below](#in-english)*
+➡️ **[speedflymap.fr](https://speedflymap.fr)** · [Notice illustrée](https://speedflymap.fr/notice/) · *[English summary below](#in-english)*
 
 Décos, runs, atterros, vent prévu, zones sensibles pour la faune et carnet de vol, au même endroit.
 
@@ -46,9 +46,9 @@ Tout le monde peut le faire, sans compte. Le changement s'applique tout de suite
 
 1. **Modifier** : dans la fiche du spot, bouton « Modifier » (infos, tracé d'un run, nouvelle ligne, danger, spot disparu). Pour un nouveau déco ou atterro, utilise l'épingle en bas à droite de la carte.
 2. **Confirmer** : si la fiche est juste, « J'y suis allé : c'est juste » ajoute la date de vérification.
-3. **Proposer** : « Modifier », puis « Proposer à tout le monde ». Écris un petit commentaire et touche « Envoyer la proposition ». L'appli prépare un lien à envoyer à la personne qui gère la carte, par WhatsApp, SMS ou mail.
+3. **Proposer** : « Modifier », puis « Proposer à tout le monde ». Écris un petit commentaire et touche « Envoyer par mail » : le message est déjà rempli, avec un lien vers tes changements. Il part à [contact@speedflymap.fr](mailto:contact@speedflymap.fr). Tu peux aussi l'envoyer par WhatsApp ou SMS à la personne qui gère la carte.
 
-Tu ne la connais pas ? Colle ce lien dans une [nouvelle discussion ici](https://github.com/Disc0d0g/speedfly-map/issues/new) (compte GitHub nécessaire). Chaque proposition est relue avant d'être publiée.
+Chaque proposition est relue avant d'être publiée.
 
 ## Vie privée
 
@@ -81,7 +81,7 @@ Comment elles sont assemblées :
 
 - Une seule page web (HTML, CSS, JavaScript et [Leaflet](https://leafletjs.com)), sans serveur, hébergée sur GitHub Pages.
 - Branche `gh-pages` : le site en ligne. Branche `main` : cette notice.
-- `index.html` : l'appli. `sw.js` : mise en cache et mode hors ligne. `data/communaute.json` : corrections publiées pour tout le monde. `brand/` : logo, QR code et visuels.
+- `index.html` : l'appli. `notice/` : la notice en ligne. `sw.js` : mise en cache et mode hors ligne. `data/communaute.json` : corrections publiées pour tout le monde. `brand/` : logo, QR code et visuels.
 - La publication se fait depuis l'appli, avec un jeton GitHub limité à ce dépôt, gardé sur l'appareil de la personne qui gère la carte.
 
 ## In English
@@ -89,5 +89,6 @@ Comment elles sont assemblées :
 **Speedfly map** is a free map of speed flying, speed riding, paragliding and soaring spots, shared by pilots: launches, runs, landings, wind forecast, wildlife areas and a private logbook. No account and no ads. It works offline once you have saved an area.
 
 - **Open or install it**: [speedflymap.fr/?lang=en](https://speedflymap.fr/?lang=en). The app is available in French and English.
-- **Fix or add something**: "Edit" on a spot page, then suggest it to everyone. Each suggestion is reviewed before it goes live. If you do not know who runs the map, paste your suggestion link in a [new issue](https://github.com/Disc0d0g/speedfly-map/issues/new).
+- **Read the guide**: [speedflymap.fr/notice/en](https://speedflymap.fr/notice/en/).
+- **Fix or add something**: "Edit" on a spot page, then suggest it to everyone and send it by email to [contact@speedflymap.fr](mailto:contact@speedflymap.fr). Each suggestion is reviewed before it goes live.
 - **Safety**: community information comes without any guarantee. You alone judge the conditions on site.
