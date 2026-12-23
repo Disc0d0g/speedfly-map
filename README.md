@@ -1,33 +1,93 @@
 # Speedfly map
 
-Carte perso des spots de speedflying et de parapente, installable sur Android.
+**La carte des spots de speed flying, speed riding, parapente et soaring, partagée par les pilotes.** Gratuite, sans compte, sans publicité, installable sur téléphone.
 
-Adresse de l'appli : https://speedflymap.fr/
+➡️ **[speedflymap.fr](https://speedflymap.fr)** · *[English summary below](#in-english)*
 
-## Installer sur Android
-Ouvre l'adresse dans Chrome, puis menu ⋮ et « Installer l'application ».
+Décos, runs, atterros, vent prévu, zones sensibles pour la faune et carnet de vol, au même endroit.
 
-## Contenu
-- Spots, lignes et dangers : communauté speedflyingmap.ch, chargés en direct.
-- Terrains parapente : FFVL, Licence Ouverte Etalab (data.gouv.fr).
-- Speed riding : 150 descentes de la carte Google My Maps « Spots de Speedriding » (instantané du 1er décembre 2026).
-- Speed riding Chamonix : secteurs décrits par speed-chamonix.com (tracés indicatifs du déco au posé).
-- Orientations des runs : uniquement celles données par l'auteur sur speedflyingmap ou par un déco FFVL à moins de 300 m. Sinon, rien.
-- Un déco FFVL et un départ de run au même endroit forment un seul point ; les terrains FFVL « pratique interdite » sont retirés.
-- Les fiches FFVL « speed riding » d'une station entière sont affichées comme des secteurs, avec les décos tracés autour.
-- Soaring : pratique à part (mini voile ou parapente selon le vent). Vient du marquage soaring de speedflyingmap, et des terrains FFVL bas (dune, falaise, bord de mer) décrits comme tels.
-- Lignes tracées en boucle (retour au déco) : seule la descente jusqu'au point bas est gardée.
-- ZSM grands rapaces : à importer depuis le fichier KML officiel du STAC (onglet Couches).
-- Relief (pente des lignes, outil Marche et vol) : tuiles Terrarium, AWS Open Data. Pentes de plus de 30° : IGN et swisstopo.
-- Zones sensibles : Biodiv'Sports ; aires protégées : PatriNat / IGN, OFEV / swisstopo.
-- Météo : Open-Meteo ; lien et module Windy.
-- Hiver : carte nationale hiver swisstopo (fond), pistes et remontées OpenSnowMap (© OpenStreetMap, CC-BY-SA), itinéraires de ski de rando swisstopo.
+> Les infos viennent de la communauté et sont sans garantie. Tu restes seul juge des conditions et de la sécurité sur place.
 
-Le carnet (spots volés, notes, vols, spots perso, corrections des fiches et des tracés, décos et atterros perso). Les décos et les atterros s'ajoutent avec l'épingle de la carte, en un point ou en zone dessinée ; si un déco ou un atterro existe déjà au même endroit, la carte le propose au lieu d'en créer un double. Un atterro rattaché à une fiche peut être rendu indépendant pour servir à d'autres runs, et chaque ligne indique l'atterro où elle arrive. Ajouter une pratique à une fiche (ex. speed riding sur un déco parapente) ouvre un guide pour tracer sa ligne ou ajouter son déco ailleurs. Les zones et dangers se modifient comme les lignes ; un spot peut être masqué ou fusionné dans un voisin (ses lignes, zones et notes y sont copiées). Toute action du carnet peut être annulée.
-- Corrections partagées : `data/communaute.json`, publié depuis l'appli (Carnet, « Partager avec tout le monde ») avec un jeton GitHub limité à ce dépôt (Contents en écriture). Chaque utilisateur voit ces corrections sous les siennes. Jamais de notes, vols, favoris ni spots privés.
-- « Modifier ce spot » : gros boutons (infos et description, retracer une ligne, ajouter un déco ou un atterro, tracer une ligne, danger, spot disparu). Chacun peut envoyer ses changements avec un commentaire sous forme de lien (#prop=…) ; la personne qui publie les relit dans Carnet, « Propositions reçues », puis les accepte ou les refuse.
-- Atterros perso sans spot : Carnet, « + Ajouter un atterro » reste dans le navigateur de chaque appareil : rien n'est stocké ici. Il peut se synchroniser entre appareils via un gist privé GitHub (onglet Carnet).
-Infos communautaires sans garantie : tu restes seul juge des conditions et de la sécurité sur place.
+## Installer l'appli
 
-## Mettre à jour
-Remplacer les fichiers de la branche `gh-pages`. L'appli se met à jour à la prochaine ouverture avec du réseau.
+- **Android** : ouvre [speedflymap.fr](https://speedflymap.fr) dans Chrome, menu du navigateur, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».
+- **iPhone** : ouvre l'adresse dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».
+- **Ordinateur** : rien à installer, la carte marche dans le navigateur.
+
+L'appli se met à jour toute seule à l'ouverture, avec du réseau.
+
+## Lire la carte
+
+| Sur la carte | Signification |
+| --- | --- |
+| Bleu, rose, turquoise, bronze | Parapente, speed flying, speed riding, soaring |
+| Pétales autour d'un point | Orientations du déco |
+| Bulle avec un nombre | Plusieurs spots regroupés, toucher pour zoomer |
+| Ligne verte, bleue, rouge, noire, grise | Run facile, moyen, difficile, très difficile, non renseigné |
+| Point vert | Atterro |
+| Point signalé en orange | Terrain fermé ou soumis à autorisation |
+
+La légende est derrière le bouton « ? ». Une palette adaptée au daltonisme existe dans Couches, Affichage.
+
+## Ce qu'on peut faire
+
+- **Trouver un spot** : recherche par spot, run ou lieu, et filtres par pratique, difficulté, orientation, accès, dénivelé ou finesse. Le filtre « Volable » garde les spots bons demain ou ce week-end d'après le vent prévu.
+- **Voir le vent** : chaque spot prend la couleur du vent prévu à son déco, avec des seuils réglables. Bon : au moins 2 h de vent de face ou faible.
+- **Lire une fiche** : orientations, altitudes, dénivelé, finesse, niveau, vent sur 3 jours, runs, accès, règles, faune, dangers, atterros proches, photos en lien.
+- **Étudier un run** : profil et pente lus sur le relief, atterro d'arrivée, export GPX ou KML pour une montre ou un vario, lien de partage.
+- **Voir où l'on peut aller** : zone atteignable à pied puis en vol depuis un point, et à l'inverse, d'où l'on peut rejoindre un atterro.
+- **Ajouter des couches** : pentes de plus de 30°, pistes et remontées, ski de rando, réserves, zones de tranquillité, ZSM grands rapaces.
+- **Partir sans réseau** : « Garder cette zone hors ligne » enregistre le fond de carte, le relief et les prévisions du moment.
+- **Tenir son carnet** : spots volés, à faire, favoris, notes et vols. Il reste sur l'appareil.
+
+## Corriger ou compléter la carte
+
+Tout le monde peut le faire, sans compte. Le changement s'applique tout de suite chez toi, puis tu peux le proposer aux autres.
+
+1. **Modifier** : dans la fiche du spot, bouton « Modifier » (infos, tracé d'un run, nouvelle ligne, danger, spot disparu). Pour un nouveau déco ou atterro, utilise l'épingle en bas à droite de la carte.
+2. **Confirmer** : si la fiche est juste, « J'y suis allé : c'est juste » ajoute la date de vérification.
+3. **Proposer** : « Modifier », puis « Proposer à tout le monde ». Écris un petit commentaire et touche « Envoyer la proposition ». L'appli prépare un lien à envoyer à la personne qui gère la carte, par WhatsApp, SMS ou mail.
+
+Tu ne la connais pas ? Colle ce lien dans une [nouvelle discussion ici](https://github.com/Disc0d0g/speedfly-map/issues/new) (compte GitHub nécessaire). Chaque proposition est relue avant d'être publiée.
+
+## Vie privée
+
+- Le carnet (notes, vols, favoris, spots privés) reste sur ton appareil. Si tu le demandes, il se synchronise entre tes appareils par un gist secret de ton propre compte GitHub.
+- Ne sont publiés que les corrections et les spots que tu proposes et qui ont été acceptés.
+- Les visites sont comptées avec [GoatCounter](https://www.goatcounter.com/privacy), sans cookie. Ni le carnet, ni la position, ni les spots ouverts ne sont transmis. Le comptage se coupe dans Couches, Confidentialité.
+
+## D'où viennent les données
+
+| Donnée | Source |
+| --- | --- |
+| Spots, lignes et dangers | Communauté [speedflyingmap.ch](https://speedflyingmap.ch) |
+| Terrains de parapente | FFVL, Licence Ouverte Etalab (data.gouv.fr) |
+| Descentes de speed riding | Carte Google My Maps « Spots de Speedriding » (instantané du 01/12/2026) et speed-chamonix.com |
+| Vent | [Open-Meteo](https://open-meteo.com), prévisions à 10 m, indicatives |
+| Relief | Tuiles Terrarium (AWS Open Data), précision d'environ 30 m |
+| Faune | Biodiv'Sports, et ZSM du STAC à importer |
+| Aires protégées | PatriNat, IGN, OFEV, swisstopo |
+| Fonds de carte | OpenTopoMap, IGN, swisstopo, Esri |
+| Pistes et remontées | OpenSnowMap, © OpenStreetMap, CC-BY-SA |
+
+Comment elles sont assemblées :
+
+- Un déco décrit par plusieurs sources ne forme qu'un seul point.
+- Les terrains FFVL « pratique interdite » sont retirés.
+- Les orientations d'un run viennent de son auteur ou d'un déco FFVL tout proche. Sinon, rien n'est affiché.
+- Un run tracé en boucle est coupé à son point le plus bas, pour ne garder que la descente.
+
+## Côté technique
+
+- Une seule page web (HTML, CSS, JavaScript et [Leaflet](https://leafletjs.com)), sans serveur, hébergée sur GitHub Pages.
+- Branche `gh-pages` : le site en ligne. Branche `main` : cette notice.
+- `index.html` : l'appli. `sw.js` : mise en cache et mode hors ligne. `data/communaute.json` : corrections publiées pour tout le monde. `brand/` : logo, QR code et visuels.
+- La publication se fait depuis l'appli, avec un jeton GitHub limité à ce dépôt, gardé sur l'appareil de la personne qui gère la carte.
+
+## In English
+
+**Speedfly map** is a free map of speed flying, speed riding, paragliding and soaring spots, shared by pilots: launches, runs, landings, wind forecast, wildlife areas and a private logbook. No account and no ads. It works offline once you have saved an area.
+
+- **Open or install it**: [speedflymap.fr/?lang=en](https://speedflymap.fr/?lang=en). The app is available in French and English.
+- **Fix or add something**: "Edit" on a spot page, then suggest it to everyone. Each suggestion is reviewed before it goes live. If you do not know who runs the map, paste your suggestion link in a [new issue](https://github.com/Disc0d0g/speedfly-map/issues/new).
+- **Safety**: community information comes without any guarantee. You alone judge the conditions on site.
