@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "speedfly-boite",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": { "ORIGINES": "https://speedflymap.fr" },
+  "d1_databases": [{ "binding": "DB", "database_name": "speedfly-boite" }]
+}

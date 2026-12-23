@@ -1,0 +1,14 @@
+{
+  "name": "speedfly-boite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Boîte de réception des propositions de Speedfly map",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.177.0" },
+  "cloudflare": {
+    "bindings": {
+      "CLE_RECEPTION": { "description": "Colle ici la clé créée dans l'appli : **Carnet**, Gestion de la carte, Boîte de réception, « Créer la clé »." },
+      "DB": { "description": "Base qui garde les propositions en attente. Laisse le nom proposé." }
+    }
+  }
+}
