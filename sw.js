@@ -1,5 +1,5 @@
 /* Speedfly map : cache de l'appli et des fonds de carte déjà vus */
-const APP = 'sfx-app-v41';
+const APP = 'sfx-app-v42';
 const TILES = 'sfx-tiles-v1';
 const OFF = 'sfx-off-v1'; // zones gardées hors ligne depuis l'appli : jamais purgées ici
 const MAX_TILES = 3000;
