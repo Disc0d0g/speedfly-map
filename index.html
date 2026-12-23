@@ -1866,7 +1866,7 @@ function runsToHTML(a){const out=runsToList(a);
 const PROP_TO='contact@speedflymap.fr',NOTICE=LANG==='en'?'/notice/en/':'/notice/';$('#ntL').href=NOTICE;
 let PROPS=store.get('sfx.props.v1',[]);const saveProps=()=>{store.set('sfx.props.v1',PROPS);propBadge()};
 /* envoi direct : la proposition part vers la boîte de réception (un petit service Cloudflare), et attend ici tant qu'elle n'est pas partie */
-const INBOX='';let OUTBOX=store.get('sfx.outbox.v1',[]),boxBusy=false,pullBusy=false,boxT=0;const saveOut=()=>store.set('sfx.outbox.v1',OUTBOX);
+const INBOX='https://speedfly-boite.bastien-zanette.workers.dev';let OUTBOX=store.get('sfx.outbox.v1',[]),boxBusy=false,pullBusy=false,boxT=0;const saveOut=()=>store.set('sfx.outbox.v1',OUTBOX);
 function boxReq(path,o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);return fetch(INBOX+path,{cache:'no-store',credentials:'omit',...o,signal:c.signal}).finally(()=>clearTimeout(t))}
 async function boxFlush(){if(!INBOX||boxBusy||!OUTBOX.length)return 'ok';if(!navigator.onLine)return 'net';boxBusy=true;let res='ok';
   try{for(const o of[...OUTBOX]){let r;try{r=await boxReq('/p',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({id:o.id,code:o.code})})}catch(e){res=navigator.onLine?'panne':'net';break}
