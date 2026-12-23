@@ -1,5 +1,5 @@
 /* Speedfly map : cache de l'appli et des fonds de carte déjà vus */
-const APP = 'sfx-app-v42';
+const APP = 'sfx-app-v43';
 const TILES = 'sfx-tiles-v1';
 const OFF = 'sfx-off-v1'; // zones gardées hors ligne depuis l'appli : jamais purgées ici
 const MAX_TILES = 3000;
@@ -7,10 +7,11 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 const TILE_HOSTS = ['tile.opentopomap.org', 'data.geopf.fr', 'wmts.geo.admin.ch', 'wms.geo.admin.ch', 'server.arcgisonline.com', 's3.amazonaws.com', 'tiles.opensnowmap.org'];
 const isTileHost = h => TILE_HOSTS.some(t => h === t || h.endsWith('.' + t));
+const HOME = new URL('./', self.location).pathname;
 const SHELL_URLS = new Set(SHELL.map(s => new URL(s, self.location).href));
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL).then(() => Promise.allSettled(['./notice/', './notice/en/'].map(p => c.add(p))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -31,8 +32,12 @@ self.addEventListener('fetch', e => {
 
   // Page de l'appli : réseau d'abord (pour recevoir les mises à jour), cache si hors ligne
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(APP).then(c => c.put('./index.html', cp)); return r; })
-      .catch(() => caches.match('./index.html')));
+    // chaque page garde sa propre copie : la notice ne doit jamais prendre la place de la carte
+    const home = u.pathname === HOME || u.pathname === HOME + 'index.html', key = home ? './index.html' : u.origin + u.pathname;
+    e.respondWith(fetch(req).then(r => {
+      if (r.ok && !r.redirected && (r.headers.get('content-type') || '').includes('text/html')) { const cp = r.clone(); caches.open(APP).then(c => c.put(key, cp)); }
+      return r;
+    }).catch(async () => (await caches.match(key)) || caches.match('./index.html')));
     return;
   }
 
