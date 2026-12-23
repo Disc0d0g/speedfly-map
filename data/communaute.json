@@ -1,7 +1,7 @@
 {
  "app": "speedfly-map",
  "v": 2,
- "date": "2026-12-19T11:35:59.897Z",
+ "date": "2026-12-23T14:21:03.685Z",
  "by": "Disc0d0g",
  "spots": {
   "sr-74-chamonix~2": {
@@ -102,6 +102,22 @@
      "NW"
     ]
    }
+  },
+  "sr-74-le-tour-balme-vallorcine~4": {
+   "lov": {
+    "sr-74-le-tour-balme-vallorcine-4": [
+     [
+      46.02036,
+      6.97198,
+      2206
+     ],
+     [
+      46.00513,
+      6.95035,
+      1526
+     ]
+    ]
+   }
   }
  },
  "mine": [
@@ -152,6 +168,7 @@
   "lov|sr-74-la-clusaz~3|sr-74-la-clusaz-3": 1797243885354,
   "ov|sr-74-la-clusaz~2": 1797244074378,
   "ov|sc-flegere": 1797628309342,
-  "m|u-kn6qv2mxubv9mq": 1797679623177
+  "m|u-kn6qv2mxubv9mq": 1797679623177,
+  "lov|sr-74-le-tour-balme-vallorcine~4|sr-74-le-tour-balme-vallorcine-4": 1798035649157
  }
 }
