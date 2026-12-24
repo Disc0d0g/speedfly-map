@@ -46,7 +46,7 @@ Tout le monde peut le faire, sans compte. Le changement s'applique tout de suite
 
 1. **Modifier** : dans la fiche du spot, bouton « Modifier » (infos, tracé d'un run, nouvelle ligne, danger, spot disparu). Pour un nouveau déco ou atterro, utilise l'épingle en bas à droite de la carte.
 2. **Confirmer** : si la fiche est juste, « J'y suis allé : c'est juste » ajoute la date de vérification.
-3. **Proposer** : « Modifier », puis « Proposer à tout le monde ». Écris un petit commentaire et touche « Envoyer la proposition ». Sans réseau, elle partira toute seule plus tard. Si l'envoi ne marche pas, écris à [contact@speedflymap.fr](mailto:contact@speedflymap.fr).
+3. **Proposer** : une fois ton changement fait, touche « Proposer », en bas de la fiche. Écris un petit commentaire et touche « Envoyer la proposition ». Sans réseau, elle partira toute seule plus tard. Si l'envoi ne marche pas, écris à [contact@speedflymap.fr](mailto:contact@speedflymap.fr).
 
 Chaque proposition est relue avant d'être publiée.
 
