@@ -1,7 +1,7 @@
 {
  "app": "speedfly-map",
  "v": 2,
- "date": "2026-12-23T14:54:10.335Z",
+ "date": "2026-12-29T11:02:46.137Z",
  "by": "Disc0d0g",
  "spots": {
   "sr-74-chamonix~2": {
@@ -102,6 +102,46 @@
      "NW"
     ]
    }
+  },
+  "ffvl-14315": {
+   "ov": {
+    "pr": [
+     "sr"
+    ],
+    "desc": "Piquets de slalom monté sur rotule délimitant la zone d'atterrissage.\n\n!!! Pas de pratique admise en dehors de l'ouverture hivernale des remontées mécaniques de la Vormaine, pas de pratique autorisée si pas de neige. Pas de survol autorisé des pistes de skis de la Vormaine et des remontées mécaniques de la Vormaine. !!!\n\nEn été, le posé dans les champs est interdit : les agriculteurs sont opposés à l'atterrissage sur leurs parcelles."
+   },
+   "dangers": [
+    {
+     "id": "u-eijqtpmy8ljjkl",
+     "type": "cable",
+     "comment": "Attention aux câbles de la télécabine et des téléskis de La Vormaine, de part et d’autre de la zone",
+     "pts": [
+      [
+       46.00239,
+       6.94776
+      ],
+      [
+       46.00549,
+       6.95583
+      ]
+     ]
+    },
+    {
+     "id": "u-dr0bpcmy8ljw5b",
+     "type": "cable",
+     "comment": "Attention aux câbles de la télécabine et des téléskis de La Vormaine, de part et d’autre de la zone",
+     "pts": [
+      [
+       46.00404,
+       6.94731
+      ],
+      [
+       46.00741,
+       6.9501
+      ]
+     ]
+    }
+   ]
   }
  },
  "mine": [
@@ -153,6 +193,9 @@
   "ov|sr-74-la-clusaz~2": 1797244074378,
   "ov|sc-flegere": 1797628309342,
   "m|u-kn6qv2mxubv9mq": 1797679623177,
-  "lov|sr-74-le-tour-balme-vallorcine~4|sr-74-le-tour-balme-vallorcine-4": 1798035692673
+  "lov|sr-74-le-tour-balme-vallorcine~4|sr-74-le-tour-balme-vallorcine-4": 1798035692673,
+  "ov|ffvl-14315": 1798542082822,
+  "dangers|ffvl-14315|u-eijqtpmy8ljjkl": 1798542122709,
+  "dangers|ffvl-14315|u-dr0bpcmy8ljw5b": 1798542139007
  }
 }
