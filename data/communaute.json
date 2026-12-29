@@ -1,7 +1,7 @@
 {
  "app": "speedfly-map",
  "v": 2,
- "date": "2026-12-29T11:29:14.382Z",
+ "date": "2026-12-29T11:29:44.342Z",
  "by": "Disc0d0g",
  "spots": {
   "sr-74-chamonix~2": {
@@ -190,6 +190,50 @@
      "sr"
     ],
     "lvl": "int"
+   },
+   "lov": {
+    "sr-74-le-tour-balme-vallorcine-5": [
+     [
+      46.01355,
+      6.95688,
+      1861
+     ],
+     [
+      46.01272,
+      6.95662,
+      1848
+     ],
+     [
+      46.01153,
+      6.95619,
+      1856
+     ],
+     [
+      46.00998,
+      6.95538,
+      1811
+     ],
+     [
+      46.00896,
+      6.95435,
+      1761
+     ],
+     [
+      46.00765,
+      6.9525,
+      1675
+     ],
+     [
+      46.00607,
+      6.95087,
+      1577
+     ],
+     [
+      46.00517,
+      6.95029,
+      1526
+     ]
+    ]
    }
   }
  },
@@ -247,6 +291,7 @@
   "dangers|ffvl-14315|u-eijqtpmy8ljjkl": 1798542122709,
   "dangers|ffvl-14315|u-dr0bpcmy8ljw5b": 1798542139007,
   "ov|sr-74-le-tour-balme-vallorcine~5": 1798543564730,
-  "lines|sr-74-le-tour-balme-vallorcine~4|u-z6xahlmy8mh66y": 1798543691674
+  "lines|sr-74-le-tour-balme-vallorcine~4|u-z6xahlmy8mh66y": 1798543691674,
+  "lov|sr-74-le-tour-balme-vallorcine~5|sr-74-le-tour-balme-vallorcine-5": 1798543770536
  }
 }
