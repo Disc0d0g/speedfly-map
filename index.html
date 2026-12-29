@@ -542,6 +542,9 @@ body:has(#map.drawing) .prc{display:none}
 @media (max-width:720px){.tool .nb{right:calc(50% - 24px)}}
 .shbox .hint .lnk{font-size:inherit}
 #toast{width:max-content;max-width:min(460px,calc(100vw - 24px))}
+/* v51 : le noir de « Très difficile » reste visible en mode nuit */
+:root[data-th=dark] .cv .dot,:root[data-th=dark] .lvs .dot,:root[data-th=dark] #legend i.l,:root[data-th=dark] .lnh .dot{box-shadow:0 0 0 1.5px rgba(255,255,255,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-th=light]) .cv .dot,:root:not([data-th=light]) .lvs .dot,:root:not([data-th=light]) #legend i.l,:root:not([data-th=light]) .lnh .dot{box-shadow:0 0 0 1.5px rgba(255,255,255,.6)}}
 /* v50 : liste déroulante des runs */
 .mln{border:1.5px solid var(--line);border-radius:12px;background:var(--bg2)}
 .mln>summary{display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:58px;box-sizing:border-box;cursor:pointer;list-style:none;font-size:1.05rem;font-weight:700;color:var(--ink);border-radius:11px}
@@ -2044,7 +2047,7 @@ async function sendProp(s,via){const msg=($('#prC').value||'').trim(),by=($('#pr
     const a=document.createElement('a');a.href=long?mk(L10N.tr('Colle ici le lien (déjà copié) :')+'\n'):full;document.body.append(a);a.click();a.remove();
     toast(long?'Lien copié : colle-le dans le mail qui s’ouvre':cp?'Ton mail est prêt, il reste à l’envoyer. Le lien est aussi copié, au cas où.':'Ton mail est prêt, il reste à l’envoyer.',7000);backToSpot(s);return}}
 /* ---------- signaler un problème : un message libre, avec de quoi retrouver le bug (montré avant l'envoi, et facultatif) ---------- */
-const APPV='50';let LASTERR='';const isBug=p=>!!p.bug||p.spot==='bug';
+const APPV='51';let LASTERR='';const isBug=p=>!!p.bug||p.spot==='bug';
 const keepErr=(m,l)=>{m=String(m||'');if(!m||/abort|fetch|network|load failed|script error/i.test(m))return;LASTERR=(m+(l?' (ligne '+l+')':'')).replace(/[?#]\S*/g,'').slice(0,160)};
 addEventListener('error',e=>keepErr(e.message,e.lineno));addEventListener('unhandledrejection',e=>{const r=e.reason;keepErr(r&&r.message||r)});
 function bugInfo(s){const u=navigator.userAgent,g=r=>(u.match(r)||[])[1]||'',ios=/iPhone|iPad/.test(u)||(/Mac/.test(u)&&navigator.maxTouchPoints>1),
