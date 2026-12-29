@@ -1,7 +1,7 @@
 {
  "app": "speedfly-map",
  "v": 2,
- "date": "2026-12-29T11:42:33.096Z",
+ "date": "2026-12-29T13:06:23.402Z",
  "by": "Disc0d0g",
  "spots": {
   "sr-74-chamonix~2": {
@@ -260,7 +260,8 @@
     "pr": [
      "sr"
     ],
-    "desc": "Run des Posettes, côté Vallorcine. Attention au posé : une piste de ski de fond se trouve juste à côté, le posé sur la piste est interdit."
+    "desc": "Run des Posettes, côté Vallorcine. Attention au posé : une piste de ski de fond se trouve juste à côté, le posé sur la piste est interdit.",
+    "lvl": "exp"
    },
    "lov": {
     "ac9a640e-4788-4daa-875c-11082e843129": [
@@ -398,7 +399,7 @@
   "lov|sr-74-le-tour-balme-vallorcine~5|sr-74-le-tour-balme-vallorcine-5": 1798543770536,
   "ov|sr-74-le-tour-balme-vallorcine~3": 1798543888804,
   "ov|sr-74-le-tour-balme-vallorcine~0": 1798543940041,
-  "ov|b28c7b76-4889-45e7-9e55-fe596233dd5e~ac9a640e-4788-4daa-875c-11082e843129": 1798544087617,
+  "ov|b28c7b76-4889-45e7-9e55-fe596233dd5e~ac9a640e-4788-4daa-875c-11082e843129": 1798549582071,
   "lov|b28c7b76-4889-45e7-9e55-fe596233dd5e~ac9a640e-4788-4daa-875c-11082e843129|ac9a640e-4788-4daa-875c-11082e843129": 1798544327414,
   "m|u-vyljcwmy8ms1oy": 1798544286789
  }
