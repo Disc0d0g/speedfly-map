@@ -50,11 +50,13 @@ Tout le monde peut le faire, sans compte. Le changement s'applique tout de suite
 
 Chaque proposition est relue avant d'être publiée.
 
+**Un problème dans l'appli ?** Touche « Signaler un problème », dans la légende « ? », en bas du Carnet ou dans « Modifier ».
+
 ## Vie privée
 
 - Le carnet (notes, vols, favoris, spots privés) reste sur ton appareil. Si tu le demandes, il se synchronise entre tes appareils par un gist secret de ton propre compte GitHub.
 - Ne sont publiés que les corrections et les spots que tu proposes et qui ont été acceptés.
-- En attendant d'être relue, une proposition est gardée chez Cloudflare, avec ton prénom et ton commentaire si tu les as écrits. Elle y est effacée dès qu'elle est acceptée ou refusée. Le code de ce service est dans [boite-reception](https://github.com/Disc0d0g/speedfly-map/tree/main/boite-reception).
+- En attendant d'être relue, une proposition est gardée chez Cloudflare, avec ton prénom et ton commentaire si tu les as écrits. Elle y est effacée dès qu'elle est acceptée ou refusée. Un problème signalé y passe aussi, avec la version de l'appli, le type d'appareil et la fiche ouverte, sauf si tu choisis de ne pas les joindre. Le code de ce service est dans [boite-reception](https://github.com/Disc0d0g/speedfly-map/tree/main/boite-reception).
 - Les visites sont comptées avec [GoatCounter](https://www.goatcounter.com/privacy), sans cookie. Ni le carnet, ni la position, ni les spots ouverts ne sont transmis. Le comptage se coupe dans Couches, Confidentialité.
 
 ## D'où viennent les données
@@ -92,4 +94,5 @@ Comment elles sont assemblées :
 - **Open or install it**: [speedflymap.fr/?lang=en](https://speedflymap.fr/?lang=en). The app is available in French and English.
 - **Read the guide**: [speedflymap.fr/notice/en](https://speedflymap.fr/notice/en/).
 - **Fix or add something**: "Edit" on a spot page, then suggest it to everyone. If sending does not work, write to [contact@speedflymap.fr](mailto:contact@speedflymap.fr). Each suggestion is reviewed before it goes live.
+- **Report a problem in the app**: "Report a problem", in the "?" legend, at the bottom of the Logbook or in "Edit".
 - **Safety**: community information comes without any guarantee. You alone judge the conditions on site.
