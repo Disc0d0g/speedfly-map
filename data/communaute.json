@@ -1,7 +1,7 @@
 {
  "app": "speedfly-map",
  "v": 2,
- "date": "2026-12-29T11:31:30.671Z",
+ "date": "2026-12-29T11:38:10.299Z",
  "by": "Disc0d0g",
  "spots": {
   "sr-74-chamonix~2": {
@@ -242,6 +242,70 @@
      "sr"
     ]
    }
+  },
+  "sr-74-le-tour-balme-vallorcine~0": {
+   "ov": {
+    "pr": [
+     "sr"
+    ]
+   }
+  },
+  "b28c7b76-4889-45e7-9e55-fe596233dd5e~ac9a640e-4788-4daa-875c-11082e843129": {
+   "ov": {
+    "dirs": [
+     "N",
+     "W",
+     "NW"
+    ],
+    "pr": [
+     "sr"
+    ],
+    "desc": "Run des Posettes, côté Vallorcine. Attention au posé : une piste de ski de fond se trouve juste à côté, le posé sur la piste est interdit."
+   },
+   "lov": {
+    "ac9a640e-4788-4daa-875c-11082e843129": [
+     [
+      46.02119,
+      6.94323,
+      2074
+     ],
+     [
+      46.02388,
+      6.94057,
+      1882
+     ],
+     [
+      46.02614,
+      6.94143,
+      1815
+     ],
+     [
+      46.02787,
+      6.94134,
+      1770
+     ],
+     [
+      46.02787,
+      6.938,
+      1573
+     ],
+     [
+      46.03162,
+      6.93551,
+      1308
+     ],
+     [
+      46.03176,
+      6.93306,
+      1262
+     ],
+     [
+      46.03144,
+      6.93269,
+      1264
+     ]
+    ]
+   }
   }
  },
  "mine": [
@@ -283,6 +347,53 @@
    "sh": 1061,
    "lh": null,
    "desc": "Atterrissage hivernal sur le golf des Praz-de-Chamonix. Atterrissage à pied sans restriction, à ski interdit sur gazon gelé. Balisage autour de la zone. Pas de passage sur les greens (gazon autour des trous)."
+  },
+  {
+   "id": "u-vyljcwmy8ms1oy",
+   "name": "Vallorcine",
+   "kind": "atterro",
+   "lat": 46.03487,
+   "lng": 6.93227,
+   "zone": [
+    [
+     46.0341,
+     6.93153
+    ],
+    [
+     46.03393,
+     6.93178
+    ],
+    [
+     46.03438,
+     6.9325
+    ],
+    [
+     46.03508,
+     6.933
+    ],
+    [
+     46.03561,
+     6.93303
+    ],
+    [
+     46.03612,
+     6.93177
+    ]
+   ],
+   "dirs": [],
+   "prac": [
+    "sr"
+   ],
+   "launch": [],
+   "access": [
+    "hike",
+    "cable",
+    "car"
+   ],
+   "sh": 1275,
+   "lh": null,
+   "desc": "Le posé sur la piste de ski de fond est interdit.",
+   "nok": []
   }
  ],
  "t": {
@@ -300,6 +411,10 @@
   "ov|sr-74-le-tour-balme-vallorcine~5": 1798543564730,
   "lines|sr-74-le-tour-balme-vallorcine~4|u-z6xahlmy8mh66y": 1798543691674,
   "lov|sr-74-le-tour-balme-vallorcine~5|sr-74-le-tour-balme-vallorcine-5": 1798543770536,
-  "ov|sr-74-le-tour-balme-vallorcine~3": 1798543888804
+  "ov|sr-74-le-tour-balme-vallorcine~3": 1798543888804,
+  "ov|sr-74-le-tour-balme-vallorcine~0": 1798543940041,
+  "ov|b28c7b76-4889-45e7-9e55-fe596233dd5e~ac9a640e-4788-4daa-875c-11082e843129": 1798544087617,
+  "lov|b28c7b76-4889-45e7-9e55-fe596233dd5e~ac9a640e-4788-4daa-875c-11082e843129|ac9a640e-4788-4daa-875c-11082e843129": 1798544108303,
+  "m|u-vyljcwmy8ms1oy": 1798544286789
  }
 }
