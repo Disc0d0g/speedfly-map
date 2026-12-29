@@ -1920,12 +1920,8 @@ function runsToHTML(a){const out=runsToList(a);
 const PROP_TO='contact@speedflymap.fr',NOTICE=LANG==='en'?'/notice/en/':'/notice/';$('#ntL').href=NOTICE;
 let PROPS=store.get('sfx.props.v1',[]);const saveProps=()=>{store.set('sfx.props.v1',PROPS);propBadge()};
 /* envoi direct : la proposition part vers la boîte de réception (un petit service Cloudflare), et attend ici tant qu'elle n'est pas partie */
-/* deux adresses pendant le changement de nom chez Cloudflare : la seconde ne sert que si la première ne répond plus, et seulement si c'est bien notre boîte */
-const BOITES=['disc0d0g','disc0d0g'].map(n=>'https://speedfly-boite.'+n+'.workers.dev');let INBOX=BOITES[0],OUTBOX=store.get('sfx.outbox.v1',[]),boxBusy=false,pullBusy=false,boxT=0;const saveOut=()=>store.set('sfx.outbox.v1',OUTBOX);
-function boxGo(u,o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);return fetch(u,{cache:'no-store',credentials:'omit',...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-async function boxReq(path,o={}){try{return await boxGo(INBOX+path,o)}catch(e){if(!navigator.onLine)throw e;
-  for(const u of BOITES){if(u===INBOX)continue;let ok=false;try{const j=await(await boxGo(u+'/')).json();ok=!!j&&j.ok===true&&/Speedfly map/.test(j.service)}catch(x){}if(ok){INBOX=u;return boxGo(u+path,o)}}
-  throw e}}
+const INBOX='https://speedfly-boite.disc0d0g.workers.dev';let OUTBOX=store.get('sfx.outbox.v1',[]),boxBusy=false,pullBusy=false,boxT=0;const saveOut=()=>store.set('sfx.outbox.v1',OUTBOX);
+function boxReq(path,o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);return fetch(INBOX+path,{cache:'no-store',credentials:'omit',...o,signal:c.signal}).finally(()=>clearTimeout(t))}
 async function boxFlush(){if(!INBOX||boxBusy||!OUTBOX.length)return 'ok';if(!navigator.onLine)return 'net';boxBusy=true;let res='ok';
   try{for(const o of[...OUTBOX]){let r;try{r=await boxReq('/p',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({id:o.id,code:o.code})})}catch(e){res=navigator.onLine?'panne':'net';break}
     if(r.ok||r.status===400||r.status===413){OUTBOX=OUTBOX.filter(x=>x.id!==o.id);saveOut();if(!r.ok)res='ko'}else{res=r.status===429?'trop':'panne';break}}}
@@ -2061,7 +2057,7 @@ async function sendProp(s,via){const msg=($('#prC').value||'').trim(),by=($('#pr
     const a=document.createElement('a');a.href=long?mk(L10N.tr('Colle ici le lien (déjà copié) :')+'\n'):full;document.body.append(a);a.click();a.remove();
     toast(long?'Lien copié : colle-le dans le mail qui s’ouvre':cp?'Ton mail est prêt, il reste à l’envoyer. Le lien est aussi copié, au cas où.':'Ton mail est prêt, il reste à l’envoyer.',7000);backToSpot(s);return}}
 /* ---------- signaler un problème : un message libre, avec de quoi retrouver le bug (montré avant l'envoi, et facultatif) ---------- */
-const APPV='55';let LASTERR='';const isBug=p=>!!p.bug||p.spot==='bug';
+const APPV='56';let LASTERR='';const isBug=p=>!!p.bug||p.spot==='bug';
 const keepErr=(m,l)=>{m=String(m||'');if(!m||/abort|fetch|network|load failed|script error/i.test(m))return;LASTERR=(m+(l?' (ligne '+l+')':'')).replace(/[?#]\S*/g,'').slice(0,160)};
 addEventListener('error',e=>keepErr(e.message,e.lineno));addEventListener('unhandledrejection',e=>{const r=e.reason;keepErr(r&&r.message||r)});
 function bugInfo(s){const u=navigator.userAgent,g=r=>(u.match(r)||[])[1]||'',ios=/iPhone|iPad/.test(u)||(/Mac/.test(u)&&navigator.maxTouchPoints>1),
