@@ -1,7 +1,7 @@
 {
  "app": "speedfly-map",
  "v": 2,
- "date": "2026-12-29T11:02:46.137Z",
+ "date": "2026-12-29T11:29:14.382Z",
  "by": "Disc0d0g",
  "spots": {
   "sr-74-chamonix~2": {
@@ -142,6 +142,55 @@
      ]
     }
    ]
+  },
+  "sr-74-le-tour-balme-vallorcine~4": {
+   "lov": {
+    "sr-74-le-tour-balme-vallorcine-4": [
+     [
+      46.01996,
+      6.97117,
+      2191
+     ],
+     [
+      46.01462,
+      6.95883,
+      1902
+     ]
+    ]
+   },
+   "lines": [
+    {
+     "id": "u-z6xahlmy8mh66y",
+     "name": "Autannes - La Vormaine",
+     "diff": "medium",
+     "pr": "sr",
+     "pts": [
+      [
+       46.02036,
+       6.97198,
+       2206
+      ],
+      [
+       46.01996,
+       6.97117,
+       2191
+      ],
+      [
+       46.00517,
+       6.95036,
+       1526
+      ]
+     ]
+    }
+   ]
+  },
+  "sr-74-le-tour-balme-vallorcine~5": {
+   "ov": {
+    "pr": [
+     "sr"
+    ],
+    "lvl": "int"
+   }
   }
  },
  "mine": [
@@ -193,9 +242,11 @@
   "ov|sr-74-la-clusaz~2": 1797244074378,
   "ov|sc-flegere": 1797628309342,
   "m|u-kn6qv2mxubv9mq": 1797679623177,
-  "lov|sr-74-le-tour-balme-vallorcine~4|sr-74-le-tour-balme-vallorcine-4": 1798035692673,
+  "lov|sr-74-le-tour-balme-vallorcine~4|sr-74-le-tour-balme-vallorcine-4": 1798543483522,
   "ov|ffvl-14315": 1798542082822,
   "dangers|ffvl-14315|u-eijqtpmy8ljjkl": 1798542122709,
-  "dangers|ffvl-14315|u-dr0bpcmy8ljw5b": 1798542139007
+  "dangers|ffvl-14315|u-dr0bpcmy8ljw5b": 1798542139007,
+  "ov|sr-74-le-tour-balme-vallorcine~5": 1798543564730,
+  "lines|sr-74-le-tour-balme-vallorcine~4|u-z6xahlmy8mh66y": 1798543691674
  }
 }
