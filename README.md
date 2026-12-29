@@ -91,7 +91,7 @@ Comment elles sont assemblées :
 
 **Speedfly map** is a free map of speed flying, speed riding, paragliding and soaring spots, shared by pilots: launches, runs, landings, wind forecast, wildlife areas and a private logbook. No account and no ads. It works offline once you have saved an area.
 
-- **Open or install it**: [speedflymap.fr/?lang=en](https://speedflymap.fr/?lang=en). The app is available in French and English.
+- **Open or install it**: [speedflymap.fr/en](https://speedflymap.fr/en/). The app is available in French and English.
 - **Read the guide**: [speedflymap.fr/notice/en](https://speedflymap.fr/notice/en/).
 - **Fix or add something**: "Edit" on a spot page, then suggest it to everyone. If sending does not work, write to [contact@speedflymap.fr](mailto:contact@speedflymap.fr). Each suggestion is reviewed before it goes live.
 - **Report a problem in the app**: "Report a problem", in the "?" legend, at the bottom of the Logbook or in "Edit".

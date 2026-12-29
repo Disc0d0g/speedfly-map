@@ -1,5 +1,5 @@
 /* Speedfly map : cache de l'appli et des fonds de carte déjà vus */
-const APP = 'sfx-app-v52';
+const APP = 'sfx-app-v53';
 const TILES = 'sfx-tiles-v1';
 const OFF = 'sfx-off-v1'; // zones gardées hors ligne depuis l'appli : jamais purgées ici
 const MAX_TILES = 3000;
@@ -33,9 +33,10 @@ self.addEventListener('fetch', e => {
   // Page de l'appli : réseau d'abord (pour recevoir les mises à jour), cache si hors ligne
   if (req.mode === 'navigate') {
     // chaque page garde sa propre copie : la notice ne doit jamais prendre la place de la carte
-    const home = u.pathname === HOME || u.pathname === HOME + 'index.html', key = home ? './index.html' : u.origin + u.pathname;
+    // /en/ est la même appli : hors ligne, la page principale la remplace et reste en anglais grâce à l'adresse
+    const at = p => u.pathname === HOME + p || u.pathname === HOME + p + 'index.html', en = at('en/'), key = at('') || en ? './index.html' : u.origin + u.pathname;
     e.respondWith(fetch(req).then(r => {
-      if (r.ok && !r.redirected && (r.headers.get('content-type') || '').includes('text/html')) { const cp = r.clone(); caches.open(APP).then(c => c.put(key, cp)); }
+      if (!en && r.ok && !r.redirected && (r.headers.get('content-type') || '').includes('text/html')) { const cp = r.clone(); caches.open(APP).then(c => c.put(key, cp)); }
       return r;
     }).catch(async () => (await caches.match(key)) || caches.match('./index.html')));
     return;
