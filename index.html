@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Speedfly map</title>
-<meta name="description" content="Les spots de speed flying et speed riding, partagés par les pilotes : décos, runs, atterros, vent prévu et carnet de vol. Speed flying and speed riding spots shared by pilots: launches, runs, landings, wind forecast and logbook.">
+<title>Speedfly map : carte des spots de speed flying, speed riding et parapente</title>
+<meta name="apple-mobile-web-app-title" content="Speedfly map">
+<meta name="description" content="Carte gratuite des spots de speed flying, speed riding, parapente et soaring, partagés par les pilotes : décos, runs, atterros, vent prévu et carnet de vol.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Speedfly map">
@@ -642,6 +643,7 @@ const LANG=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('lang
   const l=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').toLowerCase();return l.startsWith('fr')?'fr':'en'})();
 const LOC=LANG==='en'?'en-GB':'fr-FR';
 document.documentElement.lang=LANG;
+if(LANG==='en')document.title='Speedfly map: speed flying, speed riding and paragliding spots';
 function setLang(l){try{localStorage.setItem('sfx.lang',l)}catch(e){}if(PG_EN)location.replace(ROOT+location.hash);else if(/[?&]lang=/.test(location.search))location.replace(location.pathname+location.hash);else location.reload()}
 const L10N=(()=>{
   const id=s=>s;
@@ -2055,7 +2057,7 @@ async function sendProp(s,via){const msg=($('#prC').value||'').trim(),by=($('#pr
     const a=document.createElement('a');a.href=long?mk(L10N.tr('Colle ici le lien (déjà copié) :')+'\n'):full;document.body.append(a);a.click();a.remove();
     toast(long?'Lien copié : colle-le dans le mail qui s’ouvre':cp?'Ton mail est prêt, il reste à l’envoyer. Le lien est aussi copié, au cas où.':'Ton mail est prêt, il reste à l’envoyer.',7000);backToSpot(s);return}}
 /* ---------- signaler un problème : un message libre, avec de quoi retrouver le bug (montré avant l'envoi, et facultatif) ---------- */
-const APPV='53';let LASTERR='';const isBug=p=>!!p.bug||p.spot==='bug';
+const APPV='54';let LASTERR='';const isBug=p=>!!p.bug||p.spot==='bug';
 const keepErr=(m,l)=>{m=String(m||'');if(!m||/abort|fetch|network|load failed|script error/i.test(m))return;LASTERR=(m+(l?' (ligne '+l+')':'')).replace(/[?#]\S*/g,'').slice(0,160)};
 addEventListener('error',e=>keepErr(e.message,e.lineno));addEventListener('unhandledrejection',e=>{const r=e.reason;keepErr(r&&r.message||r)});
 function bugInfo(s){const u=navigator.userAgent,g=r=>(u.match(r)||[])[1]||'',ios=/iPhone|iPad/.test(u)||(/Mac/.test(u)&&navigator.maxTouchPoints>1),
