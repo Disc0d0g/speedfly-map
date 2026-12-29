@@ -82,10 +82,24 @@ Comment elles sont assemblées :
 
 ## Côté technique
 
-- Une seule page web (HTML, CSS, JavaScript et [Leaflet](https://leafletjs.com)), sans serveur, hébergée sur GitHub Pages.
-- Branche `gh-pages` : le site en ligne. Branche `main` : cette notice et `boite-reception/`, le service qui recevra les propositions directement dans l'appli (pas encore branché).
-- `index.html` : l'appli. `notice/` : la notice en ligne. `sw.js` : mise en cache et mode hors ligne. `data/communaute.json` : corrections publiées pour tout le monde. `brand/` : logo, QR code et visuels.
+- Une seule page web (HTML, CSS, JavaScript et [Leaflet](https://leafletjs.com)), hébergée sur GitHub Pages.
+- Branche `gh-pages` : le site en ligne. Branche `main` : cette notice, `boite-reception/`, le service qui reçoit les propositions, et `outils/`.
+- `index.html` : l'appli. `en/index.html` : la même en anglais, fabriquée par `outils/page_en.py` après chaque changement. `notice/` : la notice en ligne. `sw.js` : mise en cache et mode hors ligne. `data/communaute.json` : corrections publiées pour tout le monde. `brand/` : logo, QR code et visuels.
 - La publication se fait depuis l'appli, avec un jeton GitHub limité à ce dépôt, gardé sur l'appareil de la personne qui gère la carte.
+
+### Services utilisés
+
+| Service | À quoi il sert |
+| --- | --- |
+| GitHub | Code, hébergement du site (Pages) et synchronisation facultative du carnet (gist) |
+| OVHcloud | Nom de domaine speedflymap.fr et redirection de l'adresse de contact |
+| Cloudflare (Workers et D1) | Boîte de réception des propositions et des problèmes signalés |
+| [GoatCounter](https://www.goatcounter.com) | Fréquentation du site, sans cookie, refusable dans Couches, Confidentialité |
+| Google Search Console | Présence dans les résultats de recherche |
+| Open-Meteo | Vent prévu et recherche de lieux |
+| unpkg et Google Fonts | Bibliothèque Leaflet et polices |
+
+Les sources des spots, du relief, de la faune et des fonds de carte sont dans « D'où viennent les données ». Aucun jeton ni clé n'est gardé dans ce dépôt.
 
 ## In English
 
