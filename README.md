@@ -63,7 +63,7 @@ Chaque proposition est relue avant d'être publiée.
 
 | Donnée | Source |
 | --- | --- |
-| Spots, lignes et dangers | Communauté [speedflyingmap.ch](https://speedflyingmap.ch) |
+| Spots, lignes et dangers | Communauté [speedflyingmap.ch](https://speedflyingmap.ch), avec l'accord de son créateur |
 | Terrains de parapente | FFVL, Licence Ouverte Etalab (data.gouv.fr) |
 | Descentes de speed riding | Carte Google My Maps « Spots de Speedriding » (instantané du 01/12/2026) et speed-chamonix.com |
 | Vent | [Open-Meteo](https://open-meteo.com), prévisions à 10 m, indicatives |
