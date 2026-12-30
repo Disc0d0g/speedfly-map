@@ -33,11 +33,11 @@ La légende est derrière le bouton « ? ». Une palette adaptée au daltonisme 
 
 - **Trouver un spot** : recherche par spot, run ou lieu, et filtres par pratique, difficulté, orientation, accès, dénivelé ou finesse. Le filtre « Volable » garde les spots bons demain ou ce week-end d'après le vent prévu.
 - **Voir le vent** : chaque spot prend la couleur du vent prévu à son déco, avec des seuils réglables. Bon : au moins 2 h de vent de face ou faible.
-- **Lire une fiche** : orientations, altitudes, dénivelé, finesse, niveau, vent sur 3 jours, runs, accès, règles, faune, dangers, atterros proches, photos en lien.
-- **Étudier un run** : profil et pente lus sur le relief, atterro d'arrivée, export GPX ou KML pour une montre ou un vario, lien de partage.
+- **Lire une fiche** : orientations, altitudes, dénivelé, finesse, niveau, vent sur 3 jours, runs, accès, règles, faune, dangers, atterros proches, photos en lien avec aperçu.
+- **Étudier un run** : profil et pente lus sur le relief, atterro d'arrivée, export GPX ou KML pour une montre ou un vario, lien de partage. Dans l'autre sens, « Importer une trace GPX » transforme un vol enregistré (GPX, IGC ou KML) en run.
 - **Voir où l'on peut aller** : zone atteignable à pied puis en vol depuis un point, et à l'inverse, d'où l'on peut rejoindre un atterro.
 - **Ajouter des couches** : pentes de plus de 30°, pistes et remontées, ski de rando, réserves, zones de tranquillité, ZSM grands rapaces.
-- **Partir sans réseau** : « Garder cette zone hors ligne » enregistre le fond de carte, le relief et les prévisions du moment.
+- **Partir sans réseau** : « Garder cette zone hors ligne » enregistre le fond de carte, le relief et les prévisions du moment, avec un rappel quand elles ont plus de 2 jours.
 - **Tenir son carnet** : spots volés, à faire, favoris, notes et vols. Il reste sur l'appareil.
 
 ## Corriger ou compléter la carte
