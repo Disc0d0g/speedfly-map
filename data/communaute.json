@@ -1,7 +1,7 @@
 {
  "app": "speedfly-map",
  "v": 2,
- "date": "2026-12-30T16:17:34.987Z",
+ "date": "2026-12-30T16:22:20.661Z",
  "by": "Disc0d0g",
  "spots": {
   "sr-74-chamonix~2": {
@@ -365,6 +365,13 @@
      ]
     ]
    }
+  },
+  "u-kn6qv2mxubv9mq": {
+   "ov": {
+    "pr": [
+     "sr"
+    ]
+   }
   }
  },
  "mine": [
@@ -476,6 +483,7 @@
   "lov|b28c7b76-4889-45e7-9e55-fe596233dd5e~ac9a640e-4788-4daa-875c-11082e843129|ac9a640e-4788-4daa-875c-11082e843129": 1798544327414,
   "m|u-vyljcwmy8ms1oy": 1798544286789,
   "lov|sr-74-chamonix~6|sr-74-chamonix-6": 1798555015584,
-  "dangers|ffvl-14315|u-vormainezonespeed2": 1798646352677
+  "dangers|ffvl-14315|u-vormainezonespeed2": 1798646352677,
+  "ov|u-kn6qv2mxubv9mq": 1798647737881
  }
 }
