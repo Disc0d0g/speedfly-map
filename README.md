@@ -35,7 +35,7 @@ La légende est derrière le bouton « ? ». Une palette adaptée au daltonisme 
 - **Voir le vent** : chaque spot prend la couleur du vent prévu à son déco, avec des seuils réglables. Bon : au moins 2 h de vent de face ou faible.
 - **Lire une fiche** : orientations, altitudes, dénivelé, finesse, niveau, vent sur 3 jours, runs, accès, règles, faune, dangers, atterros proches, photos en lien avec aperçu.
 - **Étudier un run** : profil et pente lus sur le relief, atterro d'arrivée, export GPX ou KML pour une montre ou un vario, lien de partage. Dans l'autre sens, « Importer une trace GPX » transforme un vol enregistré (GPX, IGC ou KML) en run.
-- **Voir où l'on peut aller** : zone atteignable à pied puis en vol depuis un point, et à l'inverse, d'où l'on peut rejoindre un atterro.
+- **Voir où l'on peut aller** : zone atteignable à pied puis en vol depuis un point, et à l'inverse, d'où l'on peut rejoindre un atterro de parapente. Un terrain réservé au speed n'est relié qu'aux runs qui y arrivent.
 - **Ajouter des couches** : pentes de plus de 30°, pistes et remontées, ski de rando, réserves, zones de tranquillité, ZSM grands rapaces.
 - **Partir sans réseau** : « Garder cette zone hors ligne » enregistre le fond de carte, le relief et les prévisions du moment, avec un rappel quand elles ont plus de 2 jours.
 - **Tenir son carnet** : spots volés, à faire, favoris, notes et vols. Il reste sur l'appareil.
@@ -48,7 +48,7 @@ Tout le monde peut le faire, sans compte. Le changement s'applique tout de suite
 2. **Confirmer** : si la fiche est juste, « J'y suis allé : c'est juste » ajoute la date de vérification.
 3. **Proposer** : une fois ton changement fait, touche « Proposer », en bas de la fiche. Écris un petit commentaire et touche « Envoyer la proposition ». Sans réseau, elle partira toute seule plus tard. Si l'envoi ne marche pas, écris à [contact@speedflymap.fr](mailto:contact@speedflymap.fr).
 
-Chaque proposition est relue avant d'être publiée.
+Chaque proposition est relue avant d'être publiée. Pour revenir en arrière : Carnet, puis « Historique et retour à l'origine ».
 
 **Un problème dans l'appli ?** Touche « Signaler un problème », dans la légende « ? », en bas du Carnet ou dans « Modifier ».
 
